@@ -55,6 +55,15 @@ def _anthropic_oauth_status() -> dict[str, Any]:
     if hermes_creds and hermes_creds.get("accessToken"):
         return _token_status("hermes_pkce", f"Hermes PKCE ({_get_hermes_oauth_file()})", hermes_creds)
 
+    # ``hermes auth add anthropic`` keeps its login in the credential pool, not the PKCE file.
+    from hermes_cli.auth import read_credential_pool
+    pooled = next((row for row in read_credential_pool("anthropic")
+                   if isinstance(row, dict) and row.get("auth_type") == "oauth" and row.get("access_token")), None)
+    if pooled is not None:
+        return _token_status("credential_pool", f"credential pool ({pooled.get('label') or pooled.get('id')})", {
+            "accessToken": pooled["access_token"], "expiresAt": pooled.get("expires_at_ms"),
+            "refreshToken": pooled.get("refresh_token")})
+
     env_var_order: tuple = ("ANTHROPIC_API_KEY", "ANTHROPIC_TOKEN", "CLAUDE_CODE_OAUTH_TOKEN")
     try:
         from hermes_cli.auth import PROVIDER_REGISTRY
