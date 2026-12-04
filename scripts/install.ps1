@@ -1555,6 +1555,9 @@ function Confirm-DesktopArtifact {
     try {
         $desktopDir = Join-Path $InstallDir "apps\desktop"
         $candidates = @(
+            (Join-Path $desktopDir "release\win-unpacked\harness07.exe"),
+            (Join-Path $desktopDir "release\win-ia32-unpacked\harness07.exe"),
+            (Join-Path $desktopDir "release\win-arm64-unpacked\harness07.exe"),
             (Join-Path $desktopDir "release\win-unpacked\Hermes.exe"),
             (Join-Path $desktopDir "release\win-ia32-unpacked\Hermes.exe"),
             (Join-Path $desktopDir "release\win-arm64-unpacked\Hermes.exe")
