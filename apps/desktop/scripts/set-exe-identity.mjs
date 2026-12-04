@@ -86,10 +86,10 @@ async function stampExeIdentity(
   const options = {
     icon,
     'version-string': {
-      ProductName: 'Hermes',
-      FileDescription: 'Hermes',
-      CompanyName: 'Nous Research',
-      LegalCopyright: 'Copyright (c) 2026 Nous Research'
+      ProductName: 'harness07',
+      FileDescription: 'harness07',
+      CompanyName: 'harness07',
+      LegalCopyright: 'Copyright (c) 2026 harness07. Based on Hermes Agent, Copyright (c) 2025 Nous Research (MIT License)'
     }
   }
 

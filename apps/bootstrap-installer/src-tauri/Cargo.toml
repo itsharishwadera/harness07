@@ -2,7 +2,7 @@
 name = "hermes-bootstrap"
 version = "0.0.0"
 description = "Hermes Setup — signed installer that drives scripts/install.ps1"
-authors = ["Nous Research <info@nousresearch.com>"]
+authors = ["harness07"]
 edition = "2021"
 rust-version = "1.77"
 
@@ -11,7 +11,7 @@ rust-version = "1.77"
 # what we hand her, period. Tauri honors [[bin]] over [package].name
 # for the produced executable name.
 [[bin]]
-name = "Hermes-Setup"
+name = "harness07-Setup"
 path = "src/main.rs"
 
 # The library target name MUST match the `withGlobalTauri` binding name that
@@ -26,11 +26,11 @@ tauri-build = { version = "2", features = [] }
 
 [dependencies]
 # Tauri runtime + plugins
-tauri = { version = "2", features = [] }
-tauri-plugin-dialog = "2"
-tauri-plugin-opener = "2"
-tauri-plugin-process = "2"
-tauri-plugin-shell = "2"
+tauri = { version = "~2.12", features = [] }
+tauri-plugin-dialog = "~2.8"
+tauri-plugin-opener = "~2.7"
+tauri-plugin-process = "~2.4"
+tauri-plugin-shell = "~2.4"
 
 # Async + IO
 tokio = { version = "1", features = ["full"] }

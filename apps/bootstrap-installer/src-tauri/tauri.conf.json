@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Hermes",
+  "productName": "harness07",
   "version": "0.0.0",
-  "identifier": "com.nousresearch.hermes.setup",
+  "identifier": "com.harness07.setup",
   "build": {
     "beforeDevCommand": "pnpm run dev",
     "devUrl": "http://127.0.0.1:5175",
@@ -13,7 +13,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "Hermes",
+        "title": "harness07 Setup",
         "width": 880,
         "height": 620,
         "minWidth": 720,
@@ -36,8 +36,8 @@
     "category": "DeveloperTool",
     "shortDescription": "Hermes",
     "longDescription": "Installs Hermes Agent on your machine. Drives scripts/install.ps1 (Windows) and scripts/install.sh (macOS/Linux).",
-    "publisher": "Nous Research",
-    "copyright": "Copyright © 2026 Nous Research",
+    "publisher": "harness07",
+    "copyright": "Copyright © 2026 harness07. Based on Hermes Agent © Nous Research (MIT)",
     "targets": [
       "app",
       "dmg",
