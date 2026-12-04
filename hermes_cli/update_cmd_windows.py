@@ -1540,7 +1540,11 @@ def _verify_relaunched_gateways_alive(token: dict, profiles: dict, unmapped: lis
     ready_pids = [pid for pids in ready.values() for pid in pids]
     # Fleet reconciliation (#91277) cross-checks every planned runtime against relaunched_profiles:
     # only a verified one is listed, so an unready one still surfaces as unaccounted.
-    token["relaunched_profiles"] = ready_profiles
+    # Merged, not replaced: an early (pre-build) resume verifies some runtimes and the post-build
+    # resume retries only the rest, so both attempts' verified relaunches stay accounted for.
+    token["relaunched_profiles"] = sorted(set(token.get("relaunched_profiles") or ()) | set(ready_profiles))
+    # The new gateways' PIDs: the fleet restart after the build must not drain them again.
+    token["relaunched_pids"] = sorted(set(token.get("relaunched_pids") or ()) | {int(p) for p in ready_pids})
     token["profiles"] = {n: pid for n, pid in (token.get("profiles") or {}).items() if n not in ready_profiles}
     token["unmapped"] = [u for u in (token.get("unmapped") or []) if u not in ready_unmapped]
     if ready_pids:
@@ -1629,7 +1633,7 @@ def _resume_paused_set(token: dict) -> None:
         if launched or launched_unmapped:
             attempt(lambda: _verify_relaunched_gateways_alive(token, launched, launched_unmapped))
         else:
-            token["relaunched_profiles"] = []
+            token.setdefault("relaunched_profiles", [])
         not_launched = sorted(set(profiles) - set(launched)) + [
             f"pid {u.get('pid')}" for u in unmapped if u not in launched_unmapped]
         if not_launched:

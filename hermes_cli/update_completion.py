@@ -474,21 +474,43 @@ def _complete_selected(request: dict) -> bool:
 
 
 def _resume_paused_before_build(request: dict) -> None:
-    """Restart the gateways the POSIX pause stopped: the dependencies are prepared, the launchers
+    """Restart the gateways the update paused: the dependencies are prepared, the launchers
     published and the launch files rewritten; the product builds (minutes) have not started. A
     gateway needs nothing later to boot. A failure stays owed: the post-build resume retries it
     and records the outcome.
 
-    POSIX only: the fleet restart skips what this restarted (``already_restarted``). A Windows set
-    keeps resuming after the fleet restart, which would otherwise drain it a second time."""
+    The fleet restart skips what this restarted (``already_restarted``), so it is not drained a
+    second time. A Windows set resumes here only when it is plain relaunched processes
+    (:func:`_windows_set_resumes_early`); SCM services and cold starts keep resuming after the
+    build, as before."""
     token = request.get("windows_resume")
-    if not token or not token.get("resume_needed") or token.get("platform") != "posix":
+    if not token or not token.get("resume_needed"):
         return
-    from hermes_cli.update_cmd import _m
+    windows = token.get("platform") != "posix"
+    if windows and not _windows_set_resumes_early(token):
+        return
     try:
+        from hermes_cli.update_cmd import _m
         _m()._resume_windows_gateways_after_update(token)
     except Exception as exc:  # health: allow BLE001 -- retried (and recorded) after the build
         print(f"  ⚠ Paused gateway restart incomplete ({exc}); retrying after the build")
+    # Recorded even after a partial failure: what did come back is on the new code.
+    relaunched = token.get("relaunched_pids") if windows else None
+    if relaunched:
+        from hermes_cli.update_cmd_posix_pause import already_restarted
+        already_restarted()["pids"].update(int(pid) for pid in relaunched)
+
+
+def _windows_set_resumes_early(token: dict) -> bool:
+    """A Windows paused set made only of relaunched gateway processes (profile or argv), on a
+    Windows host. The fleet restart recognises those by PID; an SCM service or a cold start has no
+    PID to hand it."""
+    from hermes_platform.host.facts import os_family
+
+    if os_family() != "win32":
+        return False
+    return not (token.get("services") or token.get("cold_start_if_installed")
+                or token.get("cold_start_profiles"))
 
 
 class _ForwardedOutput:
