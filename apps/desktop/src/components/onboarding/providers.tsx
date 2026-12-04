@@ -22,8 +22,13 @@ const assetPath = (path: string) => `${import.meta.env.BASE_URL}${path.replace(/
 export const providerTitle = (p: OAuthProvider) => PROVIDER_DISPLAY_NAMES[p.id] ?? p.name
 const orderOf = (p: OAuthProvider) => PROVIDER_ORDER[p.id] ?? 99
 
+// harness07 does not offer Nous: its row is dropped unless a real Nous account is already
+// connected (so it stays visible and can be disconnected).
+const offered = (p: OAuthProvider) =>
+  p.id !== 'nous' || (Boolean(p.status?.logged_in) && p.status?.free_tier !== true)
+
 export const sortProviders = (providers: OAuthProvider[]) =>
-  [...providers].sort((a, b) => orderOf(a) - orderOf(b) || a.name.localeCompare(b.name))
+  providers.filter(offered).sort((a, b) => orderOf(a) - orderOf(b) || a.name.localeCompare(b.name))
 
 export function FeaturedProviderRow({
   onSelect,

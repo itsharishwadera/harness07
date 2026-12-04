@@ -444,6 +444,17 @@ def _isolate_hermes_home(_hermetic_environment):
 
 
 @pytest.fixture(autouse=True)
+def _nous_free_tier_on(request, monkeypatch):
+    """harness07 ships ``nous.guest`` off; the free-tier suites exercise the feature, so tests start
+    with it on. A test that needs it off writes ``nous.guest: false``; ``@pytest.mark.shipped_defaults``
+    keeps the shipped value."""
+    if request.node.get_closest_marker("shipped_defaults"):
+        return
+    from hermes_cli.config_defaults import DEFAULT_CONFIG
+    monkeypatch.setitem(DEFAULT_CONFIG["nous"], "guest", True)
+
+
+@pytest.fixture(autouse=True)
 def _reset_foreground_exit_fence():
     """A test that drives a hard-exit path raises the one-way foreground-spawn fence; lower it after."""
     yield

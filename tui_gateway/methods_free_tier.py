@@ -32,7 +32,8 @@ def _(rid, params: dict) -> dict:
     A pure read: an identity is never created as a side effect of polling this (NS-845 Q1.2)."""
     try:
         from hermes_cli import anon_auth
-        has_guest = anon_auth.has_guest()
+        # A guest left on disk after ``nous.guest`` was switched off is not shown: no Sign in chip.
+        has_guest = anon_auth.has_guest() and anon_auth.guest_allowed()
         available = anon_auth.free_inference_active()
         enabled = available or _trial_claimable()
         payload = {

@@ -586,18 +586,6 @@ function Header() {
 
 export const FEATURED_ID = 'nous'
 
-// Stand-in for the Nous row when the OAuth provider list could not be read
-// (it failed or came back empty, which drops the picker onto the key form).
-// Starting sign-in only needs the id; the backend's start reply decides the flow.
-const NOUS_FALLBACK: OAuthProvider = {
-  cli_command: 'hermes auth add nous',
-  docs_url: 'https://portal.nousresearch.com',
-  flow: 'device_code',
-  id: FEATURED_ID,
-  name: 'Nous Portal',
-  status: { logged_in: false }
-}
-
 const SHOW_ALL_KEY = 'hermes-onboarding-show-all-v1'
 
 const readShowAll = () => {
@@ -751,7 +739,7 @@ function KeyFormStep({
   onSelect: (provider: OAuthProvider) => void
   providers: OAuthProvider[]
 }) {
-  const nous = localEndpoint ? null : (providers.find(p => p.id === FEATURED_ID) ?? NOUS_FALLBACK)
+  const nous = localEndpoint ? null : (providers.find(p => p.id === FEATURED_ID) ?? null)
 
   return (
     <div className="grid gap-3">

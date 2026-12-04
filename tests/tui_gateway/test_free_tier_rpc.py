@@ -44,10 +44,10 @@ def test_status_is_pull_from_local_state_and_ack_persists_on_the_identity(guest,
     assert _call("free_tier.status")["notice_pending"] is False
     assert _load_auth_store()["providers"]["nous"][anon_auth.GUEST_NOTICE_FLAG] is True
 
-    # nous.guest: false -> the identity exists but carries nothing; no notice either.
+    # nous.guest: false -> the identity exists but carries nothing and is not shown; no notice either.
     _set_guest_off()
     status = _call("free_tier.status")
-    assert status["has_guest"] is True and status["enabled"] is False
+    assert status["has_guest"] is False and status["enabled"] is False
     assert status["available"] is False and status["notice_pending"] is False
 
 
