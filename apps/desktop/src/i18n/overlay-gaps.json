@@ -2386,10 +2386,15 @@
   "webhooks.subscriptions": ["ar","ja","zh-hant"],
   "webhooks.toggleFailed": ["ar","ja","zh-hant"],
   "webhooks.webhookUrl": ["ar","ja","zh-hant"],
+  "zones.addToPanel": ["ar"],
   "zones.closeRunningBody": ["ja","zh-hant"],
   "zones.closeRunningConfirm": ["ja","zh-hant"],
   "zones.closeRunningTitle": ["ja","zh-hant"],
   "zones.newSessionTab": ["ar"],
   "zones.newTab": ["ar","ru"],
+  "zones.panelBrowser": ["ar"],
+  "zones.panelChanges": ["ar"],
+  "zones.panelFiles": ["ar"],
+  "zones.panelTerminal": ["ar"],
   "zones.zoneMenuLabel": ["ja","zh-hant"]
 }

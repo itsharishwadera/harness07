@@ -3914,6 +3914,11 @@ export interface Translations extends NoticeTranslations {
     closeToRight: string
     closeAll: string
     newSessionTab: string
+    addToPanel: string
+    panelBrowser: string
+    panelTerminal: string
+    panelFiles: string
+    panelChanges: string
     newTab: string
     pluginDisabled: (pluginId: string) => string
     pluginDisabledBody: string

@@ -1,5 +1,11 @@
 import { group, mirrorTreeHorizontal, split } from '@/components/pane-shell/tree/model'
+import { bringPaneIntoGroup, registerPanelAdd } from '@/components/pane-shell/tree/panel-add'
 import { registerBundledPresets } from '@/components/pane-shell/tree/presets'
+import { applyTree, noteActiveTreeGroup } from '@/components/pane-shell/tree/store'
+import { translateNow } from '@/i18n'
+import { readKey, writeKey } from '@/lib/storage'
+import { newBrowserTab } from '@/store/preview'
+import { PREVIEW_TILE_PREFIX } from '@/store/preview-explicit'
 
 // ---------------------------------------------------------------------------
 // Layout presets — CHAT (main) always dominates.
@@ -37,6 +43,78 @@ export const DEFAULT_TREE = split(
   [1, 3.4, 1.25],
   'spl-root'
 )
+
+// harness07's Side panel (the Claude Code shape): sessions, the chat, and ONE right panel whose
+// tabs are the tooling — Files, Terminal, Changes — with Browser tabs stacking into the same
+// panel (preview-tile.tsx anchors them to the files pane when it shares a zone with the other
+// tools) and the panel's "+" bringing any of them back. One place for everything beside the chat.
+export const SIDE_PANEL_GROUP_ID = 'grp-panel'
+
+export const SIDE_PANEL_TREE = split(
+  'row',
+  [
+    group(['sessions'], { id: 'grp-sessions' }),
+    group(['workspace'], { id: 'grp-main' }),
+    group(['files', 'terminal', 'review'], { id: SIDE_PANEL_GROUP_ID })
+  ],
+  [1, 3.2, 1.7],
+  'spl-root'
+)
+
+// Installs from before the Side panel keep their saved layout; move them onto it once, the way
+// a fresh install starts. Picking any other layout afterwards sticks.
+const SIDE_PANEL_ADOPTED_KEY = 'harness07.layout.sidePanelAdopted.v1'
+
+export function adoptSidePanelOnce() {
+  if (readKey(SIDE_PANEL_ADOPTED_KEY)) {
+    return
+  }
+
+  writeKey(SIDE_PANEL_ADOPTED_KEY, '1')
+  applyTree(SIDE_PANEL_TREE, 'side-panel')
+}
+
+const PANEL_TOOL_PANES = new Set(['files', 'terminal', 'review'])
+
+const isPanelTenant = (paneId: string) =>
+  PANEL_TOOL_PANES.has(paneId) || paneId.startsWith(`${PREVIEW_TILE_PREFIX}:`)
+
+/** The Side panel's "+" menu: any zone holding the tooling (or a Browser) can open the rest of it
+ *  as tabs. A Browser is always a new one; the tools are one of a kind, so they move here. */
+export function registerSidePanelMenu() {
+  return registerPanelAdd({
+    appliesTo: paneIds => paneIds.some(isPanelTenant),
+    items: () => [
+      {
+        id: 'browser',
+        icon: 'globe',
+        label: translateNow('zones.panelBrowser'),
+        run: groupId => {
+          noteActiveTreeGroup(groupId)
+          newBrowserTab()
+        }
+      },
+      {
+        id: 'terminal',
+        icon: 'terminal',
+        label: translateNow('zones.panelTerminal'),
+        run: groupId => bringPaneIntoGroup('terminal', groupId)
+      },
+      {
+        id: 'files',
+        icon: 'files',
+        label: translateNow('zones.panelFiles'),
+        run: groupId => bringPaneIntoGroup('files', groupId)
+      },
+      {
+        id: 'review',
+        icon: 'git-compare',
+        label: translateNow('zones.panelChanges'),
+        run: groupId => bringPaneIntoGroup('review', groupId)
+      }
+    ]
+  })
+}
 
 // Focus is one column of attention: files and review are tabs BEHIND the chat,
 // the terminal a collapsed rail under it — opening the terminal must never
@@ -100,6 +178,8 @@ export function registerLayoutPresets() {
   // Simple is always the Basic arrangement; its one choice is which side the
   // sidebar sits. The decks are Advanced — arranging tooling is the point.
   return registerBundledPresets([
+    { id: 'side-panel', title: 'Side panel', order: -1, tree: SIDE_PANEL_TREE, tier: 'simple' },
+    { id: 'side-panel-advanced', title: 'Side panel', order: -1, tree: SIDE_PANEL_TREE, tier: 'advanced' },
     { id: 'sidebar-left', title: 'Sidebar left', order: 0, tree: BASIC_TREE, resting: BASIC_RESTING, tier: 'simple' },
     {
       id: 'sidebar-right',

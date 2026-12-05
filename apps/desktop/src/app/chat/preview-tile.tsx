@@ -12,7 +12,7 @@
 
 import { useStore } from '@nanostores/react'
 
-import { findGroup } from '@/components/pane-shell/tree/model'
+import { findGroup, findGroupOfPane } from '@/components/pane-shell/tree/model'
 import {
   $activeTreeGroup,
   $layoutTree,
@@ -230,6 +230,18 @@ function existingPreviewAnchor(tabId: string): string | undefined {
   return head && head.id !== tabId ? previewPaneId(head.id) : undefined
 }
 
+/** harness07 Side panel: when the file tree shares its zone with the other tools (terminal,
+ *  changes), that zone IS the side panel — the first Browser / file preview opens as a tab there
+ *  instead of splitting a new column off the chat. */
+function sidePanelAnchor(): string | undefined {
+  const tree = $layoutTree.get()
+  const panel = tree ? findGroupOfPane(tree, 'files') : null
+
+  return panel?.panes.some(id => id === 'terminal' || id === 'review') ? 'files' : undefined
+}
+
+const previewAnchor = (tabId: string) => existingPreviewAnchor(tabId) ?? sidePanelAnchor()
+
 /** Keep pane contributions mirroring `$previewTabs`, keep the store's selection
  *  and the tree's active pane agreeing, and front a tile when its tab is
  *  selected. Call once from the root. */
@@ -352,8 +364,9 @@ const watchPreviewTileMirror = paneMirror<{ id: string }>({
   // along). Every SUBSEQUENT preview stacks into that zone as a center tab:
   // without the anchor each opened file split a new zone off the right edge
   // (#93610), turning three file opens into three ever-narrower columns.
-  dir: tab => (existingPreviewAnchor(tab.id) ? 'center' : 'right'),
-  anchor: tab => existingPreviewAnchor(tab.id),
+  // In the Side panel layout the first one stacks into that panel too (sidePanelAnchor).
+  dir: tab => (previewAnchor(tab.id) ? 'center' : 'right'),
+  anchor: tab => previewAnchor(tab.id),
   minWidth: '22rem',
   title: previewTitle,
   tabLead: tabId => <PreviewTabLead tabId={tabId} />,

@@ -120,7 +120,7 @@ import { $workspaceIsPage, WORKSPACE_PAGE_HEADER_AREA } from '../routes'
 import { Butterbar } from '../shell/butterbar'
 import { TermsButterbar } from '../shell/terms-butterbar'
 
-import { BASIC_TREE, DEFAULT_TREE, registerLayoutPresets } from './layout-presets'
+import { adoptSidePanelOnce, registerLayoutPresets, registerSidePanelMenu, SIDE_PANEL_TREE } from './layout-presets'
 import { bindLayoutSides } from './layout-sides'
 import { FilesPane, LogsPane, ReviewPaneContent } from './panes'
 import { PluginPreviewConsentDialog } from './plugin-preview-consent-dialog'
@@ -446,7 +446,8 @@ registry.registerMany([
 
 registerLayoutPresets()
 
-declareDefaultTree(DEFAULT_TREE, BASIC_TREE)
+// harness07: the Side panel is the default in both modes (fresh installs and Reset layout).
+declareDefaultTree(SIDE_PANEL_TREE, SIDE_PANEL_TREE)
 
 // Bundled plugins load AFTER core, so a same-id contribution from a plugin
 // deliberately overrides the core default (last writer wins). Third-party
@@ -470,6 +471,9 @@ if (!isBrowserWindow() && !isHudWindow()) {
   startTileBackendIdentityGuard()
   watchRouteTiles()
   watchPreviewTiles()
+  // harness07: move a pre-Side-panel install onto the Side panel once, and give tool panels "+".
+  adoptSidePanelOnce()
+  registerSidePanelMenu()
 }
 
 // Mirror sidebar pins into the backend keep-flag so the auto-archive sweep

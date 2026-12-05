@@ -58,6 +58,7 @@ import {
   workspaceScopeKey
 } from '../../workspace-scope'
 import type { DropPosition, GroupNode } from '../model'
+import { $panelAdd } from '../panel-add'
 import {
   $dropHint,
   $hiddenTreePanes,
@@ -100,6 +101,7 @@ import { CompactTabPicker } from './compact-tab-picker'
 import { startPaneDrag } from './drag-session'
 import { KeepAlivePaneSlot, useStablePaneHosts } from './keep-alive-panes'
 import { PaneBody } from './pane-body'
+import { PanelAddMenu } from './panel-add-menu'
 import { usePanelTitlebar } from './panel-titlebar'
 import { tabStripVisibleForZone } from './strip-visibility'
 import { useActiveTabVisible } from './tab-strip-scroll'
@@ -492,6 +494,9 @@ export function TreeGroup({
       : null) ??
     shown.map(ownNewTab).find(Boolean) ??
     null
+
+  const panelAdd = useStore($panelAdd)
+  const panelMenu = panelAdd && !node.minimized && panelAdd.appliesTo(node.panes) ? panelAdd : null
 
   useEffect(() => {
     if (activeId) {
@@ -906,7 +911,11 @@ export function TreeGroup({
                 app-registered action). The pointerdown focuses this zone
                 first, so the tab lands in THIS strip. Hidden when the active
                 pane is one of a kind and the zone holds no session tabs. */}
-                {newTab && !node.minimized && (
+                {/* A tool panel (the Side panel) carries a menu instead: Browser,
+                Terminal, Files, Changes — whatever the app registered. */}
+                {panelMenu ? (
+                  <PanelAddMenu config={panelMenu} groupId={node.id} />
+                ) : newTab && !node.minimized && (
                   <span
                     className="flex shrink-0 items-center [-webkit-app-region:no-drag]"
                     // The action docks into the FOCUSED chat zone; clicking a

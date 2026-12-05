@@ -457,6 +457,13 @@ export function registerPaneOpener(paneId: string, open: () => void) {
   paneOpeners[paneId] = open
 }
 
+/** "Show me this pane": open it through its owning store (so its toggle stays truthful), then
+ *  reveal it — un-dismiss, re-adopt, unhide, front its tab. */
+export function openTreePane(paneId: string) {
+  paneOpeners[paneId]?.()
+  revealTreePane(paneId)
+}
+
 // TOOL PANELS (terminal, logs, …): their toggle COLLAPSES the zone to a rail
 // (tab stays) instead of hiding it, and the tab's ✕ REMOVES it (vs a session
 // tile, whose ✕ closes the session). Membership tells the renderer which
