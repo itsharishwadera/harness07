@@ -234,8 +234,49 @@ function parseRevision(value: unknown, depth: number): null | number {
 
 export const parseTodoRevision = (value: unknown): null | number => parseRevision(value, 0)
 
+/** The todo writes inside a batched `tool_call` part (`args.calls[]`), in call order. */
+function wrappedTodoCalls(part: Record<string, unknown>): unknown[] {
+  if (part.toolName !== 'tool_call' || !isRecord(part.args) || !Array.isArray(part.args.calls)) {
+    return []
+  }
+
+  return part.args.calls.flatMap(call =>
+    isRecord(call) && isTodoToolName(call.name) ? [call.arguments ?? call.args] : []
+  )
+}
+
+/** Whether one aui content part writes the todo list: directly, or batched in `tool_call`. */
+export function partWritesTodos(part: unknown): boolean {
+  return (
+    isRecord(part) &&
+    part.type === 'tool-call' &&
+    (isTodoToolName(part.toolName) || wrappedTodoCalls(part).length > 0)
+  )
+}
+
+/** A batched write's list: its stored todo result when that is what got paired with the
+ *  call (the full store), else the calls' own arguments applied over the list so far. */
+function todosFromWrappedPart(part: Record<string, unknown>, current: null | TodoItem[]): null | TodoItem[] {
+  if (isTodoToolName(part.storedResultToolName)) {
+    const stored = parseTodos(part.result)
+
+    if (stored !== null) {
+      return stored
+    }
+  }
+
+  let next = current
+
+  for (const args of wrappedTodoCalls(part)) {
+    next = nextTodosFromToolEvent(next ?? [], { args }) ?? next
+  }
+
+  return next
+}
+
 /** Latest parseable todo list from one message's aui content parts (tool-call
- *  parts named `todo`; live parts carry `todos`, hydrated ones args/result). */
+ *  parts named `todo`; live parts carry `todos`, hydrated ones args/result;
+ *  a batched `tool_call` part carries its todo writes in `args.calls`). */
 export function todosFromMessageContent(content: unknown): null | TodoItem[] {
   if (!Array.isArray(content)) {
     return null
@@ -244,11 +285,13 @@ export function todosFromMessageContent(content: unknown): null | TodoItem[] {
   let latest: null | TodoItem[] = null
 
   for (const part of content) {
-    if (!isRecord(part) || part.type !== 'tool-call' || !isTodoToolName(part.toolName)) {
+    if (!isRecord(part) || !partWritesTodos(part)) {
       continue
     }
 
-    const parsed = parseTodos(part.todos) ?? parseTodos(part.result) ?? parseTodos(part.args)
+    const parsed: null | TodoItem[] = isTodoToolName(part.toolName)
+      ? (parseTodos(part.todos) ?? parseTodos(part.result) ?? parseTodos(part.args))
+      : todosFromWrappedPart(part, latest)
 
     if (parsed !== null) {
       latest = parsed

@@ -38,6 +38,40 @@ describe('task plan card: which reply draws the list', () => {
     ])
   })
 
+  it('draws a reloaded reply whose list was written through the batched tool_call wrapper', () => {
+    // How a stopped or reloaded turn comes back from the session store: the todo write sits
+    // inside `tool_call` and the stored todo result is paired with that wrapper part.
+    const wrapped = {
+      args: { calls: [{ arguments: { merge: true, todos: [{ id: '2', status: 'in_progress' }] }, name: 'todo_list' }] },
+      result: { todos: PLAN },
+      storedResultToolName: 'todo_list',
+      toolName: 'tool_call',
+      type: 'tool-call'
+    }
+
+    const drawn = JSON.parse(planSignature([{ content: [wrapped], id: 'a' }], 'a')) as typeof PLAN
+
+    expect(drawn.map(t => t.status)).toEqual(['completed', 'in_progress', 'pending'])
+  })
+
+  it('applies batched merge writes over the list so far when no todo result was paired', () => {
+    const tick = {
+      args: { calls: [{ arguments: { merge: true, todos: [{ id: '2', status: 'completed' }] }, name: 'todo_list' }] },
+      result: { output: 'ok' },
+      storedResultToolName: 'terminal',
+      toolName: 'tool_call',
+      type: 'tool-call'
+    }
+
+    const drawn = JSON.parse(planSignature([{ content: [todoCall(PLAN), tick], id: 'a' }], 'a')) as typeof PLAN
+
+    expect(drawn.map(t => [t.content, t.status])).toEqual([
+      ['Find the bug', 'completed'],
+      ['Fix it', 'completed'],
+      ['Test it', 'pending']
+    ])
+  })
+
   it('leaves the card to a later reply that rewrote the list, so no stale copy shows above it', () => {
     const messages = [
       { content: [todoCall(PLAN)], id: 'a' },

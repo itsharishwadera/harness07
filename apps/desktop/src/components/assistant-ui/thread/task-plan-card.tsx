@@ -5,7 +5,7 @@ import { StatusPendingIcon } from '@/components/chat/status-pending-icon'
 import { Codicon } from '@/components/ui/codicon'
 import { GlyphSpinner } from '@/components/ui/glyph-spinner'
 import { useI18n } from '@/i18n'
-import { isTodoToolName, type TodoItem, todosFromMessageContent, todoTree } from '@/lib/todos'
+import { partWritesTodos, type TodoItem, todosFromMessageContent, todoTree } from '@/lib/todos'
 import { cn } from '@/lib/utils'
 
 /**
@@ -18,17 +18,7 @@ import { cn } from '@/lib/utils'
  * bubbles shows one card, at the newest list, never a stale copy above it.
  */
 
-interface ContentPart {
-  toolName?: unknown
-  type?: unknown
-}
-
-const writesTodos = (content: readonly unknown[]): boolean =>
-  content.some(part => {
-    const p = part as ContentPart
-
-    return p?.type === 'tool-call' && isTodoToolName(p.toolName)
-  })
+const writesTodos = (content: readonly unknown[]): boolean => content.some(partWritesTodos)
 
 /** This message's newest list as a stable string, or '' when a later message owns the card. */
 export function planSignature(messages: readonly { content: readonly unknown[]; id: string }[], messageId: string) {
