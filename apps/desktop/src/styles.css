@@ -508,11 +508,11 @@
 
     --composer-shell-pad-block-end: 0.625rem;
     --message-text-indent: 0.75rem;
-    --conversation-text-base-size: 0.8125rem;
-    --conversation-tool-base-size: 0.6875rem;
-    --conversation-caption-base-size: 0.75rem;
-    --conversation-base-line-height: 1.125rem;
-    --conversation-caption-base-line-height: 1rem;
+    --conversation-text-base-size: 1rem;
+    --conversation-tool-base-size: 0.8125rem;
+    --conversation-caption-base-size: 0.8125rem;
+    --conversation-base-line-height: 1.625rem;
+    --conversation-caption-base-line-height: 1.25rem;
     --conversation-text-font-size: var(--conversation-text-base-size);
     --conversation-tool-font-size: var(--conversation-tool-base-size);
     --conversation-caption-font-size: var(--conversation-caption-base-size);
@@ -813,7 +813,7 @@
     background: var(--ui-chat-surface-background);
     color: var(--dt-foreground);
     font-family: var(--dt-font-sans);
-    font-size: 0.8125rem;
+    font-size: 0.9375rem;
     line-height: var(--dt-line-height, 1.55);
     letter-spacing: var(--dt-letter-spacing, 0);
     -webkit-user-select: none;
@@ -1218,10 +1218,10 @@
    base tokens: the thread and composer scopes derive the final ones from
    these times the chat text scale. */
 [data-setup-chat] {
-  --conversation-text-base-size: 0.9375rem;
-  --conversation-tool-base-size: 0.75rem;
-  --conversation-caption-base-size: 0.8125rem;
-  --conversation-base-line-height: 1.375rem;
+  --conversation-text-base-size: 1.0625rem;
+  --conversation-tool-base-size: 0.875rem;
+  --conversation-caption-base-size: 0.875rem;
+  --conversation-base-line-height: 1.75rem;
 }
 
 @keyframes arc-border {

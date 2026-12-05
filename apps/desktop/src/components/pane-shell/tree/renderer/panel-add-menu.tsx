@@ -24,7 +24,6 @@ export function PanelAddMenu({ config, groupId }: { config: PanelAddConfig; grou
           className="mx-0.5 grid size-6 shrink-0 place-items-center rounded-[5px] text-(--ui-text-tertiary) transition-colors hover:bg-(--ui-control-hover-background) hover:text-foreground data-[state=open]:bg-(--ui-control-hover-background) data-[state=open]:text-foreground [-webkit-app-region:no-drag]"
           // New tabs land in THIS zone: make it the focused one before the menu acts.
           onPointerDownCapture={() => noteActiveTreeGroup(groupId)}
-          title={t.zones.addToPanel}
           type="button"
         >
           <Codicon name="add" size="0.8125rem" />
