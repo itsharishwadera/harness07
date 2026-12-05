@@ -348,7 +348,8 @@ function applyTheme(theme: DesktopTheme, mode: 'light' | 'dark', chatFontFamily 
     '--theme-sidebar-seed': c.sidebarBackground ?? c.background,
     '--theme-card-seed': c.card,
     '--theme-elevated-seed': c.popover,
-    '--theme-bubble-seed': c.userBubble ?? c.popover
+    // Your prompts sit in a plain grey bubble: an accent-tinted bubble read pink under a red accent.
+    '--theme-bubble-seed': c.popover
   }
 
   // shadcn/Tailwind tokens that aren't derived from the seed chain.
@@ -371,8 +372,8 @@ function applyTheme(theme: DesktopTheme, mode: 'light' | 'dark', chatFontFamily 
     // and only ever darkens, so the hue survives.
     '--dt-primary-solid': ensureContrast(c.primary, PRIMARY_SOLID_FOREGROUND, 4.5),
     '--dt-primary-solid-foreground': PRIMARY_SOLID_FOREGROUND,
-    // Neutral by default, so the message box and inputs are outlined in grey, not the accent.
-    '--dt-composer-ring': c.composerRing ?? c.foreground,
+    // Always neutral, so the message box and inputs are outlined in grey whatever the accent.
+    '--dt-composer-ring': c.foreground,
     '--dt-destructive': c.destructive,
     '--dt-destructive-foreground': c.destructiveForeground,
     '--dt-sidebar-border': c.sidebarBorder ?? c.border,

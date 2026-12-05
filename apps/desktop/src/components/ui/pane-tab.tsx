@@ -17,9 +17,9 @@ export const PANE_TAB_STRIP_LINE_RIGHT = 'shadow-[inset_-1px_0_0_var(--ui-stroke
 const TAB =
   'group/tab relative flex shrink-0 items-center border-transparent bg-(--tab-bg) text-[0.8125rem] font-medium [-webkit-app-region:no-drag] focus-visible:z-10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--ui-accent)'
 
-// Full height: with the strip's rule removed there is no last-pixel row to
-// leave uncovered, so tabs fill the bar and no sliver of gutter shows through.
-const TAB_HORIZONTAL = 'h-full min-w-0 max-w-48 not-first:border-l not-first:border-l-(--ui-stroke-quaternary)'
+// Horizontal tabs are rounded pills inset in the strip: the active one is a grey
+// fill, the rest are bare text that fills grey on hover. No seams between them.
+const TAB_HORIZONTAL = 'mx-px my-1 h-[calc(100%-0.5rem)] min-w-0 max-w-48 rounded-lg'
 
 // A closeable tab's floor keeps short labels left of the close button.
 // A floor, not padding — a tab already wider than it pays nothing.
@@ -30,10 +30,10 @@ const TAB_VERTICAL =
 
 const TAB_ACTIVE = 'h-full text-foreground [--tab-bg:var(--pane-tab-active-bg,var(--ui-editor-surface-background))]'
 
-// Horizontal only: the active tab is the sole seam on the strip — a
-// theme-primary underline drawn as an inset shadow in its own last pixel row,
-// so it costs no layout and can't shift the tab.
-const TAB_ACTIVE_UNDERLINE = 'shadow-[inset_0_-2px_0_var(--pane-tab-active-accent,var(--theme-primary))]'
+const TAB_ACTIVE_PILL = 'text-foreground [--tab-bg:var(--ui-control-active-background)]'
+
+const TAB_IDLE_PILL =
+  'text-(--ui-text-tertiary) [--tab-bg:transparent] hover:[--tab-bg:var(--ui-control-hover-background)] hover:text-(--ui-text-secondary)'
 
 // Inactive = gutter, defaulting to the shared chrome surface so a strip that
 // sets no vars still matches the sidebar/titlebar instead of falling through to
@@ -106,9 +106,13 @@ export const PaneTab = React.forwardRef<HTMLDivElement, PaneTabProps>(function P
         vertical ? TAB_VERTICAL : TAB_HORIZONTAL,
         !vertical && onClose && TAB_CLOSEABLE,
         edge,
-        active
-          ? cn(TAB_ACTIVE, !vertical && TAB_ACTIVE_UNDERLINE)
-          : cn(TAB_IDLE, edge && `${edge}-(--ui-stroke-tertiary)`),
+        vertical
+          ? active
+            ? TAB_ACTIVE
+            : cn(TAB_IDLE, edge && `${edge}-(--ui-stroke-tertiary)`)
+          : active
+            ? TAB_ACTIVE_PILL
+            : TAB_IDLE_PILL,
         selected && TAB_SELECTED,
         className
       )}
