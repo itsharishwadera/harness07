@@ -7,6 +7,7 @@ import { ConnectionSwitcher } from '@/app/chat/sidebar/connection-switcher'
 import { ProfileSwitcher } from '@/app/chat/sidebar/profile-dropdown-switcher'
 import type { CommandCenterSection } from '@/app/command-center'
 import { toggleTerminalPane } from '@/app/right-sidebar/terminal/reveal-focus'
+import { useAccountUsageStatusbarItem } from '@/app/shell/account-usage-statusbar'
 import { useApprovalModeStatusbarItem } from '@/app/shell/approval-mode-menu'
 import { ContextMeterDetail, ContextUsagePanel } from '@/app/shell/context-usage-panel'
 import { GatewayMenuPanel } from '@/app/shell/gateway-menu-panel'
@@ -395,6 +396,7 @@ export function useStatusbarItems({
   )
 
   const systemResourcesItem = useSystemResourcesStatusbarItem()
+  const accountUsageItem = useAccountUsageStatusbarItem()
 
   const gatewayMenuContent = useMemo(
     () => (close: () => void) => (
@@ -788,6 +790,7 @@ export function useStatusbarItems({
         variant: 'link'
       },
       systemResourcesItem,
+      accountUsageItem,
       {
         ...approvalModeItem,
         hidden: gatewayState !== 'open',
@@ -808,6 +811,7 @@ export function useStatusbarItems({
       ...(backendVersionItem ? [backendVersionItem] : [])
     ],
     [
+      accountUsageItem,
       approvalModeItem,
       backendVersionItem,
       busy,

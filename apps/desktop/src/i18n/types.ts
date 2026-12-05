@@ -3712,6 +3712,19 @@ export interface Translations extends NoticeTranslations {
       turnRunning: string
       contextUsage: string
       compressions: (count: number) => string
+      accountUsage: {
+        title: string
+        toggle: string
+        accountN: (n: number) => string
+        inUse: string
+        useThisAccount: string
+        resets: (when: string) => string
+        notKnownYet: string
+        signInAgain: string
+        switchNote: string
+        switchFailed: string
+        windowLabels: Record<string, string>
+      }
       systemResources: {
         title: string
         loading: string

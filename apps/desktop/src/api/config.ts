@@ -241,6 +241,19 @@ export function removeCredentialPoolEntry(
   })
 }
 
+/** Put this account first in the provider's pool, so the next request goes to it. */
+export function preferCredentialPoolEntry(
+  provider: string,
+  credentialId: string,
+  profile?: null | string
+): Promise<{ credential_id: string; ok: boolean; provider: string }> {
+  return hermesApi<{ credential_id: string; ok: boolean; provider: string }>({
+    ...profileScoped(profile),
+    path: `/api/credentials/pool/${encodeURIComponent(provider)}/${encodeURIComponent(credentialId)}/prefer`,
+    method: 'POST'
+  })
+}
+
 export function getEnvVars(profile?: null | string): Promise<Record<string, EnvVarInfo>> {
   return hermesApi<Record<string, EnvVarInfo>>({
     ...profileScoped(profile),

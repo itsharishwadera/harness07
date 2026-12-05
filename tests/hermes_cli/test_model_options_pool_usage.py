@@ -132,6 +132,24 @@ def test_multi_entry_pool_reports_per_account_rows(monkeypatch, tmp_path):
     assert all("tok-" not in a_id for a_id in accounts)
 
 
+def test_account_rows_name_their_credential_and_the_one_in_line(monkeypatch, tmp_path):
+    """Each row carries its pool entry id (what "Use this account" sends) and ``active`` marks the
+    account the next request goes to: the first live entry in priority order, skipping one that
+    is resting after a limit."""
+    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "a"))
+    _write_pool(tmp_path / "a", "openrouter", [
+        _entry("c1", "tok-1", priority=0, last_status="exhausted", last_status_at=time.time(),
+               last_error_code=429),
+        _entry("c2", "tok-2", priority=1), _entry("c3", "tok-3", priority=2)])
+    _clear_cache()
+    _install_fetcher(monkeypatch, {})
+
+    accounts = {a["credential_id"]: a for a in _openrouter_row([])["usage"]["accounts"]}
+
+    assert set(accounts) == {"c1", "c2", "c3"}
+    assert [cid for cid, a in accounts.items() if a["active"]] == ["c2"]
+
+
 def test_same_codex_account_two_credentials_counts_one_account(monkeypatch, tmp_path):
     """Two credentials of one Codex account (same decoded JWT principal) dedupe to ONE account
     row; an anonymous third credential stays its own row."""

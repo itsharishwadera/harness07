@@ -381,6 +381,9 @@ def _pool_usage_accounts(slug: str, wire_windows, account_resets_at,
     sole = len(live) <= 1
     supports_usage = has_account_usage(slug)
     now = time.time()
+    # fill_first hands out the first live, unbenched entry in priority order: that is the
+    # account the next request goes to, and the one "Use this account" moves to the front.
+    in_line = next((e.id for e in live if (_exhausted_until(e, sole_credential=sole) or 0) <= now), None)
     accounts: list[dict] = []
     seen: dict[tuple[str, str, str], dict] = {}
     for entry in entries:
@@ -412,6 +415,7 @@ def _pool_usage_accounts(slug: str, wire_windows, account_resets_at,
         account_row = {
             "id": identity_id, "label": str(entry.label or ""), "windows": windows,
             "state": state, "resets_at": account_resets_at(snapshot, live_cooldown),
+            "credential_id": entry.id, "active": entry.id == in_line,
         }
         if dedupe_key in seen:
             # Same account under a second credential: keep the row that says more (state rank

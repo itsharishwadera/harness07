@@ -506,6 +506,27 @@ async def remove_credential_pool_entry(provider: str, index: int, profile: Optio
         destructive_profile(profile, "DELETE /api/credentials/pool/{provider}/{index}"), _run)
 
 
+@router.post("/api/credentials/pool/{provider}/{credential_id}/prefer")
+async def prefer_credential_pool_entry(provider: str, credential_id: str, profile: Optional[str] = None):
+    """Move one saved account to the front of its provider's pool.
+
+    Pools hand out the first live, unbenched entry in priority order (fill_first), so the front
+    entry is the account the next request uses; a benched one still yields to its siblings until
+    it recovers. ``credential_id`` is the entry's short id as ``model.options`` reports it.
+    """
+    from agent.credential_pool import load_pool
+
+    provider = (provider or "").strip().lower()
+
+    def _run():
+        moved = load_pool(provider).move_entry(credential_id, 0)
+        if moved is None:
+            raise HTTPException(status_code=404, detail="No pool entry with that id")
+        return {"ok": True, "provider": provider, "credential_id": moved.id}
+
+    return await config_scoped_to_thread(profile, _run)
+
+
 # --- Memory provider: setup is dashboard-native only via get_config_schema();
 # interactive setup hooks never run here, and activation requires the provider
 # to be discoverable, available and fully configured.

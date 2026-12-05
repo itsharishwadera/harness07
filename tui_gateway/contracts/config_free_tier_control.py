@@ -538,13 +538,19 @@ class ProviderUsageAccount(Result):
 
     ``resets_at``: for a limited account, the LATEST of its exhausted account-scoped windows (or a
     live cooldown when later); ``None`` when unknown (the frontend renders its own advisory, e.g.
-    the earliest limited sibling)."""
+    the earliest limited sibling).
+
+    ``credential_id``: the pool entry behind the row (a short non-secret id, what
+    ``POST /api/credentials/pool/{provider}/{credential_id}/prefer`` takes); ``active``: the
+    account the next request goes to (first live, unbenched entry in priority order)."""
 
     id: str
     label: str = ""
     windows: list[ProviderUsageWindow] = Field(default_factory=list)
     state: Literal["ready", "limited", "unknown", "unavailable"]
     resets_at: str | None = None
+    credential_id: str | None = None
+    active: bool = False
 
 
 class ProviderUsage(Result):

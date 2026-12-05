@@ -4253,6 +4253,24 @@ export const en: Translations = {
       turnRunning: 'Running',
       contextUsage: 'Context usage',
       compressions: count => `Compressions: ${count}`,
+      accountUsage: {
+        title: 'Plan usage limits',
+        toggle: 'Plan usage limits',
+        accountN: (n: number) => `Account ${n}`,
+        inUse: 'In use',
+        useThisAccount: 'Use this account',
+        resets: (when: string) => `Resets ${when}`,
+        notKnownYet: 'Usage not known yet: it shows after this account is used.',
+        signInAgain: 'This account needs a new sign-in.',
+        switchNote: 'Switching applies to the next message you send.',
+        switchFailed: 'Could not switch accounts. Try again.',
+        windowLabels: {
+          'Current session': '5-hour limit',
+          'Current week': 'Weekly · all models',
+          'Opus week': 'Weekly · Opus',
+          'Sonnet week': 'Weekly · Sonnet'
+        }
+      },
       systemResources: {
         title: 'System Resources',
         loading: 'Resources…',

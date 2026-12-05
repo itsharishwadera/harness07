@@ -173,6 +173,25 @@ class TestCredentialPoolEndpoints:
         assert load_pool("openrouter").entries() == []
         assert self.client.get("/api/credentials/pool").json()["providers"] == []
 
+    def test_prefer_moves_an_account_to_the_front(self):
+        """"Use this account": the chosen entry becomes first in priority order, so a
+        fill_first pool hands it out next; an unknown id is a 404."""
+        from agent.credential_pool import load_pool
+
+        for key in ("a", "b"):
+            assert self.client.post(
+                "/api/credentials/pool",
+                json={"provider": "openrouter", "api_key": "sk-or-" + key * 20, "label": key},
+            ).status_code == 200
+        second = load_pool("openrouter").entries()[1]
+
+        r = self.client.post(f"/api/credentials/pool/openrouter/{second.id}/prefer")
+
+        assert r.status_code == 200
+        assert [e.label for e in load_pool("openrouter").entries()] == ["b", "a"]
+        assert load_pool("openrouter").select().label == "b"
+        assert self.client.post("/api/credentials/pool/openrouter/nope/prefer").status_code == 404
+
     def test_post_readd_lifts_suppression(self):
         """Re-adding via POST is an explicit re-engagement — suppressions lift.
 
