@@ -3,7 +3,9 @@ import { bringPaneIntoGroup, registerPanelAdd } from '@/components/pane-shell/tr
 import { registerBundledPresets } from '@/components/pane-shell/tree/presets'
 import { applyTree, noteActiveTreeGroup, setTreeSideCollapsed } from '@/components/pane-shell/tree/store'
 import { translateNow } from '@/i18n'
+import { formatCombo } from '@/lib/keybinds/combo'
 import { readKey, writeKey } from '@/lib/storage'
+import { bindingsFor } from '@/store/keybinds'
 import { newBrowserTab } from '@/store/preview'
 import { PREVIEW_TILE_PREFIX } from '@/store/preview-explicit'
 
@@ -83,6 +85,13 @@ const isPanelTenant = (paneId: string) =>
 
 /** The Side panel's "+" menu: any zone holding the tooling (or a Browser) can open the rest of it
  *  as tabs. A Browser is always a new one; the tools are one of a kind, so they move here. */
+/** The action's first bound key, as the menu shows it beside the item. */
+function shortcutFor(actionId: string): string | undefined {
+  const combo = bindingsFor(actionId)[0]
+
+  return combo ? formatCombo(combo) : undefined
+}
+
 export function registerSidePanelMenu() {
   return registerPanelAdd({
     appliesTo: paneIds => paneIds.some(isPanelTenant),
@@ -91,6 +100,7 @@ export function registerSidePanelMenu() {
         id: 'browser',
         icon: 'globe',
         label: translateNow('zones.panelBrowser'),
+        shortcut: shortcutFor('view.showBrowser'),
         run: groupId => {
           noteActiveTreeGroup(groupId)
           newBrowserTab()
@@ -100,18 +110,21 @@ export function registerSidePanelMenu() {
         id: 'terminal',
         icon: 'terminal',
         label: translateNow('zones.panelTerminal'),
+        shortcut: shortcutFor('view.showTerminal'),
         run: groupId => bringPaneIntoGroup('terminal', groupId)
       },
       {
         id: 'files',
         icon: 'files',
         label: translateNow('zones.panelFiles'),
+        shortcut: shortcutFor('view.showFiles'),
         run: groupId => bringPaneIntoGroup('files', groupId)
       },
       {
         id: 'review',
         icon: 'git-compare',
         label: translateNow('zones.panelChanges'),
+        shortcut: shortcutFor('view.toggleReview'),
         run: groupId => bringPaneIntoGroup('review', groupId)
       }
     ]
