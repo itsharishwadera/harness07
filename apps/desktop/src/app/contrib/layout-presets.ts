@@ -1,7 +1,9 @@
-import { group, mirrorTreeHorizontal, split } from '@/components/pane-shell/tree/model'
+import { $terminalTakeover } from '@/app/right-sidebar/store'
+import { $terminals, createTerminal } from '@/app/right-sidebar/terminal/terminals'
+import { findGroupOfPane, group, mirrorTreeHorizontal, split } from '@/components/pane-shell/tree/model'
 import { bringPaneIntoGroup, registerPanelAdd } from '@/components/pane-shell/tree/panel-add'
 import { registerBundledPresets } from '@/components/pane-shell/tree/presets'
-import { applyTree, noteActiveTreeGroup, setTreeSideCollapsed } from '@/components/pane-shell/tree/store'
+import { $layoutTree, applyTree, noteActiveTreeGroup, setTreeSideCollapsed } from '@/components/pane-shell/tree/store'
 import { translateNow } from '@/i18n'
 import { formatCombo } from '@/lib/keybinds/combo'
 import { readKey, writeKey } from '@/lib/storage'
@@ -111,7 +113,22 @@ export function registerSidePanelMenu() {
         icon: 'terminal',
         label: translateNow('zones.panelTerminal'),
         shortcut: shortcutFor('view.showTerminal'),
-        run: groupId => bringPaneIntoGroup('terminal', groupId)
+        run: groupId => {
+          // Already open in this panel: the menu adds ANOTHER shell, as Claude Code's does.
+          const tree = $layoutTree.get()
+
+          const showing =
+            $terminalTakeover.get() &&
+            $terminals.get().length > 0 &&
+            tree !== null &&
+            findGroupOfPane(tree, 'terminal')?.id === groupId
+
+          bringPaneIntoGroup('terminal', groupId)
+
+          if (showing) {
+            createTerminal()
+          }
+        }
       },
       {
         id: 'files',

@@ -79,6 +79,7 @@ import {
   isSessionStripPane,
   NEW_SESSION_DRAG,
   noteActiveTreeGroup,
+  openTreePane,
   reloadTreePane,
   restoreTreePane,
   SESSION_TILE_DRAG,
@@ -623,6 +624,12 @@ export function TreeGroup({
     }
 
     activateTreePane(node.id, paneId)
+
+    // A tool pane (the terminal) only starts once its own store says open, so a
+    // tab click that merely fronted it showed an empty panel with no shell.
+    if (isCollapsePane(paneId)) {
+      openTreePane(paneId)
+    }
   }
 
   // A pane whose store owns Close keeps the gesture even when the pane itself

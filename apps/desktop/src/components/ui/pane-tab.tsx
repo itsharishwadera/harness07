@@ -15,18 +15,20 @@ export const PANE_TAB_STRIP_LINE_RIGHT = 'shadow-[inset_-1px_0_0_var(--ui-stroke
 // Surface tokens become transparent under glass; the body owns the tint.
 // The close-button fade masks the label, so it needs no second surface fill.
 const TAB =
-  'group/tab relative flex shrink-0 items-center border-transparent bg-(--tab-bg) text-[0.8125rem] font-medium [-webkit-app-region:no-drag] focus-visible:z-10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--ui-accent)'
+  'group/tab relative flex items-center border-transparent bg-(--tab-bg) text-[0.8125rem] font-medium [-webkit-app-region:no-drag] focus-visible:z-10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--ui-accent)'
 
 // Horizontal tabs are rounded pills inset in the strip: the active one is a grey
 // fill, the rest are bare text that fills grey on hover. No seams between them.
-const TAB_HORIZONTAL = 'mx-px my-1 h-[calc(100%-0.5rem)] min-w-0 max-w-48 rounded-lg'
+// They SHRINK with the panel (labels ellipsize) down to a small floor, and only a
+// strip still too narrow at that floor scrolls — the way Claude Code's tabs give.
+const TAB_HORIZONTAL = 'mx-px my-1 h-[calc(100%-0.5rem)] min-w-10 max-w-48 shrink rounded-lg'
 
 // A closeable tab's floor keeps short labels left of the close button.
 // A floor, not padding — a tab already wider than it pays nothing.
 const TAB_CLOSEABLE = 'min-w-13'
 
 const TAB_VERTICAL =
-  'w-full max-h-48 justify-center not-first:border-t not-first:border-t-(--ui-stroke-quaternary) [writing-mode:vertical-rl]'
+  'shrink-0 w-full max-h-48 justify-center not-first:border-t not-first:border-t-(--ui-stroke-quaternary) [writing-mode:vertical-rl]'
 
 const TAB_ACTIVE = 'h-full text-foreground [--tab-bg:var(--pane-tab-active-bg,var(--ui-editor-surface-background))]'
 
