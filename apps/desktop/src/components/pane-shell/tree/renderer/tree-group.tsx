@@ -58,7 +58,7 @@ import {
   workspaceScopeKey
 } from '../../workspace-scope'
 import type { DropPosition, GroupNode } from '../model'
-import { $panelAdd } from '../panel-add'
+import { $panelAdd } from '../panel-menu'
 import {
   $dropHint,
   $hiddenTreePanes,
@@ -556,6 +556,7 @@ export function TreeGroup({
   // the keystroke and the screen always agree about which way "toggle" points.
   const stripVisible = tabStripVisibleForZone({
     active: activeId,
+    addMenu: Boolean(panelAdd?.appliesTo(node.panes)),
     isCollapsePane,
     mode: node.tabStrip,
     paneFor,

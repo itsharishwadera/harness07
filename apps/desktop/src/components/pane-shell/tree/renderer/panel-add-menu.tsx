@@ -8,7 +8,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { useI18n } from '@/i18n'
 
-import { type PanelAddConfig } from '../panel-add'
+import { type PanelAddConfig } from '../panel-menu'
 import { noteActiveTreeGroup } from '../store'
 
 /** The tool panel's "+": a menu of what can open here (Browser, Terminal, Files, Changes…). */

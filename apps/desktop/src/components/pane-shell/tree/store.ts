@@ -45,6 +45,7 @@ import {
   type SplitNode,
   type TabStripMode
 } from './model'
+import { $panelAdd } from './panel-menu'
 import { isTreePaneParked } from './parked-panes'
 import { FLOATING_PLACEMENT } from './renderer/floating-rect'
 import { tabStripVisibleForZone } from './renderer/strip-visibility'
@@ -864,6 +865,7 @@ export function tabStripVisibleForGroup(group: GroupNode): boolean {
 
   return tabStripVisibleForZone({
     active: group.active,
+    addMenu: Boolean($panelAdd.get()?.appliesTo(group.panes)),
     isCollapsePane,
     mode: group.tabStrip,
     paneFor: (id: string) => registered.find(c => c.id === id),
@@ -1546,8 +1548,11 @@ export function adoptContributedPanes(): void {
       { defaultCollapsed?: boolean; dock?: PaneDockHint; placement?: string } | undefined
 
   const placementOf = (paneId: string) => dataOf(paneId)?.placement
-  const mainId = panes.find(c => placementOf(c.id) === 'main')?.id
   const inTree = new Set(allPaneIds(tree))
+  // The fallback anchor must be ON SCREEN: a registered-but-parked main pane (a
+  // closed Browser tab) has no group, and anchoring to it dropped the pane
+  // being brought back — a closed terminal could never return.
+  const mainId = panes.find(c => placementOf(c.id) === 'main' && inTree.has(c.id))?.id
   const dismissed = $dismissedPanes.get()
 
   // Enforced dock invariants run FIRST: they re-home panes that are ALREADY

@@ -104,6 +104,15 @@ describe('a lone workspace', () => {
 // The adapter both TreeGroup and the store call. Its job is to read the same
 // chrome flags and fold in the app-wide default on both paths, so the strip on
 // screen and the toggle command can never disagree.
+// A Side panel left holding one pane (Review) keeps its strip: the "+" on it is
+// the only way to bring the terminal or a browser back into that panel.
+describe('a Side panel with one pane left', () => {
+  it('keeps its strip, even when tabs are set to hide', () => {
+    expect(resolveTabStripVisible({ addMenu: true, shown: [sideChrome()] })).toBe(true)
+    expect(resolveTabStripVisible({ addMenu: true, mode: 'never', shown: [sideChrome()] })).toBe(true)
+  })
+})
+
 describe('tabStripVisibleForZone', () => {
   const contributions: Record<string, Contribution> = {
     terminal: { area: 'panes', data: { placement: 'bottom' }, id: 'terminal', render: () => null, title: 'terminal' },
@@ -120,6 +129,7 @@ describe('tabStripVisibleForZone', () => {
   const visible = (shown: string[], mode?: 'always' | 'never') =>
     tabStripVisibleForZone({
       active: shown[0],
+      addMenu: false,
       isCollapsePane: id => id === 'terminal',
       mode,
       paneFor: id => contributions[id],

@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { setTerminalTakeover } from '@/app/right-sidebar/store'
 import { $terminals, closeAllTerminals, createTerminal } from '@/app/right-sidebar/terminal/terminals'
 import { group, split } from '@/components/pane-shell/tree/model'
-import { $panelAdd } from '@/components/pane-shell/tree/panel-add'
+import { $panelAdd } from '@/components/pane-shell/tree/panel-menu'
 import { $dismissedPanes, $hiddenTreePanes, $layoutTree } from '@/components/pane-shell/tree/store'
 import { registry } from '@/contrib/registry'
 

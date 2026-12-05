@@ -27,6 +27,8 @@ export interface StripPane {
 }
 
 export interface StripZone {
+  /** The zone carries the Side panel's "+" menu (Browser, Terminal, Files, Changes). */
+  addMenu?: boolean
   /** The ACTIVE pane declines to be tabbed (a full-page view). */
   headerVeto?: boolean
   /** The zone's standing choice; undefined = auto. */
@@ -58,14 +60,16 @@ export interface StripZone {
  * accumulates tabs: unscoped, one session tab in main pinned the strip on and
  * both the menu row and ⌘⌥T became silent no-ops.
  */
-function stranded(shown: readonly StripPane[]): boolean {
+function stranded(shown: readonly StripPane[], addMenu: boolean): boolean {
   if (shown.length !== 1) {
     return false
   }
 
   const [only] = shown
 
-  return only.collapsePane || only.placement === 'main'
+  // A Side panel's "+" lives on its strip and is the only way to bring the
+  // terminal or a browser back once one pane is left in it (the Review view).
+  return addMenu || only.collapsePane || only.placement === 'main'
 }
 
 export function resolveTabStripVisible(zone: StripZone): boolean {
@@ -80,7 +84,7 @@ export function resolveTabStripVisible(zone: StripZone): boolean {
     return false
   }
 
-  if (stranded(zone.shown)) {
+  if (stranded(zone.shown, Boolean(zone.addMenu))) {
     return true
   }
 
@@ -101,6 +105,8 @@ export function resolveTabStripVisible(zone: StripZone): boolean {
  * fold in the app-wide default.
  */
 export function tabStripVisibleForZone(zone: {
+  /** The zone carries the Side panel's "+" menu. */
+  addMenu: boolean
   /** The zone's ACTIVE pane. */
   active: string
   isCollapsePane: (id: string) => boolean
@@ -111,6 +117,7 @@ export function tabStripVisibleForZone(zone: {
   shown: readonly string[]
 }): boolean {
   return resolveTabStripVisible({
+    addMenu: zone.addMenu,
     headerVeto: paneChrome(zone.paneFor(zone.active)).headerVeto,
     mode: effectiveTabStripMode(zone.mode),
     shown: zone.shown.map(id => {
