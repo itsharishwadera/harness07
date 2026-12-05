@@ -47,6 +47,15 @@ describe('normalizePreviewAddress', () => {
     expect(normalizePreviewAddress('127.0.0.1:8080/app')).toBe('http://127.0.0.1:8080/app')
   })
 
+  // Like any browser's omnibox: a bare word or a phrase is a search, not `https://google/`.
+  it('searches for a single word or a phrase', () => {
+    expect(normalizePreviewAddress('google')).toBe('https://www.google.com/search?q=google')
+    expect(normalizePreviewAddress('how to center a div')).toBe(
+      'https://www.google.com/search?q=how%20to%20center%20a%20div'
+    )
+    expect(normalizePreviewAddress('devbox:8080')).toBe('https://devbox:8080')
+  })
+
   it('rejects empty input', () => {
     expect(normalizePreviewAddress('')).toBeNull()
     expect(normalizePreviewAddress('   ')).toBeNull()

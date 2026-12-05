@@ -81,6 +81,11 @@ export function normalizePreviewAddress(value: string): null | string {
   // scheme test before the host guess.
   const scheme = /^(about|blob|chrome|data|devtools|file|ftp|https?|javascript|view-source):/i.exec(address)?.[1]
   const loopback = /^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])(?::\d+)?(?:[/?#]|$)/i.test(address)
+
+  if (!scheme && !loopback && looksLikeSearch(address)) {
+    return `${SEARCH_URL}${encodeURIComponent(address)}`
+  }
+
   const candidate = scheme ? address : `${loopback ? 'http' : 'https'}://${address}`
 
   // Script-bearing schemes run INSIDE the page the user is looking at (or mint
@@ -99,6 +104,28 @@ export function normalizePreviewAddress(value: string): null | string {
   } catch {
     return null
   }
+}
+
+const SEARCH_URL = 'https://www.google.com/search?q='
+
+/**
+ * Words, not an address — what every browser's omnibox sends to search: anything with a space
+ * (`how to center a div`), or a single word whose host has no dot and no port (`google`, which
+ * would otherwise load the unresolvable `https://google/`). `://broken` and other malformed
+ * addresses stay addresses, so the parse below still rejects them.
+ */
+function looksLikeSearch(address: string): boolean {
+  if (/\s/.test(address)) {
+    return true
+  }
+
+  if (address.includes('://') || address.startsWith(':') || address.startsWith('[')) {
+    return false
+  }
+
+  const host = address.split(/[/?#]/, 1)[0] ?? ''
+
+  return host.length > 0 && !host.includes('.') && !host.includes(':')
 }
 
 /** "Open in browser" for a window that can neither pop out nor pop in. */
