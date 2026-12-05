@@ -1,7 +1,7 @@
 import { group, mirrorTreeHorizontal, split } from '@/components/pane-shell/tree/model'
 import { bringPaneIntoGroup, registerPanelAdd } from '@/components/pane-shell/tree/panel-add'
 import { registerBundledPresets } from '@/components/pane-shell/tree/presets'
-import { applyTree, noteActiveTreeGroup } from '@/components/pane-shell/tree/store'
+import { applyTree, noteActiveTreeGroup, setTreeSideCollapsed } from '@/components/pane-shell/tree/store'
 import { translateNow } from '@/i18n'
 import { readKey, writeKey } from '@/lib/storage'
 import { newBrowserTab } from '@/store/preview'
@@ -72,6 +72,8 @@ export function adoptSidePanelOnce() {
 
   writeKey(SIDE_PANEL_ADOPTED_KEY, '1')
   applyTree(SIDE_PANEL_TREE, 'side-panel')
+  // Show it, even where the right side had been folded away under the old layout.
+  setTreeSideCollapsed('right', false)
 }
 
 const PANEL_TOOL_PANES = new Set(['files', 'terminal', 'review'])
