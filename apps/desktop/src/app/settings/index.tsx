@@ -38,7 +38,7 @@ import { recordFeatureUse, settingsArea } from '@/store/desktop-metrics'
 import { bindingsFor } from '@/store/keybinds'
 import { $localModelsEnabled } from '@/store/local-models-flag'
 import { notifyError } from '@/store/notifications'
-import { $settingsScopeProfile } from '@/store/settings-scope'
+import { $settingsRequestProfile, $settingsScopeProfile } from '@/store/settings-scope'
 
 import { useRouteEnumParam } from '../hooks/use-route-enum-param'
 import { OverlayIconButton } from '../overlays/overlay-chrome'
@@ -63,6 +63,7 @@ import {
   usePluginSettingsRoute
 } from './plugin-settings'
 import { SettingsBreadcrumbContext } from './primitives'
+import { prefetchProviderSettings } from './provider-settings-data'
 import { PROVIDER_VIEWS, ProvidersSettings, type ProviderView } from './providers-settings'
 import { SessionsSettings } from './sessions-settings'
 import { SettingsSubpageHeader } from './subpage-navigation'
@@ -124,6 +125,12 @@ export function SettingsView({ onClose, onConfigSaved, onMainModelChanged }: Set
   const [activeView] = useRouteEnumParam('tab', SETTINGS_VIEWS, 'config:model' as SettingsViewId)
 
   useEffect(() => recordFeatureUse(settingsArea(activeView)), [activeView])
+
+  // Warm Providers → Accounts while the user is still on another page, so it opens filled in.
+  const requestProfile = useStore($settingsRequestProfile)
+
+  useEffect(() => prefetchProviderSettings(requestProfile), [activeConnectionId, requestProfile])
+
   const params = new URLSearchParams(search)
   const requestedSubpage = params.get('page')
   const subpage = resolveSettingsSubpage(activeView, params)

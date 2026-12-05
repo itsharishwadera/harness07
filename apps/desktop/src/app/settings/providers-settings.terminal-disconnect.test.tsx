@@ -3,6 +3,7 @@ import { atom } from 'nanostores'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { ConfirmHost } from '@/components/confirm-host'
+import { queryClient } from '@/lib/query-client'
 import { $confirmRequest } from '@/store/confirm'
 import type { OAuthProvider } from '@/types/hermes'
 
@@ -20,6 +21,7 @@ vi.mock('@/hermes', () => ({
   getProfiles: async () => ({ profiles: [] }),
   disconnectOAuthProvider: (...args: unknown[]) => disconnectOAuthProvider(...args),
   getEnvVars: async () => ({}),
+  listCredentialPool: async () => ({ providers: [] }),
   listOAuthProviders: (...args: unknown[]) => listOAuthProviders(...args)
 }))
 
@@ -55,6 +57,8 @@ function connectedExternal(patch: Partial<OAuthProvider> = {}): OAuthProvider {
 }
 
 beforeEach(() => {
+  // Settings reads live in the shared query cache: start each test from an empty one.
+  queryClient.clear()
   listOAuthProviders.mockResolvedValue({ providers: [connectedExternal()] })
   disconnectOAuthProvider.mockResolvedValue({ ok: false, provider: 'nous' })
   Object.defineProperty(window, 'hermesDesktop', {

@@ -2,6 +2,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-libra
 import { MemoryRouter, useNavigate } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { queryClient } from '@/lib/query-client'
 import { stubResizeObserver } from '@/test/jsdom'
 
 import { envVar } from './test-utils'
@@ -24,6 +25,8 @@ const { KeysSettings } = await import('./keys-settings')
 const { $settingsScopeOverride } = await import('@/store/settings-scope')
 
 beforeEach(() => {
+  // Settings reads live in the shared query cache: start each test from an empty one.
+  queryClient.clear()
   getEnvVars.mockResolvedValue({})
   Object.defineProperty(Element.prototype, 'scrollIntoView', {
     configurable: true,
@@ -82,7 +85,7 @@ describe('KeysSettings', () => {
 
     await renderKeysSettings('tools')
 
-    expect(screen.getByText('BRAVE SEARCH')).toBeTruthy()
+    expect(await screen.findByText('BRAVE SEARCH')).toBeTruthy()
     expect(screen.getByText('FIRECRAWL')).toBeTruthy()
     expect(screen.queryByText('GATEWAY PROXY')).toBeNull()
     expect(screen.queryByText('TELEGRAM BOT')).toBeNull()
@@ -102,7 +105,7 @@ describe('KeysSettings', () => {
 
     await renderKeysSettings('settings')
 
-    expect(screen.getByText('API SERVER')).toBeTruthy()
+    expect(await screen.findByText('API SERVER')).toBeTruthy()
     expect(screen.getByText('GATEWAY PROXY')).toBeTruthy()
     expect(screen.queryByText('TELEGRAM BOT')).toBeNull()
     expect(screen.queryByText('BRAVE SEARCH')).toBeNull()

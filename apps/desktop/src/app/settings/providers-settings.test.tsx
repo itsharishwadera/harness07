@@ -4,6 +4,7 @@ import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { ConfirmHost } from '@/components/confirm-host'
+import { queryClient } from '@/lib/query-client'
 import { $confirmRequest } from '@/store/confirm'
 import type { EnvVarInfo, OAuthProvider } from '@/types/hermes'
 
@@ -29,6 +30,7 @@ vi.mock('@/hermes', () => ({
   getProfiles: async () => ({ profiles: (await import('@/store/profile')).$profiles.get() }),
   disconnectOAuthProvider: (...args: unknown[]) => disconnectOAuthProvider(...args),
   getEnvVars: (...args: unknown[]) => getEnvVars(...args),
+  listCredentialPool: async () => ({ providers: [] }),
   listOAuthProviders: (...args: unknown[]) => listOAuthProviders(...args),
   revealEnvVar: (key: string, profile?: string) => revealEnvVar(key, profile),
   setEnvVar: (key: string, value: string, profile?: string) => setEnvVar(key, value, profile)
@@ -81,6 +83,8 @@ function keyVar(patch: Partial<EnvVarInfo> = {}): EnvVarInfo {
 }
 
 beforeEach(() => {
+  // Settings reads live in the shared query cache: start each test from an empty one.
+  queryClient.clear()
   onboarding.set({ manual: false })
   getEnvVars.mockResolvedValue({})
   disconnectOAuthProvider.mockResolvedValue({ ok: true, provider: 'nous' })
@@ -150,6 +154,29 @@ describe('ProvidersSettings', () => {
       $settingsScopeOverride.set(null)
       $activeGatewayProfile.set('default')
       $profiles.set([])
+    }
+  })
+
+  it('draws the accounts at once on a revisit, while the server is still answering', async () => {
+    const first = await renderProvidersSettings()
+
+    await screen.findByText('Nous Portal')
+    first.unmount()
+
+    // Second visit, past the freshness window: the server is slow (never answers in this test).
+    listOAuthProviders.mockReturnValue(new Promise(() => {}))
+    getEnvVars.mockReturnValue(new Promise(() => {}))
+    vi.useFakeTimers({ now: Date.now() + 60_000, toFake: ['Date'] })
+
+    try {
+      render(<ProvidersSettings onClose={vi.fn()} onViewChange={vi.fn()} view="accounts" />)
+
+      // Already there on the first paint: no skeleton, no flash of the API-keys view...
+      expect(screen.getByText('Nous Portal')).toBeTruthy()
+      // ...and it still re-checks behind the scenes.
+      expect(listOAuthProviders).toHaveBeenCalledTimes(2)
+    } finally {
+      vi.useRealTimers()
     }
   })
 

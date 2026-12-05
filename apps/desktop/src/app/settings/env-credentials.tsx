@@ -1,6 +1,7 @@
+import { useQuery } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 
-import { deleteEnvVar, getEnvVars, revealEnvVar, setEnvVar } from '@/hermes'
+import { deleteEnvVar, revealEnvVar, setEnvVar } from '@/hermes'
 import { useI18n } from '@/i18n'
 import { type IconComponent } from '@/lib/icons'
 import { queryClient } from '@/lib/query-client'
@@ -10,6 +11,7 @@ import type { EnvVarInfo } from '@/types/hermes'
 
 import { asText, includesQuery, redactedValue, withoutKey } from './helpers'
 import { Pill } from './primitives'
+import { envVarsQuery, envVarsQueryKey } from './provider-settings-data'
 import type { EnvRowProps } from './types'
 
 // Shared filter used by every credential surface (Providers + Keys pages):
@@ -51,7 +53,8 @@ export function useEnvCredentials(profile?: string): UseEnvCredentials {
   const { t } = useI18n()
   const credentials = t.settings.credentials
   const toolsets = t.settings.toolsets
-  const [vars, setVars] = useState<Record<string, EnvVarInfo> | null>(null)
+  const varsQuery = useQuery({ ...envVarsQuery(profile), retry: 1 }, queryClient)
+  const vars = varsQuery.data ?? null
   const [edits, setEdits] = useState<Record<string, string>>({})
   const [revealed, setRevealed] = useState<Record<string, string>>({})
   const [saving, setSaving] = useState<string | null>(null)
@@ -66,36 +69,27 @@ export function useEnvCredentials(profile?: string): UseEnvCredentials {
     }
   }, [])
 
+  // Any in-flight edit or revealed value is dropped when the target profile changes. Those maps
+  // are keyed by var name alone, so leaving a draft behind after the target profile changed left
+  // its Save button live — writing the value into the profile now being targeted instead of the
+  // one it was typed for. The list itself is per-profile in the query cache, so a revisit draws
+  // the last answer at once while it refreshes.
   useEffect(() => {
-    let cancelled = false
-
-    // Everything keyed by var name is dropped together with the reload: the
-    // cached `vars`, plus any in-flight edit or revealed value. Those maps are
-    // keyed by name alone, so leaving a draft behind after the target profile
-    // changed left its Save button live — writing the value into the profile
-    // now being targeted instead of the one it was typed for.
-    setVars(null)
     setEdits({})
     setRevealed({})
-
-    void (async () => {
-      try {
-        const next = await getEnvVars(profile)
-
-        if (!cancelled) {
-          setVars(next)
-        }
-      } catch (err) {
-        notifyError(err, t.settings.keys.failedLoad)
-      }
-    })()
-
-    return () => void (cancelled = true)
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- reload per target profile; copy is stable
   }, [profile])
 
+  useEffect(() => {
+    if (varsQuery.error) {
+      notifyError(varsQuery.error, t.settings.keys.failedLoad)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- toast once per failure; copy is stable
+  }, [varsQuery.error])
+
   function patchVar(key: string, patch: Partial<Pick<EnvVarInfo, 'is_set' | 'redacted_value'>>) {
-    setVars(c => (c ? { ...c, [key]: { ...c[key], ...patch } } : c))
+    queryClient.setQueryData<Record<string, EnvVarInfo>>(envVarsQueryKey(profile), c =>
+      c ? { ...c, [key]: { ...c[key], ...patch } } : c
+    )
   }
 
   function clearLocalState(key: string, editKey = key) {

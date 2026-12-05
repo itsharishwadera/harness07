@@ -1,4 +1,5 @@
 import { useStore } from '@nanostores/react'
+import { useQuery } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 
@@ -17,9 +18,10 @@ import { Button } from '@/components/ui/button'
 import { RowButton } from '@/components/ui/row-button'
 import { SearchField } from '@/components/ui/search-field'
 import { Tip } from '@/components/ui/tooltip'
-import { disconnectOAuthProvider, listOAuthProviders } from '@/hermes'
+import { disconnectOAuthProvider } from '@/hermes'
 import { useI18n } from '@/i18n'
 import { Check, ChevronDown, ChevronRight, KeyRound, Loader2, Terminal, Trash2 } from '@/lib/icons'
+import { queryClient } from '@/lib/query-client'
 import { normalize } from '@/lib/text'
 import { cn } from '@/lib/utils'
 import { confirm } from '@/store/confirm'
@@ -36,6 +38,8 @@ import { providerGroup, providerMeta, providerPriority } from './helpers'
 import { LocalModelsSettings } from './local-models-settings'
 import { SettingsContent, SettingsSkeleton } from './primitives'
 import { SettingsProfileScope } from './profile-scope'
+import { ProviderAccounts } from './provider-accounts'
+import { oauthProvidersQuery, oauthProvidersQueryKey } from './provider-settings-data'
 import { useDeepLinkHighlight } from './use-deep-link-highlight'
 
 // The embedded terminal (and thus the "run disconnect command" path) only
@@ -155,6 +159,7 @@ function buildProviderKeyGroups(vars: Record<string, EnvVarInfo>): ProviderKeyGr
 function OAuthPicker({
   disconnecting,
   onDisconnect,
+  onLeaveForTerminal,
   onTerminalDisconnect,
   onWantApiKey,
   onWantLocalModels,
@@ -163,6 +168,7 @@ function OAuthPicker({
 }: {
   disconnecting: null | string
   onDisconnect: (provider: OAuthProvider) => void
+  onLeaveForTerminal: () => void
   onTerminalDisconnect: (provider: OAuthProvider) => void
   onWantApiKey: () => void
   onWantLocalModels: () => void
@@ -218,14 +224,16 @@ function OAuthPicker({
         <>
           <GroupLabel>{p.connected}</GroupLabel>
           {connected.map(p => (
-            <ConnectedProviderRow
-              disconnecting={disconnecting === p.id}
-              key={p.id}
-              onDisconnect={onDisconnect}
-              onSelect={select}
-              onTerminalDisconnect={onTerminalDisconnect}
-              provider={p}
-            />
+            <div className="grid gap-1" key={p.id}>
+              <ConnectedProviderRow
+                disconnecting={disconnecting === p.id}
+                onDisconnect={onDisconnect}
+                onSelect={select}
+                onTerminalDisconnect={onTerminalDisconnect}
+                provider={p}
+              />
+              <ProviderAccounts onLeaveForTerminal={onLeaveForTerminal} profile={profile} provider={p} />
+            </div>
           ))}
         </>
       )}
@@ -394,15 +402,16 @@ export function ProvidersSettings({
   const { t } = useI18n()
   const scopeProfile = useStore($settingsRequestProfile)
   const { rowProps, vars } = useEnvCredentials(scopeProfile)
-  const [oauthProviders, setOauthProviders] = useState<OAuthProvider[]>([])
+  // OAuth providers are best-effort — a failure here just hides the panel. Cached per profile, so
+  // a revisit draws the last list at once while it refreshes.
+  const oauthQuery = useQuery({ ...oauthProvidersQuery(scopeProfile), retry: 1 }, queryClient)
+  const oauthProviders = useMemo(() => oauthQuery.data ?? [], [oauthQuery.data])
+  // Until the first answer lands we don't know there are no accounts: don't flash the keys view.
+  const oauthSettled = !oauthQuery.isPending
   const [openProvider, setOpenProvider] = useState<null | string>(null)
   const [disconnecting, setDisconnecting] = useState<null | string>(null)
   // Free-text filter for the API-keys view (provider name / env-var key / desc).
   const [keyQuery, setKeyQuery] = useState('')
-  // The onboarding overlay owns the OAuth flow. Watch its `manual` flag so we
-  // re-read connection state when the user finishes (or dismisses) a sign-in
-  // they launched from this page — otherwise the cards keep their stale status.
-  const onboardingActive = useStore($desktopOnboarding).manual
 
   const keyGroupByEnv = useMemo(() => {
     const byEnv = new Map<string, string>()
@@ -416,7 +425,7 @@ export function ProvidersSettings({
     return byEnv
   }, [vars])
 
-  const apiKeysShown = view === 'keys' || (oauthProviders.length === 0 && view !== 'custom-endpoints')
+  const apiKeysShown = view === 'keys' || (oauthSettled && oauthProviders.length === 0 && view !== 'custom-endpoints')
 
   // Deep link from a rejected-key error card (?pview=keys&key=<ENV_KEY>):
   // clear the filter, expand that provider's card and scroll to it.
@@ -430,33 +439,24 @@ export function ProvidersSettings({
     ready: key => apiKeysShown && keyGroupByEnv.has(key)
   })
 
-  const refreshOAuthProviders = useCallback(async () => {
-    // OAuth providers are best-effort — a failure here just hides the panel.
-    const { providers } = await listOAuthProviders(scopeProfile)
-    setOauthProviders(providers)
-  }, [scopeProfile])
+  const refreshOAuthProviders = useCallback(
+    () => queryClient.invalidateQueries({ queryKey: oauthProvidersQueryKey(scopeProfile) }),
+    [scopeProfile]
+  )
 
+  // The onboarding overlay owns the OAuth flow: re-read once a sign-in launched from this page
+  // ends (or is dismissed), so the cards never keep a stale status.
   useEffect(() => {
-    let cancelled = false
+    let wasActive = $desktopOnboarding.get().manual
 
-    void (async () => {
-      if (onboardingActive) {
-        return
+    return $desktopOnboarding.listen(({ manual }) => {
+      if (wasActive && !manual) {
+        void refreshOAuthProviders()
       }
 
-      try {
-        const { providers } = await listOAuthProviders(scopeProfile)
-
-        if (!cancelled) {
-          setOauthProviders(providers)
-        }
-      } catch {
-        // Ignore — the OAuth panel just won't render.
-      }
-    })()
-
-    return () => void (cancelled = true)
-  }, [onboardingActive, scopeProfile])
+      wasActive = manual
+    })
+  }, [refreshOAuthProviders])
 
   // External (CLI-managed) providers can't be cleared via the API by design —
   // Hermes never deletes creds another tool owns behind a silent API call.
@@ -536,7 +536,7 @@ export function ProvidersSettings({
   const hasOauth = oauthProviders.length > 0
   // The sidebar subnav owns the Accounts/API-keys split now; with no OAuth
   // providers there's nothing for the "Accounts" view to show, so fall to keys.
-  const showApiKeys = view === 'keys' || (!hasOauth && view !== 'custom-endpoints')
+  const showApiKeys = view === 'keys' || (oauthSettled && !hasOauth && view !== 'custom-endpoints')
 
   const keyGroups = buildProviderKeyGroups(vars)
 
@@ -608,6 +608,7 @@ export function ProvidersSettings({
       <OAuthPicker
         disconnecting={disconnecting}
         onDisconnect={provider => void handleDisconnect(provider)}
+        onLeaveForTerminal={onClose}
         onTerminalDisconnect={provider => void handleTerminalDisconnect(provider)}
         onWantApiKey={() => onViewChange('keys')}
         onWantLocalModels={() => onViewChange('local')}

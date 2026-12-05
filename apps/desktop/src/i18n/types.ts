@@ -1713,6 +1713,18 @@ export interface Translations extends NoticeTranslations {
       removeKeyManaged: (provider: string) => string
       removeTerminalConfirm: (provider: string, command: string) => string
       removeTerminalRunning: (provider: string) => string
+      accountsTitle: (count: number) => string
+      accountsRotate: string
+      addAccount: string
+      addAccountRunning: (provider: string) => string
+      addAccountCommand: (command: string) => string
+      accountSubscription: string
+      accountApiKey: string
+      accountResting: string
+      accountSignInAgain: string
+      accountRemove: (label: string) => string
+      accountRemoveConfirm: (label: string, provider: string) => string
+      accountRemoved: (label: string) => string
       removedTitle: string
       removedMessage: (provider: string) => string
       failedRemove: (provider: string) => string

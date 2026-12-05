@@ -202,6 +202,45 @@ export function saveHermesConfigRecord(config: HermesConfigRecord, profile?: Pro
   })
 }
 
+/** One saved account in a provider's credential pool; secrets arrive redacted (`token_preview`). */
+export interface CredentialPoolEntry {
+  auth_type: string
+  has_refresh: boolean
+  id: string
+  /** 1-based, as the remove call takes it. */
+  index: number
+  label: string
+  /** `ok`, `exhausted` (resting after a limit), `dead` (needs a new sign-in), or null before first use. */
+  last_status: null | string
+  priority: number
+  request_count: number
+  source: string
+  token_preview: string
+}
+
+export interface CredentialPoolResponse {
+  providers: { entries: CredentialPoolEntry[]; provider: string }[]
+}
+
+export function listCredentialPool(profile?: null | string): Promise<CredentialPoolResponse> {
+  return hermesApi<CredentialPoolResponse>({
+    ...profileScoped(profile),
+    path: '/api/credentials/pool'
+  })
+}
+
+export function removeCredentialPoolEntry(
+  provider: string,
+  index: number,
+  profile?: null | string
+): Promise<{ ok: boolean }> {
+  return hermesApi<{ ok: boolean }>({
+    ...profileScoped(profile),
+    path: `/api/credentials/pool/${encodeURIComponent(provider)}/${index}`,
+    method: 'DELETE'
+  })
+}
+
 export function getEnvVars(profile?: null | string): Promise<Record<string, EnvVarInfo>> {
   return hermesApi<Record<string, EnvVarInfo>>({
     ...profileScoped(profile),
