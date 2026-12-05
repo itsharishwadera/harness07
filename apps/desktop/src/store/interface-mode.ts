@@ -116,9 +116,8 @@ const SIMPLE_POLICY: PolicyTable = {
   reviewOpen: false,
   // What was said and when — cost, tokens, PR and profile chips are readouts.
   sidebarRowMeta: ['preview', 'updated'],
-  // The bar carries the free tier's Sign in chip, the one standing way in to a
-  // sign-in, and onboarding's account progress. It rests hidden otherwise.
-  statusbarVisible: context => context.freeTierSignInOpen || context.onboardingOpen,
+  // harness07 keeps the statusbar in Simple mode: upstream showed it only for the
+  // Nous free tier's Sign in chip, which harness07 removed, so the bar vanished.
   terminalOpen: false,
   // Product summaries; the technical payload view is the instrumentation itself.
   toolViewMode: 'product'

@@ -428,13 +428,13 @@ describe('free-tier Sign in in every interface mode', () => {
     expect(signInChipVisible()).toBe(true)
   })
 
-  it('lets Simple rest the bar again once the user has signed in', () => {
+  it('keeps the bar in Simple without a Sign in chip (harness07 has no free tier)', () => {
     setInterfaceMode('simple')
     $freeTierStatus.set(freeTier(true))
     expect($statusbarVisible.get()).toBe(true)
 
     $freeTierStatus.set(freeTier(false))
-    expect($statusbarVisible.get()).toBe(false)
+    expect($statusbarVisible.get()).toBe(true)
   })
 
   it('shows the chip to a guest with connected apps but no trial, without the free model', () => {

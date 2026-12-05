@@ -66,7 +66,7 @@ describe('modeBound resolver', () => {
   it('shadows the preference in Simple without writing it, and lifts the shadow on the way back', async () => {
     const { modeBound, setInterfaceMode } = await loadStore()
     const $pref = atom(true)
-    const $bound = modeBound('statusbarVisible', $pref, value => $pref.set(value))
+    const $bound = modeBound('reviewOpen', $pref, value => $pref.set(value))
 
     setInterfaceMode('simple')
     expect($bound.get()).toBe(false)
@@ -112,10 +112,12 @@ describe('modeBound resolver', () => {
     const { modeBound, setInterfaceMode, $modeShadowed } = await loadStore()
 
     setInterfaceMode('simple')
-    expect($modeShadowed('statusbarVisible').get()).toBe(true)
+    expect($modeShadowed('reviewOpen').get()).toBe(true)
+    // harness07: Simple keeps the statusbar, so it is not shadowed there.
+    expect($modeShadowed('statusbarVisible').get()).toBe(false)
 
     setInterfaceMode('advanced')
-    expect($modeShadowed('statusbarVisible').get()).toBe(false)
+    expect($modeShadowed('reviewOpen').get()).toBe(false)
 
     const $pref = atom<'product' | 'technical'>('technical')
     const $bound = modeBound('toolViewMode', $pref, value => $pref.set(value))
