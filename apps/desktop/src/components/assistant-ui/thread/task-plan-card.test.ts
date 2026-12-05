@@ -83,4 +83,15 @@ describe('task plan card: which reply draws the list', () => {
     expect(planSignature(messages, 'b')).toBe('')
     expect(planSignature(messages, 'c')).not.toBe('')
   })
+
+  it("keeps an earlier turn's card when the user's next turn writes a new list", () => {
+    const messages = [
+      { content: [todoCall(PLAN)], id: 'a', role: 'assistant' },
+      { content: [text('next task')], id: 'u2', role: 'user' },
+      { content: [todoCall(PLAN.map(t => ({ ...t, status: 'pending' })))], id: 'c', role: 'assistant' }
+    ]
+
+    expect(planSignature(messages, 'a')).not.toBe('')
+    expect(planSignature(messages, 'c')).not.toBe('')
+  })
 })

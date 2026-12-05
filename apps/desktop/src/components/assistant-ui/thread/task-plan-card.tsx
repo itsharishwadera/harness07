@@ -14,14 +14,18 @@ import { cn } from '@/lib/utils'
  * ring. It reads the list from this message's own `todo_list` calls, so it updates live as the
  * agent ticks steps and stays in the transcript afterwards with its final state.
  *
- * Only the LAST message that wrote a list draws it: a turn that rewrites its plan across several
- * bubbles shows one card, at the newest list, never a stale copy above it.
+ * Within one turn, only the LAST message that wrote a list draws it: a turn that rewrites its plan
+ * across several bubbles shows one card, at the newest list, never a stale copy above it. Earlier
+ * turns keep their own cards.
  */
 
 const writesTodos = (content: readonly unknown[]): boolean => content.some(partWritesTodos)
 
 /** This message's newest list as a stable string, or '' when a later message owns the card. */
-export function planSignature(messages: readonly { content: readonly unknown[]; id: string }[], messageId: string) {
+export function planSignature(
+  messages: readonly { content: readonly unknown[]; id: string; role?: string }[],
+  messageId: string
+) {
   // Runs on every streamed token for every mounted message: almost all of them wrote no list,
   // so answer those from their own content before looking anywhere else.
   const index = messages.findIndex(message => message.id === messageId)
@@ -30,7 +34,8 @@ export function planSignature(messages: readonly { content: readonly unknown[]; 
     return ''
   }
 
-  for (let later = index + 1; later < messages.length; later += 1) {
+  // Within this turn only: each turn the user sent keeps its own card, like Claude Code.
+  for (let later = index + 1; later < messages.length && messages[later]!.role !== 'user'; later += 1) {
     if (writesTodos(messages[later]!.content)) {
       return ''
     }
