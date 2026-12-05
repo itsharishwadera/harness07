@@ -1497,6 +1497,24 @@ export function PreviewPane({
           />
         )}
 
+        {/* The Webapp has no <webview>: its Browser is an embedded frame, which
+            still loads a typed address and reloads, so it gets the same bar
+            minus what needs the desktop's webview (history, console, DevTools,
+            comments, saved logins); "Open in browser" stays on the hint below. */}
+        {usesBrowserIframe && (
+          <PreviewBrowserBar
+            canGoBack={false}
+            canGoForward={false}
+            loading={loading}
+            onBack={goBack}
+            onClose={onClose}
+            onForward={goForward}
+            onNavigate={navigateTo}
+            onReload={reloadPreview}
+            url={currentUrl}
+          />
+        )}
+
         {usesBrowserIframe && !isBlankPage && <PreviewBrowserFrameHint target={target} />}
 
         {usesWebview && (

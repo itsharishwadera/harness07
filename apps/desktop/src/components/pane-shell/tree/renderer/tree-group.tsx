@@ -465,7 +465,14 @@ export function TreeGroup({
 
   const active = paneFor(activeId)
   const isEmpty = shown.length === 0
-  const sidebarGroup = !node.panes.some(id => id === 'workspace' || paneChrome(paneFor(id)).placement === 'main')
+  const panelAdd = useStore($panelAdd)
+  // The Side panel's tabs get their own row under the window controls even
+  // when it holds a Browser (a main-placed tile): squeezed into the titlebar
+  // beside the controls they scrolled and clipped ("eviev Files Termir Bro").
+  const sidePanel = Boolean(panelAdd?.appliesTo(node.panes)) && !node.panes.includes('workspace')
+
+  const sidebarGroup =
+    sidePanel || !node.panes.some(id => id === 'workspace' || paneChrome(paneFor(id)).placement === 'main')
 
   const { compactTabs, tabStripHeight, tabsBelowControls, tabsInTitlebar, titlebarHeight } = useZoneHeaderLayout({
     measuredBelowControls,
@@ -496,7 +503,6 @@ export function TreeGroup({
     shown.map(ownNewTab).find(Boolean) ??
     null
 
-  const panelAdd = useStore($panelAdd)
   const panelMenu = panelAdd && !node.minimized && panelAdd.appliesTo(node.panes) ? panelAdd : null
 
   useEffect(() => {

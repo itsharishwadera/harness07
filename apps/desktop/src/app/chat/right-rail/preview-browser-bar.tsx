@@ -33,8 +33,8 @@ interface PreviewBrowserBarProps {
   canGoBack: boolean
   canGoForward: boolean
   commentCount?: number
-  consoleOpen: boolean
-  devToolsOpen: boolean
+  consoleOpen?: boolean
+  devToolsOpen?: boolean
   loading: boolean
   onBack: () => void
   /** The pane's Close — the one visible way out of a full-width Browser. */
@@ -47,8 +47,9 @@ interface PreviewBrowserBarProps {
   onPopOut?: () => void
   onReload: () => void
   onToggleAnnotate?: () => void
-  onToggleConsole: () => void
-  onToggleDevTools: () => void
+  /** Console / DevTools need the desktop's webview; an embedded frame omits both. */
+  onToggleConsole?: () => void
+  onToggleDevTools?: () => void
   /** The Browser tab this bar drives; set = offer the saved-login key button. */
   tabId?: string
   /** The page's CURRENT address (it moves as the user navigates), not the
@@ -138,8 +139,8 @@ export function PreviewBrowserBar({
   canGoBack,
   canGoForward,
   commentCount = 0,
-  consoleOpen,
-  devToolsOpen,
+  consoleOpen = false,
+  devToolsOpen = false,
   loading,
   onBack,
   onClose,
@@ -304,18 +305,22 @@ export function PreviewBrowserBar({
           onSelect={onOpenExternal}
         />
       ) : null}
-      <PaneStripGlyph
-        active={consoleOpen}
-        icon={<Codicon name="terminal" size="0.8125rem" />}
-        label={consoleOpen ? copy.hideConsole : copy.showConsole}
-        onSelect={onToggleConsole}
-      />
-      <PaneStripGlyph
-        active={devToolsOpen}
-        icon={<Codicon name="bug" size="0.8125rem" />}
-        label={devToolsOpen ? copy.hideDevTools : copy.openDevTools}
-        onSelect={onToggleDevTools}
-      />
+      {onToggleConsole && (
+        <PaneStripGlyph
+          active={consoleOpen}
+          icon={<Codicon name="terminal" size="0.8125rem" />}
+          label={consoleOpen ? copy.hideConsole : copy.showConsole}
+          onSelect={onToggleConsole}
+        />
+      )}
+      {onToggleDevTools && (
+        <PaneStripGlyph
+          active={devToolsOpen}
+          icon={<Codicon name="bug" size="0.8125rem" />}
+          label={devToolsOpen ? copy.hideDevTools : copy.openDevTools}
+          onSelect={onToggleDevTools}
+        />
+      )}
       {/* The last glyph is the way OUT: a Browser that filled the layout has
           no strip ✕ in reach, and the only other close is asking the agent
           (#92500). Same verb the tab carries — the pane routes it. */}

@@ -162,8 +162,9 @@ describe('PreviewPane console state', () => {
     expect(frame?.getAttribute('allow')).toBe('fullscreen')
     expect(frame?.getAttribute('allow')).not.toMatch(/camera|clipboard|microphone/)
     expect(rendered.container.querySelector('[data-preview-browser]')).toBeNull()
-    expect(rendered.queryByRole('textbox', { name: 'Address' })).toBeNull()
-    expect(rendered.queryByRole('button', { name: 'Back' })).toBeNull()
+    // The address bar loads what you type; history needs a webview, so Back stays off.
+    expect(rendered.queryByRole('textbox', { name: 'Address' })).not.toBeNull()
+    expect(rendered.getByRole('button', { name: 'Back' })).toHaveProperty('disabled', true)
     expect(rendered.queryByRole('button', { name: /DevTools/i })).toBeNull()
     expect(rendered.queryByRole('button', { name: /console/i })).toBeNull()
     expect(activePreviewNav()).toBeNull()
@@ -172,6 +173,24 @@ describe('PreviewPane console state', () => {
     await expect(readActivePreview()).resolves.toMatchObject({
       text: '',
       url: 'https://example.com'
+    })
+  })
+
+  it('loads a typed address into the browser-hosted frame', async () => {
+    globalThis.document.documentElement.dataset.hermesDesktopHost = 'browser'
+
+    const target = { kind: 'url' as const, label: 'Browser', source: 'about:blank', url: 'about:blank' }
+    const rendered = render(<PreviewPane tabId="typed-browser-frame" target={target} />)
+    const address = rendered.getByRole('textbox', { name: 'Address' })
+
+    await act(async () => {
+      fireEvent.focus(address)
+      fireEvent.change(address, { target: { value: 'example.com' } })
+      fireEvent.keyDown(address, { key: 'Enter' })
+    })
+
+    await waitFor(() => expect(rendered.container.querySelector('iframe')?.src).toBe('https://example.com/'), {
+      container: rendered.container
     })
   })
 
@@ -830,6 +849,7 @@ describe('PreviewPane console state', () => {
   // A browser tab's back button belongs to the tab: the pane leaves it alone.
   it('leaves the mouse back button to the browser tab in browser-hosted Desktop', async () => {
     globalThis.document.documentElement.dataset.hermesDesktopHost = 'browser'
+
     const target = {
       kind: 'url' as const,
       label: 'Example',
