@@ -49,7 +49,7 @@ describe('useSessionStatusPresence', () => {
     expect(emptyResult.current).toBe(false)
   })
 
-  it('returns true when legacy status items exist', () => {
+  it('does not open the stack for a task list alone (harness07 draws it in the transcript)', () => {
     const { result } = renderHook(() => useSessionStatusPresence(SID))
     expect(result.current).toBe(false)
 
@@ -59,7 +59,7 @@ describe('useSessionStatusPresence', () => {
       })
     })
 
-    expect(result.current).toBe(true)
+    expect(result.current).toBe(false)
   })
 
   it('returns true when structured goal exists in session control', () => {

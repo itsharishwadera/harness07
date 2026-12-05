@@ -43,7 +43,7 @@ afterEach(() => {
   clearSessionTodos('owner')
 })
 
-it('offers a collapsed read-only checklist from an idle session, without a running spinner', () => {
+it('never shows a task list above the composer: harness07 draws it in the transcript', () => {
   restoreSessionTodosFromSnapshot(
     'owner',
     {
@@ -57,15 +57,11 @@ it('offers a collapsed read-only checklist from an idle session, without a runni
   )
   render(stack())
 
-  const review = screen.getByRole('button', { name: /Previous tasks 1\/2/ })
-  expect(review.getAttribute('aria-expanded')).toBe('false')
+  expect(screen.queryByRole('button', { name: /Previous tasks/ })).toBeNull()
   expect(screen.queryByText('Still open')).toBeNull()
-  fireEvent.click(review)
-  expect(screen.getByText('Still open')).toBeTruthy()
-  expect(screen.queryByLabelText('Running')).toBeNull()
 })
 
-it('auto-expands only todos and keeps other groups closed as activity arrives', () => {
+it('keeps the groups closed as activity arrives, with no task list in the stack', () => {
   $todosBySession.set({ owner: [{ id: 'todo', content: 'Visible todo', status: 'in_progress' }] })
   $goalsBySession.set({ owner: { status: 'active', title: 'Hidden legacy goal', updatedAt: 1 } })
   $backgroundStatusBySession.set({
@@ -74,9 +70,7 @@ it('auto-expands only todos and keeps other groups closed as activity arrives', 
   upsertSubagent('owner', { subagent_id: 'worker', goal: 'Worker task' })
   const view = render(stack())
 
-  expect(screen.getByText('Visible todo')).toBeTruthy()
-
-  for (const text of ['Hidden legacy goal', 'Background process', 'Worker task', 'Queued request']) {
+  for (const text of ['Visible todo', 'Hidden legacy goal', 'Background process', 'Worker task', 'Queued request']) {
     expect(screen.queryByText(text)).toBeNull()
   }
 

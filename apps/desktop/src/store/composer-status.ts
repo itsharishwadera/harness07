@@ -2,7 +2,7 @@ import { atom, computed } from 'nanostores'
 
 import { translateNow } from '@/i18n'
 import { stableArray } from '@/lib/stable-array'
-import { type TodoItem, type TodoStatus, todoTree } from '@/lib/todos'
+import type { TodoStatus } from '@/lib/todos'
 
 import { $gateway } from './gateway'
 import { $goalsBySession, type GoalStatus } from './goals'
@@ -14,7 +14,6 @@ import { $sessions, lineageAliases } from './session'
 import { ambientRequestFor } from './session-gone-latch'
 import { $sessionStates, requestForOwnedSession } from './session-states'
 import { $subagentsBySession, type SubagentProgress } from './subagents'
-import { $todosBySession } from './todos'
 
 export {
   isSessionGone,
@@ -173,15 +172,6 @@ const subToItem = (s: SubagentProgress): ComposerStatusItem => ({
   type: 'subagent'
 })
 
-const todoToItem = (t: TodoItem, depth: number): ComposerStatusItem => ({
-  depth,
-  id: `todo:${t.id}`,
-  state: t.status === 'in_progress' ? 'running' : 'done',
-  title: t.content,
-  todoStatus: t.status,
-  type: 'todo'
-})
-
 const goalToItem = (goal: { detail?: string; status: GoalStatus; title: string }): ComposerStatusItem => ({
   currentTool: goal.detail,
   goalStatus: goal.status,
@@ -227,21 +217,15 @@ const stabilizeItems = (prev: ComposerStatusItem[] | undefined, next: ComposerSt
 let prevStatusItems: Record<string, ComposerStatusItem[]> = {}
 
 export const $statusItemsBySession = computed(
-  [$goalsBySession, $subagentsBySession, $backgroundStatusBySession, $todosBySession],
-  (goals, subs, background, todos) => {
+  // harness07: todos are drawn in the transcript (TaskPlanCard), not in this stack.
+  [$goalsBySession, $subagentsBySession, $backgroundStatusBySession],
+  (goals, subs, background) => {
     const out: Record<string, ComposerStatusItem[]> = {}
 
     const push = (sid: string, items: ComposerStatusItem[]) => {
       if (items.length > 0) {
         out[sid] = out[sid] ? [...out[sid], ...items] : items
       }
-    }
-
-    for (const [sid, list] of Object.entries(todos)) {
-      push(
-        sid,
-        todoTree(list).map(([t, depth]) => todoToItem(t, depth))
-      )
     }
 
     for (const [sid, goal] of Object.entries(goals)) {
