@@ -237,7 +237,7 @@ export function ProjectMenu({
         onClick={event => event.stopPropagation()}
         type="button"
       >
-        <Codicon name="kebab-vertical" size="0.75rem" />
+        <Codicon name="ellipsis" size="0.75rem" />
       </button>
     </DropdownMenuTrigger>
   )

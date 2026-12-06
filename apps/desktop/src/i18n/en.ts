@@ -3307,6 +3307,7 @@ export const en: Translations = {
     noFilterMatches: 'No sessions match these filters',
     projects: enProjects,
     newSessionIn: label => `New session in ${label}`,
+    newSessionMenu: { chooseFolder: 'Choose folder…', label: 'New session options', startIn: 'Start in' },
     showMoreIn: (count, label) => `Show ${count} more in ${label}`,
     loading: 'Loading…',
     loadMore: 'Load more',

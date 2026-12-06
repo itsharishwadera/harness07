@@ -192,7 +192,7 @@ export function WorkspaceMenu({ path, onRemove }: { path: null | string; onRemov
         onClick={event => event.stopPropagation()}
         type="button"
       >
-        <Codicon name="kebab-vertical" size="0.75rem" />
+        <Codicon name="ellipsis" size="0.75rem" />
       </button>
     </ActionsMenu>
   )

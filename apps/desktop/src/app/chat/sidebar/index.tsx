@@ -158,6 +158,7 @@ import { SidebarCronJobsSection } from './cron-jobs-section'
 import { SidebarFilterMenu } from './filter-menu'
 import { buildGatewaySessionGroups, scopeGatewaySessionGroups, useGatewaySessionGroups } from './gateway-group-model'
 import { SidebarLoadMoreRow } from './load-more-row'
+import { NewSessionMenu } from './new-session-menu'
 import { orderByIds, reconcileOrderIds, resolveManualSessionOrderIds, sameIds } from './order'
 import { filterSessionsByProfileScope } from './profile-scope'
 import { ProfileRail } from './profile-switcher'
@@ -1688,7 +1689,7 @@ export function ChatSidebar({
         </span>
         {isNewSession && (
           <KbdGroup
-            className={cn('ml-auto opacity-0', newSessionKbdFlash && 'opacity-100!')}
+            className={cn('mr-6 ml-auto opacity-0', newSessionKbdFlash && 'opacity-100!')}
             keys={newSessionKbd}
             size="sm"
           />
@@ -1699,7 +1700,7 @@ export function ChatSidebar({
     // New session + route-backed pages can open in a split —
     // right-click for the directional "Open in split" submenu.
     return (
-      <SidebarMenuItem key={item.id}>
+      <SidebarMenuItem className={isNewSession ? 'group/new-session relative' : undefined} key={item.id}>
         {isNewSession || item.route ? (
           <ContextMenu>
             <ContextMenuTrigger asChild>{button}</ContextMenuTrigger>
@@ -1719,6 +1720,15 @@ export function ChatSidebar({
           </ContextMenu>
         ) : (
           button
+        )}
+        {isNewSession && (
+          <NewSessionMenu
+            onNewSessionIn={path => {
+              $newChatProfile.set(null)
+              onNewSessionInWorkspace(path)
+            }}
+            onSplit={dir => onNewSessionSplit(dir)}
+          />
         )}
       </SidebarMenuItem>
     )

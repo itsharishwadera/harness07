@@ -49,7 +49,8 @@ const SIDEBAR_FOLDER_ICON_SIZE = '1rem'
 // left edge as the chats listed under it.
 const FOLDER_LEAD = 'size-4 mr-1.5'
 
-export function projectIcon({ color, icon }: SidebarProjectTree) {
+/** `open`: the folder's chats are showing — the plain folder glyph opens with it. */
+export function projectIcon({ color, icon }: SidebarProjectTree, open = false) {
   if (color && !icon) {
     return (
       <SidebarRowLeadGlyph>
@@ -62,7 +63,7 @@ export function projectIcon({ color, icon }: SidebarProjectTree) {
     // Folders read as the list's landmarks: a full-size glyph in the row's
     // own ink, not the faint lead tone chat rows use.
     <SidebarRowLeadGlyph className="text-(--ui-text-secondary)" style={color ? { color } : undefined}>
-      <Codicon name={icon || 'folder'} size={SIDEBAR_FOLDER_ICON_SIZE} />
+      <Codicon name={icon || (open ? 'folder-opened' : 'folder')} size={SIDEBAR_FOLDER_ICON_SIZE} />
     </SidebarRowLeadGlyph>
   )
 }
@@ -181,6 +182,8 @@ export function ProjectOverviewRow({
       .finally(() => setExpanding(false))
   }
 
+  const folderOpen = open && preview.length > 0
+
   const lead = reorderable ? (
     <SidebarRowGrab
       ariaLabel={s.projects.reorder(project.label)}
@@ -188,10 +191,10 @@ export function ProjectOverviewRow({
       dragHandleProps={dragHandleProps}
       leadClassName={cn('overflow-visible', FOLDER_LEAD)}
     >
-      {projectIcon(project)}
+      {projectIcon(project, folderOpen)}
     </SidebarRowGrab>
   ) : (
-    <SidebarRowLead className={FOLDER_LEAD}>{projectIcon(project)}</SidebarRowLead>
+    <SidebarRowLead className={FOLDER_LEAD}>{projectIcon(project, folderOpen)}</SidebarRowLead>
   )
 
   const labelLink = (

@@ -2908,6 +2908,7 @@ export interface Translations extends NoticeTranslations {
     noFilterMatches: string
     projects: SidebarProjectsTranslations
     newSessionIn: (label: string) => string
+    newSessionMenu: { chooseFolder: string; label: string; startIn: string }
     showMoreIn: (count: number, label: string) => string
     loading: string
     loadMore: string

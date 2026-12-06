@@ -349,7 +349,7 @@ function SidebarSessionRowImpl({
           size="icon"
           variant="ghost"
         >
-          <Codicon name="kebab-vertical" size="0.875rem" />
+          <Codicon name="ellipsis" size="0.875rem" />
         </Button>
       </SessionActionsMenu>
     </div>
@@ -537,19 +537,17 @@ function SidebarSessionRowImpl({
                         sit beside it as siblings, never inside it. No onClick
                         of its own: the click bubbles to the body div's
                         resolver, so modifier-clicks and plain clicks behave
-                        exactly as they did on the old full-row button. The
-                        OverflowTip stays on the truncating label so its
-                        scrollWidth measurement is unchanged. */}
+                        exactly as they did on the old full-row button. */}
                     <RowButton className={cn('block w-full rounded-sm text-left', SIDEBAR_FOCUS_VISIBLE)}>
-                      <OverflowTip label={title} placement="row">
-                        <SidebarRowLabel
-                          className="hover-marquee block font-normal group-hover:text-foreground group-data-[working=true]:text-foreground/90"
-                          onPointerEnter={armMarquee}
-                          onPointerLeave={disarmMarquee}
-                        >
-                          <span className="hover-marquee-inner">{title}</span>
-                        </SidebarRowLabel>
-                      </OverflowTip>
+                      {/* No tooltip: the hover marquee already reveals a long
+                          title, and a tip beside the label covered the ⋯. */}
+                      <SidebarRowLabel
+                        className="hover-marquee block font-normal group-hover:text-foreground group-data-[working=true]:text-foreground/90"
+                        onPointerEnter={armMarquee}
+                        onPointerLeave={disarmMarquee}
+                      >
+                        <span className="hover-marquee-inner">{title}</span>
+                      </SidebarRowLabel>
                     </RowButton>
                     {/* Session-list density (#68119): comfortable adds one
                         deterministic metadata line; detailed adds the initial

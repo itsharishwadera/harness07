@@ -209,69 +209,23 @@ describe('SidebarSessionRow', () => {
     vi.useRealTimers()
   })
 
-  // Full-title tooltip on hover (#83000-class ask): the label is a tooltip
-  // trigger, but the tip only opens when the title is actually truncated.
-  describe('full-title overflow tooltip', () => {
-    afterEach(() => {
-      vi.useRealTimers()
-    })
-
+  // A long title scrolls into view on hover (the marquee); no tooltip opens
+  // beside it, where it covered the row's ⋯.
+  it('opens no tooltip over a long title', () => {
+    vi.useFakeTimers()
     const title = 'A very long session title that the sidebar cannot possibly fit'
+    renderRow(makeSession({ title }))
 
-    /** The rendered title label (tooltip trigger is the label itself). */
-    const label = () => screen.getByText(title).closest('[data-slot="tooltip-trigger"]') as HTMLElement
+    const el = screen.getByText(title)
+    Object.defineProperty(el, 'scrollWidth', { configurable: true, value: 300 })
+    Object.defineProperty(el, 'clientWidth', { configurable: true, value: 100 })
 
-    const setWidths = (el: HTMLElement, scrollWidth: number, clientWidth: number) => {
-      Object.defineProperty(el, 'scrollWidth', { configurable: true, value: scrollWidth })
-      Object.defineProperty(el, 'clientWidth', { configurable: true, value: clientWidth })
-    }
-
-    it('opens with the full title after a settled hover when the title overflows', () => {
-      vi.useFakeTimers()
-      renderRow(makeSession({ title }))
-
-      const el = label()
-      setWidths(el, 300, 100)
-
-      act(() => {
-        fireEvent.pointerEnter(el)
-        vi.advanceTimersByTime(700)
-      })
-
-      expect(screen.getByRole('tooltip').textContent).toContain(title)
+    act(() => {
+      fireEvent.pointerEnter(el)
+      vi.advanceTimersByTime(700)
     })
 
-    it('stays closed when the title fits', () => {
-      vi.useFakeTimers()
-      renderRow(makeSession({ title }))
-
-      const el = label()
-      setWidths(el, 100, 100)
-
-      act(() => {
-        fireEvent.pointerEnter(el)
-        vi.advanceTimersByTime(700)
-      })
-
-      expect(screen.queryByRole('tooltip')).toBeNull()
-    })
-
-    it('cancels a pending open when the pointer leaves before the delay', () => {
-      vi.useFakeTimers()
-      renderRow(makeSession({ title }))
-
-      const el = label()
-      setWidths(el, 300, 100)
-
-      act(() => {
-        fireEvent.pointerEnter(el)
-        vi.advanceTimersByTime(200)
-        fireEvent.pointerLeave(el)
-        vi.advanceTimersByTime(700)
-      })
-
-      expect(screen.queryByRole('tooltip')).toBeNull()
-    })
+    expect(screen.queryByRole('tooltip')).toBeNull()
   })
 
   // The Archived view reuses the row menu, and the menu needs the row's
