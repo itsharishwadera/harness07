@@ -25,6 +25,9 @@ interface OverlayViewProps {
    *  the border half-in half-out (e.g. the Settings search pill). Rendered
    *  beside the card, not inside it — the card clips its own overflow. */
   edgeBadge?: ReactNode
+  /** Fill the window as a page of its own (Claude Code's Settings) instead of
+   *  a card over the dimmed app. */
+  fullPage?: boolean
   headerContent?: ReactNode
   rootClassName?: string
   /** Controls rendered on the close button's row, to its left. They ride the
@@ -38,6 +41,7 @@ export function OverlayView({
   closeLabel = translateNow('common.close'),
   contentClassName,
   edgeBadge,
+  fullPage = false,
   headerContent,
   rootClassName,
   titlebarActions
@@ -74,13 +78,18 @@ export function OverlayView({
   return (
     <div
       className={cn(
-        'fixed inset-0 z-50 bg-black/22 backdrop-blur-[0.125rem]',
-        // Equidistant inset on every side. The top value is driven by the
-        // titlebar height so the card clears the OS traffic-lights vertically;
-        // since the card top already sits below them, the left needs no extra
-        // inset — keeping all sides equal so the card is ~full-width at any size.
-        'p-[calc(var(--titlebar-height)+0.625rem)]',
-        'sm:p-[calc(var(--titlebar-height)+0.875rem)]'
+        'fixed inset-0 z-50',
+        fullPage
+          ? 'bg-(--ui-chat-surface-background)'
+          : [
+              'bg-black/22 backdrop-blur-[0.125rem]',
+              // Equidistant inset on every side. The top value is driven by the
+              // titlebar height so the card clears the OS traffic-lights
+              // vertically; since the card top already sits below them, the left
+              // needs no extra inset — all sides equal, ~full-width at any size.
+              'p-[calc(var(--titlebar-height)+0.625rem)]',
+              'sm:p-[calc(var(--titlebar-height)+0.875rem)]'
+            ]
       )}
       // Every OverlayView-based overlay (settings, command-center, agents, cron,
       // profiles, star map, …) covers the chat while the composer stays mounted
@@ -105,7 +114,8 @@ export function OverlayView({
       <div className="relative h-full min-h-0">
         <div
           className={cn(
-            'relative flex h-full min-h-0 flex-col overflow-hidden rounded-xl border border-(--ui-stroke-secondary) bg-(--ui-chat-surface-background) shadow-md',
+            'relative flex h-full min-h-0 flex-col overflow-hidden bg-(--ui-chat-surface-background)',
+            !fullPage && 'rounded-xl border border-(--ui-stroke-secondary) shadow-md',
             rootClassName
           )}
           // Marks the card as a RAISED surface for window glass: while the field
@@ -138,13 +148,32 @@ export function OverlayView({
           {/* No top padding here: the split-layout columns own their own
               titlebar clearance so their backgrounds run flush to the card top
               (otherwise the card surface shows as a gap above the sidebar). */}
-          <div className={cn('min-h-0 flex flex-1 flex-col', contentClassName)}>{children}</div>
+          <div
+            className={cn(
+              'min-h-0 flex flex-1 flex-col',
+              // A page starts under the window's own titlebar row.
+              fullPage && 'border-t border-(--ui-stroke-tertiary) mt-(--titlebar-height)',
+              contentClassName
+            )}
+          >
+            {children}
+          </div>
         </div>
 
         {/* Sibling of the card, not a child: the card clips its own overflow
             (rounded corners), and the badge deliberately straddles the top
             border — half above, half below. */}
-        {edgeBadge && <div className="absolute left-1/2 top-0 z-20 -translate-x-1/2 -translate-y-1/2">{edgeBadge}</div>}
+        {edgeBadge && (
+          <div
+            className={cn(
+              'absolute left-1/2 z-20 -translate-x-1/2 -translate-y-1/2',
+              // A page has no top border to straddle: the badge sits in the titlebar row.
+              fullPage ? 'top-[calc(0.1875rem+var(--titlebar-height)/2)] [-webkit-app-region:no-drag]' : 'top-0'
+            )}
+          >
+            {edgeBadge}
+          </div>
+        )}
       </div>
     </div>
   )

@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router'
 import { ConnectionGlyph } from '@/app/chat/sidebar/connection-glyph'
 import { useLocalDeviceSwitch } from '@/app/chat/sidebar/local-device-switch'
 import { SETTINGS_ROUTE } from '@/app/routes'
+import { PixelMascot } from '@/components/brand/pixel-mascot'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -214,7 +215,7 @@ export function EnvironmentMenu({ align = 'start', children, disabled, matchTrig
             value={query}
           />
           <DropdownMenuSeparator className="-mx-1.5" />
-          <div className="dt-portal-scrollbar max-h-[min(24rem,calc(var(--radix-dropdown-menu-content-available-height)-9.5rem))] overflow-y-auto">
+          <div className="dt-portal-scrollbar max-h-[min(24rem,max(5rem,calc(var(--radix-dropdown-menu-content-available-height)-13rem)))] overflow-y-auto">
             {KIND_ORDER.map(kind => {
               const group = machines.filter(m => m.kind === kind && hit(m.label, kindLabel[kind]))
 
@@ -336,8 +337,10 @@ export function NewSessionStart() {
   const kind = env.activeConnection?.kind ?? 'local'
 
   return (
+    <div className="flex w-80 max-w-[calc(100%-2rem)] flex-col items-center gap-5">
+      <PixelMascot className="h-14 w-auto" />
     <div
-      className="pointer-events-auto w-80 max-w-[calc(100%-2rem)] rounded-xl border border-(--ui-stroke-primary) bg-(--ui-chat-surface-background) text-[0.9375rem] shadow-[0_1px_2px_rgba(0,0,0,0.04)]"
+      className="pointer-events-auto w-full rounded-xl border border-(--ui-stroke-primary) bg-(--ui-chat-surface-background) text-[0.9375rem] shadow-[0_1px_2px_rgba(0,0,0,0.04)]"
       data-slot="new-session-start"
     >
       <div className="flex h-11 items-center gap-2.5 px-3.5 text-foreground">
@@ -357,6 +360,7 @@ export function NewSessionStart() {
           </button>
         </EnvironmentMenu>
       </div>
+    </div>
     </div>
   )
 }
