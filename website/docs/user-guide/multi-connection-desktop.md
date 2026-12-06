@@ -147,6 +147,11 @@ authentication; manage sign-in from the registered connection controls.
        have `hermes` on its `PATH` and **Test** reports *"Hermes is not
        installed on the remote host"*; clearing the field restores
        auto-detection.
+     - **Worktree folder (optional)** — an absolute path on the remote where
+       new git worktrees for sessions on this host are created, one folder per
+       repo inside it (for example `/srv/worktrees` puts a `myrepo` worktree
+       under `/srv/worktrees/myrepo/`). Leave blank to keep the default,
+       `<repo>/.worktrees/`. Changing it never reconnects the host.
 5. Click **Save connection** (or **Cancel**).
 6. Click **Test** on the new row and wait for *"Reachable"*.
 

@@ -15,13 +15,14 @@ const INPUT =
 
 interface SshForm {
   hermesPath: string
+  worktreeRoot: string
   host: string
   keyPath: string
   label: string
   port: string
 }
 
-const EMPTY: SshForm = { hermesPath: '', host: '', keyPath: '', label: '', port: '' }
+const EMPTY: SshForm = { hermesPath: '', host: '', keyPath: '', label: '', port: '', worktreeRoot: '' }
 
 type SshError = NonNullable<DesktopConnectionTestResult['sshError']>
 
@@ -115,7 +116,8 @@ export function AddSshConnectionDialog({ onOpenChange, open }: { onOpenChange: (
       keyPath: form.keyPath.trim() || undefined,
       kind: 'ssh',
       label: form.label.trim() || sshDefaultLabel(form.host),
-      remoteHermesPath: form.hermesPath.trim()
+      remoteHermesPath: form.hermesPath.trim(),
+      worktreeRoot: form.worktreeRoot.trim()
     }
 
     if (testedId) {
@@ -291,6 +293,21 @@ export function AddSshConnectionDialog({ onOpenChange, open }: { onOpenChange: (
                 placeholder={copy.hermesPathPlaceholder}
                 spellCheck={false}
                 value={form.hermesPath}
+              />
+            )}
+            {field(
+              `${ids}-worktrees`,
+              copy.worktreeRoot,
+              copy.worktreeRootHint,
+              <input
+                autoCapitalize="off"
+                autoCorrect="off"
+                className={INPUT}
+                id={`${ids}-worktrees`}
+                onChange={e => set({ worktreeRoot: e.target.value })}
+                placeholder={copy.worktreeRootPlaceholder}
+                spellCheck={false}
+                value={form.worktreeRoot}
               />
             )}
             {error && <p className="text-[0.8125rem] text-destructive">{error}</p>}

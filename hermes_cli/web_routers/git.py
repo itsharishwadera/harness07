@@ -203,7 +203,7 @@ async def git_create_pr_route(body: GitPathBody):
 async def git_worktree_add_route(body: GitWorktreeAddBody):
     options = {
         key: value
-        for key, value in body.model_dump(include={"name", "branch", "base", "existingBranch"}).items()
+        for key, value in body.model_dump(include={"name", "branch", "base", "existingBranch", "root"}).items()
         if value
     }
     return await _git_op(_web_git.worktree_add, _git_path(body.path), options)

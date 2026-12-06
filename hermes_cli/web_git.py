@@ -695,6 +695,24 @@ def _ensure_repo(cwd: str) -> None:
                       "commit", "--allow-empty", "-m", "Initial commit"])
 
 
+def _worktrees_dir(root: str, custom_root: str) -> str:
+    """Where a repo's new worktrees go: ``<repo>/.worktrees`` by default, or
+    ``<custom_root>/<repo name>`` when the connection names its own folder (an SSH
+    host's "worktree folder"). A relative custom root is refused: it would land
+    wherever the backend happened to start."""
+    custom = os.path.expanduser((custom_root or "").strip())
+    if not custom:
+        return os.path.join(root, ".worktrees")
+    if not os.path.isabs(custom):
+        raise RuntimeError("The worktree folder must be an absolute path.")
+    folder = os.path.join(custom, os.path.basename(os.path.normpath(root)))
+    try:
+        os.makedirs(folder, exist_ok=True)
+    except OSError as exc:  # the user's setting: report it as a 400, not a crash
+        raise RuntimeError(f"Can't create the worktree folder {folder}: {exc.strerror or exc}") from exc
+    return folder
+
+
 def _unique_dir(base: str) -> str:
     candidates = itertools.chain([base], (f"{base}-{n}" for n in itertools.count(2)))
     return next(c for c in candidates if not os.path.exists(c))
@@ -709,7 +727,7 @@ def _remote_of_ref(cwd: str, name: str) -> str:
     return name.split("/", 1)[0]
 
 
-def _worktree_for_existing(root: str, raw_name: str) -> dict:
+def _worktree_for_existing(root: str, raw_name: str, worktrees_dir: str = "") -> dict:
     """Check out an existing local or remote-tracking branch into a worktree (or switch the
     main tree when it IS the trunk).
 
@@ -743,7 +761,7 @@ def _worktree_for_existing(root: str, raw_name: str) -> dict:
     if not remote and existing == _default_branch(root, run=_git_write):
         _git_ok(root, ["switch", existing])
         return {"path": root, "branch": existing, "repoRoot": root}
-    target = _unique_dir(os.path.join(root, ".worktrees", _slugify(existing)))
+    target = _unique_dir(os.path.join(worktrees_dir or _worktrees_dir(root, ""), _slugify(existing)))
     if remote:
         # Best-effort freshness: on failure (offline, branch gone) the last known ref is still
         # there to branch from.
@@ -766,8 +784,9 @@ def worktree_add(cwd: str, options: dict) -> dict:
     _ensure_repo(cwd)
     root = _main_root(cwd)
     options = options or {}
+    worktrees_dir = _worktrees_dir(root, str(options.get("root") or ""))
     if options.get("existingBranch"):
-        result = _worktree_for_existing(root, options["existingBranch"])
+        result = _worktree_for_existing(root, options["existingBranch"], worktrees_dir)
         if result.get("path") != root:  # a new checkout, not a switch of the main tree
             from hermes_cli.worktree_registry import record_worktree_repo
             record_worktree_repo(root)
@@ -775,7 +794,7 @@ def worktree_add(cwd: str, options: dict) -> dict:
 
     slug = _slugify(options.get("name") or f"work-{os.urandom(4).hex()}")
     branch = _sanitize_branch(options.get("branch") or "") or f"hermes/{slug}"
-    target = _unique_dir(os.path.join(root, ".worktrees", slug))
+    target = _unique_dir(os.path.join(worktrees_dir, slug))
     args = ["worktree", "add", "-b", branch, target]
     if options.get("base"):
         base = str(options["base"])

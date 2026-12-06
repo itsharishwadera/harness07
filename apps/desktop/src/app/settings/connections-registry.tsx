@@ -42,6 +42,7 @@ interface EditorState {
   host: string
   keyPath: string
   remoteHermesPath: string
+  worktreeRoot: string
   // ssh remote profile, hydrated on edit so the duplicate key matches the
   // main-process one (user@host:port + profile); the editor doesn't expose it.
   remoteProfile: string
@@ -66,6 +67,7 @@ function editorFromConnection(conn: DesktopRegistryConnection): EditorState {
     host: conn.host ? `${conn.user ? `${conn.user}@` : ''}${conn.host}${conn.port ? `:${conn.port}` : ''}` : '',
     keyPath: conn.keyPath || '',
     remoteHermesPath: conn.remoteHermesPath || '',
+    worktreeRoot: conn.worktreeRoot || '',
     remoteProfile: conn.remoteProfile || '',
     headers: (conn.headerNames || []).map(name => ({ name, stored: true, value: '' }))
   }
@@ -79,6 +81,7 @@ function emptyEditor(kind: DesktopConnectionKind): EditorState {
     host: '',
     keyPath: '',
     remoteHermesPath: '',
+    worktreeRoot: '',
     remoteProfile: '',
     headers: []
   }
@@ -395,6 +398,7 @@ export function ConnectionsRegistrySection() {
           payload.host = editor.host
           payload.keyPath = editor.keyPath || undefined
           payload.remoteHermesPath = editor.remoteHermesPath.trim()
+          payload.worktreeRoot = editor.worktreeRoot.trim()
         }
 
         const result = await bridge.save(payload)
@@ -876,6 +880,17 @@ export function ConnectionsRegistrySection() {
                 }
                 description={t.settings.gateway.sshHermesPathDesc}
                 title={t.settings.gateway.sshHermesPathTitle}
+              />
+              <ListRow
+                action={
+                  <Input
+                    onChange={e => setEditor({ ...editor, worktreeRoot: e.target.value })}
+                    placeholder={t.composer.environment.ssh.worktreeRootPlaceholder}
+                    value={editor.worktreeRoot}
+                  />
+                }
+                description={t.composer.environment.ssh.worktreeRootHint}
+                title={t.composer.environment.ssh.worktreeRoot}
               />
             </>
           )}

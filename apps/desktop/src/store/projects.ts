@@ -17,6 +17,7 @@ import { desktopGit, desktopGitFor, type GitOwnerRoute } from '@/lib/desktop-git
 import { isMissingRestEndpoint, isMissingRpcMethod } from '@/lib/gateway-rpc'
 import { isUnderPath } from '@/lib/path-compare'
 import { stampRowsWithOwningConnection } from '@/lib/session-owner-stamp'
+import { $connectionsRegistry } from '@/store/connection-registry-state'
 import { revealFile } from '@/store/file-actions'
 import {
   $gateway,
@@ -39,6 +40,7 @@ import {
 } from '@/store/profile'
 import { $projectScope, ALL_PROJECTS } from '@/store/project-scope'
 import {
+  $connection,
   $currentCwd,
   $selectedStoredSessionId,
   $sessions,
@@ -1466,6 +1468,22 @@ export function refreshWorktrees(): void {
 // A repo another gateway owns is on that machine: its git, never this window's.
 const gitFor = (owner?: GitOwnerRoute) => (owner ? desktopGitFor(owner) : desktopGit())
 
+/**
+ * The folder an SSH host keeps its new worktrees in (its connection's
+ * "worktree folder"), for a repo on that host: the owner's machine, else the
+ * one this window is on. Empty for local repos and hosts without the setting.
+ */
+export function sshWorktreeRoot(owner?: GitOwnerRoute): string {
+  if (!owner && !isDesktopFsRemoteMode()) {
+    return ''
+  }
+
+  const connectionId = owner?.connectionId ?? $connection.get()?.connectionId
+  const entry = $connectionsRegistry.get()?.connections.find(c => c.id === connectionId)
+
+  return entry?.kind === 'ssh' ? (entry.worktreeRoot ?? '').trim() : ''
+}
+
 // Spin up a fresh worktree the lightest way (`git worktree add -b`) under the
 // repo, returning where Hermes should start working. Git is the source of
 // truth; the caller starts a session in the returned path.
@@ -1483,7 +1501,8 @@ export async function startWorkInRepo(
   let result
 
   try {
-    result = await git.worktreeAdd(repoPath, options)
+    const root = sshWorktreeRoot(owner)
+    result = await git.worktreeAdd(repoPath, root ? { ...options, root } : options)
   } catch (err) {
     // Capability gate (#81724): a remote gateway serves worktree ops via the
     // backend's /api/git mirror, and an older backend may predate it. The raw

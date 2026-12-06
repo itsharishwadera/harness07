@@ -77,6 +77,8 @@ export interface RegistryConnection {
   keyPath?: string
   remoteHermesPath?: string
   remoteProfile?: string
+  /** ssh only, not a dial field: where new git worktrees go on that host. */
+  worktreeRoot?: string
 }
 
 /**
@@ -980,6 +982,7 @@ export interface ConnectionInput {
   keyPath?: string
   remoteHermesPath?: string
   remoteProfile?: string
+  worktreeRoot?: string
 }
 
 /**
@@ -1070,6 +1073,11 @@ export function normalizeConnectionInput(input: ConnectionInput, registry: Conne
     }
 
     const entry: RegistryConnection = { id, kind: 'ssh', label, ...sshFields }
+    const worktreeRoot = String(input.worktreeRoot || '').trim()
+
+    if (worktreeRoot) {
+      entry.worktreeRoot = worktreeRoot
+    }
 
     // Carry the adopted session-token envelope across edits (mirrors the remote
     // branch): dropping it made a label rename wipe the backend's reuse
@@ -1177,6 +1185,7 @@ export function mergeConnectionInput(input: ConnectionInput, existing?: null | R
   inherit('keyPath')
   inherit('remoteHermesPath')
   inherit('remoteProfile')
+  inherit('worktreeRoot')
   // Headers inherit like other dial fields: an edit payload that omits the
   // field keeps the stored set; an explicit payload (even {}) is
   // authoritative so the editor can clear them.
@@ -1384,6 +1393,13 @@ export function normalizeRegistry(raw: unknown): ConnectionRegistry {
 
         const { mode: _mode, ...sshFields } = ssh
         Object.assign(clean, sshFields)
+
+        // Not part of the dial (normalizeSshConfig drops it), so carried here.
+        const worktreeRoot = String(entry.worktreeRoot || '').trim()
+
+        if (worktreeRoot) {
+          clean.worktreeRoot = worktreeRoot
+        }
 
         // normalizeSshConfig describes only the dial, so the token
         // persistSshConnectionToken() adopted must be carried explicitly (as the

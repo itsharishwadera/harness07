@@ -217,6 +217,9 @@ class GitWorktreeAddBody(BaseModel):
     branch: Optional[str] = None
     base: Optional[str] = None
     existingBranch: Optional[str] = None
+    # The connection's own folder for new worktrees (an SSH host's setting);
+    # absent keeps ``<repo>/.worktrees``.
+    root: Optional[str] = None
 
 class GitWorktreeRemoveBody(BaseModel):
     path: str

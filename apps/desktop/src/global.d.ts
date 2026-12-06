@@ -583,7 +583,7 @@ declare global {
         worktreeList: (repoPath: string) => Promise<HermesGitWorktree[]>
         worktreeAdd: (
           repoPath: string,
-          options?: { name?: string; branch?: string; base?: string; existingBranch?: string }
+          options?: { name?: string; branch?: string; base?: string; existingBranch?: string; root?: string }
         ) => Promise<{ path: string; branch: string; repoRoot: string }>
         worktreeRemove: (
           repoPath: string,
@@ -1358,6 +1358,8 @@ export interface DesktopRegistryConnection {
   keyPath?: string
   remoteHermesPath?: string
   remoteProfile?: string
+  /** ssh only: where new git worktrees go on that host (default: `<repo>/.worktrees`). */
+  worktreeRoot?: string
   tokenSet: boolean
   tokenPreview: null | string
   // Names of the stored extra gateway headers (Cloudflare Access etc.);
@@ -1409,6 +1411,8 @@ export interface DesktopRegistryConnectionInput {
   keyPath?: string
   remoteHermesPath?: string
   remoteProfile?: string
+  /** ssh only: where new git worktrees go on that host (default: `<repo>/.worktrees`). */
+  worktreeRoot?: string
 }
 
 // One agent in the union roster: a profile on a registered source, with the

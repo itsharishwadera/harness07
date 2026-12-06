@@ -236,6 +236,13 @@ def normalize_ssh_config(entry: Any) -> Optional[dict]:
     return out
 
 
+def _carry_worktree_root(out: dict, source: dict) -> None:
+    """An SSH host's folder for new git worktrees: stored, never part of the dial."""
+    root = js_str(source.get("worktreeRoot")).strip()
+    if root:
+        out["worktreeRoot"] = root
+
+
 def _ssh_fields(ssh: dict) -> dict:
     return {k: v for k, v in ssh.items() if k != "mode"}
 
@@ -267,6 +274,7 @@ def _ssh_clean(clean: dict, entry: dict) -> Optional[str]:
     if not ssh:
         return "entry-missing-ssh-host"
     clean.update(_ssh_fields(ssh))
+    _carry_worktree_root(clean, entry)
     if "token" in entry:
         clean["token"] = entry["token"]
     return None
@@ -393,6 +401,7 @@ def _ssh_input(data: dict, cid: str, registry: dict) -> dict:
         if c["kind"] == "ssh" and c["id"] != cid and _ssh_key(c) == _ssh_key(fields):
             raise DuplicateConnection(f'A connection to this SSH host already exists ("{c["label"]}").', c["label"])
     entry = {"id": cid, "kind": "ssh", "label": data["_label"], **fields}
+    _carry_worktree_root(entry, data)
     if "token" in data:
         entry["token"] = data["token"]
     return entry
@@ -452,7 +461,7 @@ def merge_connection_input(data: dict, existing: Optional[dict]) -> dict:
         inherit(field)
     if data.get("kind") == "cloud" and ("url" not in data or _same_url(data["url"], existing.get("url"))):
         inherit("name")
-    for field in ("host", "keyPath", "remoteHermesPath", "remoteProfile", "headers"):
+    for field in ("host", "keyPath", "remoteHermesPath", "remoteProfile", "worktreeRoot", "headers"):
         inherit(field)
     if "host" not in data or not js_string(data["host"]).strip():
         inherit("user")

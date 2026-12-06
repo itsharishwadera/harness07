@@ -172,6 +172,28 @@ def test_worktree_add_initializes_plain_folder(client, tmp_path):
 
 
 
+def test_worktree_add_uses_the_connection_worktree_folder(client, repo, tmp_path):
+    # An SSH host's "worktree folder" puts new worktrees under <folder>/<repo name>.
+    folder = tmp_path / "worktrees"
+
+    added = client.post(
+        "/api/git/worktree/add", json={"path": str(repo), "branch": "feature/elsewhere", "root": str(folder)}
+    ).json()
+
+    assert Path(added["path"]).parent == folder / repo.name
+    assert Path(added["path"]).is_dir()
+    assert not (repo / ".worktrees").exists()
+
+
+def test_worktree_add_refuses_a_relative_worktree_folder(client, repo):
+    response = client.post(
+        "/api/git/worktree/add", json={"path": str(repo), "branch": "feature/rel", "root": "relative/dir"}
+    )
+
+    assert response.status_code == 400
+    assert "absolute" in response.json()["detail"]
+
+
 def test_git_endpoints_require_auth(repo):
     unauth = TestClient(web_server.app)
 

@@ -2309,3 +2309,20 @@ test('normalizeRegistry quarantines non-object junk items that could still be us
   assert.equal((registry.quarantined || []).length, 1)
   assert.equal(registry.quarantined![0].entry, '{ mangled json fragment }')
 })
+
+test("an SSH host's worktree folder is stored, survives a reload and an edit, and never redials", () => {
+  const entry = normalizeConnectionInput(
+    { host: 'me@box', kind: 'ssh', label: 'Box', worktreeRoot: ' /srv/worktrees ' },
+    emptyRegistry()
+  )
+
+  assert.equal(entry.worktreeRoot, '/srv/worktrees')
+
+  const reloaded = normalizeRegistry({ connections: [entry], version: REGISTRY_VERSION })
+  assert.equal(reloaded.connections.find(c => c.id === entry.id)?.worktreeRoot, '/srv/worktrees')
+
+  const edited = mergeConnectionInput({ host: 'me@box', id: entry.id, kind: 'ssh', label: 'Box renamed' }, entry)
+  assert.equal(edited.worktreeRoot, '/srv/worktrees')
+
+  assert.equal(connectionDialFieldsChanged(entry, { ...entry, worktreeRoot: '/elsewhere' }), false)
+})

@@ -3000,6 +3000,9 @@ export interface Translations extends NoticeTranslations {
         hermesPath: string
         hermesPathHint: string
         hermesPathPlaceholder: string
+        worktreeRoot: string
+        worktreeRootHint: string
+        worktreeRootPlaceholder: string
         test: string
         testOk: (detail: string) => string
         testing: string
