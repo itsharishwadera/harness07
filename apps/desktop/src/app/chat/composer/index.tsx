@@ -1539,6 +1539,18 @@ export function ChatBar({
           <div className={cn(composerFloatingStrip, 'px-[5px] pt-1.5 empty:hidden')}>
             {pillsBelow && (
               <ComposerUnderBar
+                branch={
+                  botChat
+                    ? undefined
+                    : {
+                        onBranchOff: handleBranchOff,
+                        onConvertBranch: handleConvertBranch,
+                        onListBranches: handleListBranches,
+                        onOpenWorktree: openInWorktree,
+                        onSwitchBranch: handleSwitchBranch,
+                        repoPath: cwd
+                      }
+                }
                 busy={busy}
                 compact={compactPill}
                 cwd={cwd ?? ''}

@@ -24,7 +24,7 @@ import { $pullRequestsByBranch, branchPrKey, refreshPullRequests } from '@/store
 // Tiny uppercase section header, matching the composer "+" menu's labels.
 const MENU_SECTION = 'text-[0.625rem] font-semibold uppercase tracking-wider text-(--ui-text-tertiary)'
 
-interface CodingStatusRowProps {
+export interface CodingStatusRowProps {
   /** Branch the current draft off into a fresh worktree + session, based on
    *  `base` (a branch name; omitted = current HEAD). The composer owns the
    *  draft, so it supplies the orchestration; the row just collects the new
@@ -52,19 +52,24 @@ interface CodingStatusRowProps {
  * entry point to the review pane. Hidden when the active session isn't in a
  * local git repo (the probe returns null).
  */
-export const CodingStatusRow = memo(function CodingStatusRow({
+export type BranchMenuProps = Omit<CodingStatusRowProps, 'onOpen'>
+
+/**
+ * The repo state and branch actions one surface's worktree offers: what the
+ * coding row shows and the menu its kebab, its right-click and the composer's
+ * branch chip all open. Null outside a local git repo.
+ */
+export function useBranchMenu({
   onBranchOff,
   onConvertBranch,
   onListBranches,
-  onOpen,
   onOpenWorktree,
   onSwitchBranch,
   repoPath
-}: CodingStatusRowProps) {
+}: BranchMenuProps) {
   const { t } = useI18n()
   const s = t.statusStack.coding
   const p = t.sidebar.projects
-  const fileMenu = t.fileMenu
   const resolvedRepoPath = repoPath?.trim() || undefined
   // This surface's OWN worktree, always — never the primary's. The row used to
   // fall back to the global `$repoStatus` for a blank repoPath, which painted
@@ -199,6 +204,30 @@ export const CodingStatusRow = memo(function CodingStatusRow({
       </>
     )
   }
+
+  return { branchLabel, hasLineDelta, pr, renderBranchItems, resolvedRepoPath, status, untrackedOnly }
+}
+
+export const CodingStatusRow = memo(function CodingStatusRow({
+  onBranchOff,
+  onConvertBranch,
+  onListBranches,
+  onOpen,
+  onOpenWorktree,
+  onSwitchBranch,
+  repoPath
+}: CodingStatusRowProps) {
+  const { t } = useI18n()
+  const s = t.statusStack.coding
+  const fileMenu = t.fileMenu
+
+  const menu = useBranchMenu({ onBranchOff, onConvertBranch, onListBranches, onOpenWorktree, onSwitchBranch, repoPath })
+
+  if (!menu) {
+    return null
+  }
+
+  const { branchLabel, hasLineDelta, pr, renderBranchItems, resolvedRepoPath, status, untrackedOnly } = menu
 
   return (
     <>

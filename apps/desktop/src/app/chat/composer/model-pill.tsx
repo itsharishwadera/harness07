@@ -231,7 +231,7 @@ export function ModelPill({
       </Tip>
       <DropdownMenuContent
         align="end"
-        className="w-72 p-0"
+        className="w-72 overflow-hidden rounded-xl p-0 shadow-[0_8px_30px_rgba(0,0,0,0.08),0_1px_3px_rgba(0,0,0,0.06)]"
         onCloseAutoFocus={event => {
           if (restoreSelection.current) {
             event.preventDefault()

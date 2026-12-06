@@ -1,6 +1,7 @@
 import { useStore } from '@nanostores/react'
 import { type ReactNode, useMemo, useState } from 'react'
 
+import { ActionsMenu } from '@/components/ui/actions-menu'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -21,6 +22,7 @@ import { ApprovalPill } from './approval-pill'
 import { EnvironmentGlyph, EnvironmentMenu, useEnvironmentLabel } from './environment-picker'
 import { ModelPill } from './model-pill'
 import { ReasoningPill } from './reasoning-pill'
+import { type BranchMenuProps, useBranchMenu } from './status-stack/coding-row'
 import type { ChatBarState } from './types'
 import { UsagePill } from './usage-pill'
 
@@ -239,6 +241,8 @@ const UNDER_CHIP =
   'flex h-7 min-w-0 items-center gap-1.5 rounded-lg px-2 text-[0.8125rem] text-(--ui-text-secondary) transition-colors hover:bg-(--ui-control-hover-background) hover:text-foreground disabled:opacity-50 data-[state=open]:bg-(--ui-control-hover-background) data-[state=open]:text-foreground'
 
 interface ComposerUnderBarProps {
+  /** The chat's worktree and its branch hand-offs; the chip opens their menu. */
+  branch?: BranchMenuProps
   busy: boolean
   /** The chat already exists: its environment is fixed, the chip only shows it. */
   envLocked: boolean
@@ -255,6 +259,7 @@ interface ComposerUnderBarProps {
  * and plan usage on the right. Keeps the box itself to the prompt.
  */
 export function ComposerUnderBar({
+  branch: branchProps,
   busy,
   compact,
   cwd,
@@ -265,7 +270,9 @@ export function ComposerUnderBar({
 }: ComposerUnderBarProps) {
   const name = useFolderName(cwd)
   const envName = useEnvironmentLabel()
-  const branch = useStore($currentBranch)
+  const currentBranch = useStore($currentBranch)
+  const branchMenu = useBranchMenu(branchProps ?? {})
+  const branch = branchMenu?.branchLabel ?? currentBranch
 
   return (
     <div className="flex w-full min-w-0 items-center justify-between gap-2" data-slot="composer-under-bar">
@@ -286,12 +293,27 @@ export function ComposerUnderBar({
             </button>
           </FolderMenu>
         )}
-        {branch && !compact && (
-          <span className={cn(UNDER_CHIP, 'pointer-events-none')}>
-            <GitBranch className="size-3.5 shrink-0" />
-            <span className="min-w-0 truncate">{branch}</span>
-          </span>
-        )}
+        {branch &&
+          !compact &&
+          (branchMenu && branchProps?.onBranchOff ? (
+            <ActionsMenu
+              align="start"
+              contentClassName="w-60"
+              items={branchMenu.renderBranchItems}
+              side="top"
+            >
+              <button className={UNDER_CHIP} disabled={disabled} type="button">
+                <GitBranch className="size-3.5 shrink-0" />
+                <span className="min-w-0 truncate">{branch}</span>
+                <ChevronDown className="size-3 shrink-0 opacity-70" />
+              </button>
+            </ActionsMenu>
+          ) : (
+            <span className={cn(UNDER_CHIP, 'pointer-events-none')}>
+              <GitBranch className="size-3.5 shrink-0" />
+              <span className="min-w-0 truncate">{branch}</span>
+            </span>
+          ))}
       </div>
       <div className="flex shrink-0 items-center gap-0.5">
         <ModelPill compact={compact} disabled={disabled} model={model} />
