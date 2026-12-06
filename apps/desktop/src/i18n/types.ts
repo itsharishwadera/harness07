@@ -2972,6 +2972,13 @@ export interface Translations extends NoticeTranslations {
 
   composer: {
     message: string
+    workspace: {
+      browse: string
+      choose: string
+      none: string
+      recent: string
+      search: string
+    }
     switchingProfile: (profile: string) => string
     switchingProfileSlow: string
     switchProfileFailed: (profile: string) => string

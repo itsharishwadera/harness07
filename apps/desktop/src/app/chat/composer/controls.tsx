@@ -62,6 +62,7 @@ export function ComposerControls({
   hasComposerPayload,
   hideModelPill = false,
   minimal = false,
+  pillsBelow = false,
   sendWhileDisabled,
   state,
   voiceStatus,
@@ -83,6 +84,8 @@ export function ComposerControls({
   hasComposerPayload: boolean
   hideModelPill?: boolean
   minimal?: boolean
+  /** Model, effort and usage render in the strip under the composer instead. */
+  pillsBelow?: boolean
   /** Send stays usable while `disabled`: a send now is held in the queue (a reply paused for its continuation). */
   sendWhileDisabled?: boolean
   state: ChatBarState
@@ -151,7 +154,7 @@ export function ComposerControls({
     >
       {minimal ? null : (
         <>
-          {hideModelPill ? null : (
+          {hideModelPill || pillsBelow ? null : (
             <>
               <ModelPill compact={compactModelPill} disabled={disabled} model={state.model} />
               {compactModelPill ? null : <ReasoningPill disabled={disabled} model={state.model} />}

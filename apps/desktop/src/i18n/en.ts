@@ -3370,6 +3370,13 @@ export const en: Translations = {
   },
 
   composer: {
+    workspace: {
+      browse: 'Open folder…',
+      choose: 'Choose folder',
+      none: 'No folders yet',
+      recent: 'Recent',
+      search: 'Search folders'
+    },
     message: 'Message',
     switchingProfile: profile => `Switching to ${profile}…`,
     switchingProfileSlow: 'Still connecting. Messages you send now will wait and go to this agent.',

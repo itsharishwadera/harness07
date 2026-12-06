@@ -73,6 +73,7 @@ import {
   useComposerSurfaceId
 } from './composer/scope'
 import { useSwitchSendTarget } from './composer/send-target-hint'
+import { NewSessionStart } from './composer/workspace-picker'
 import { useHistoryWindow } from './history-window'
 import { type DroppedFile, partitionDroppedFiles } from './hooks/use-composer-actions'
 import { useFileDropZone } from './hooks/use-file-drop-zone'
@@ -125,6 +126,8 @@ interface ChatViewProps extends Omit<React.ComponentProps<'div'>, 'onSubmit'> {
   onRestoreToMessage?: (messageId: string, target?: { text?: string; userOrdinal?: number | null }) => Promise<void>
   onRetryResume: (sessionId: string) => void
   onTranscribeAudio?: (audio: Blob, owner?: ResolvedOwner) => Promise<string>
+  /** Picks the folder this chat runs in; only the main chat surface passes it. */
+  onChangeCwd?: (cwd: string) => Promise<void>
   onDismissError?: (messageId: string) => void
 }
 
@@ -543,6 +546,7 @@ const ChatViewContent = memo(function ChatViewContent({
   onRestoreToMessage,
   onRetryResume,
   onTranscribeAudio,
+  onChangeCwd,
   onDismissError
 }: ChatViewProps) {
   const location = useLocation()
@@ -830,7 +834,9 @@ const ChatViewContent = memo(function ChatViewContent({
             clampToComposer={showChatBar}
             cwd={currentCwd}
             gateway={gateway}
-            intro={showIntro ? { personality: introPersonality, seed: introSeed } : undefined}
+            // The main chat starts with its folder card instead of the
+            // wordmark splash; surfaces that can't pick a folder keep it.
+            intro={showIntro && !onChangeCwd ? { personality: introPersonality, seed: introSeed } : undefined}
             loading={threadLoading}
             onBranchInNewChat={onBranchInNewChat}
             onCancel={haltRun}
@@ -840,6 +846,11 @@ const ChatViewContent = memo(function ChatViewContent({
             sessionId={activeSessionId}
             sessionKey={threadKey}
           />
+          {showIntro && onChangeCwd && (
+            <div className="pointer-events-none absolute inset-x-0 top-[38%] z-1 flex justify-center">
+              <NewSessionStart cwd={currentCwd ?? ''} onChangeCwd={onChangeCwd} />
+            </div>
+          )}
           {isPrimary && isMainWindow() && <IntroCopy />}
           {resumeExhausted && routedSessionId && (
             <ResumeExhaustedOverlay onRetryResume={onRetryResume} sessionId={routedSessionId} />
@@ -869,6 +880,7 @@ const ChatViewContent = memo(function ChatViewContent({
                 onAttachImageBlob={onAttachImageBlob}
                 onAttachPastedText={onAttachPastedText}
                 onCancel={onCancel}
+                onChangeCwd={onChangeCwd}
                 onPasteClipboardImage={onPasteClipboardImage}
                 onPickFiles={onPickFiles}
                 onPickFolders={onPickFolders}

@@ -216,10 +216,11 @@ export function useComposerMetrics({
     compactPill: fit.compactPill || fit.tight,
     foldVoice: fit.foldVoice || fit.minimal,
     minimal: fit.minimal,
-    // Always stacked, like Claude Code: the prompt gets the full width on top and
-    // the + menu and controls share a row underneath, so the box never reflows
-    // between layouts as the draft wraps.
-    stacked: true,
+    // One row, like Claude Code: "+", the prompt, then voice and send. Model,
+    // effort and usage live in the strip under the box, so the row stays short
+    // enough to never need stacking; a very narrow composer still goes to
+    // one area per row (singleColumn).
+    stacked: false,
     tight: fit.tight,
     singleColumn: fit.singleColumn
   }

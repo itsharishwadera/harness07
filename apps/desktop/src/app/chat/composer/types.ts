@@ -69,6 +69,8 @@ export interface ChatBarProps {
   onSteerHidden?: (text: string) => Promise<boolean> | boolean
   onSubmit: (value: string, options?: SubmitTextOptions) => Promise<boolean> | boolean
   onTranscribeAudio?: (audio: Blob, owner?: ResolvedOwner) => Promise<string>
+  /** Re-homes the chat in view, or picks the folder a new chat starts in; absent where a surface can't. */
+  onChangeCwd?: (cwd: string) => Promise<void>
 }
 
 export type VoiceStatus = 'idle' | 'recording' | 'transcribing'

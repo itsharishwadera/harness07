@@ -8,7 +8,7 @@
  */
 
 import { useStore } from '@nanostores/react'
-import { type ComponentProps, lazy, memo, type ReactNode, Suspense, useMemo } from 'react'
+import { type ComponentProps, lazy, memo, type ReactNode, Suspense, useCallback, useMemo } from 'react'
 import { Navigate, Route, Routes, useLocation, useParams } from 'react-router'
 
 import { ContribBoundary, ContribRender } from '@/contrib/react/boundary'
@@ -165,6 +165,8 @@ export const ChatRoutesSurface = memo(function ChatRoutesSurface({
   )
 
   const chatActions = useMemo(() => latestChatActions(actions), [actions])
+  // The main chat's folder picker (start card, strip under the composer).
+  const changeCwd = useCallback((cwd: string) => actions.changeSessionCwd(cwd), [actions])
 
   const chatView = (
     <ChatView
@@ -173,6 +175,7 @@ export const ChatRoutesSurface = memo(function ChatRoutesSurface({
       modelMenuContent={modelMenuContent}
       modelOptionsOwnerConnectionId={activeConnectionId || undefined}
       modelOptionsProfile={activeGatewayProfile}
+      onChangeCwd={changeCwd}
       reasoningMenuContent={reasoningMenuContent}
       requestModelOptionsForOwner={actions.requestGateway}
       {...chatActions}

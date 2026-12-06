@@ -119,6 +119,7 @@ import {
   selectionLinkLabel
 } from './url-refs'
 import { VoiceActivity, VoicePlaybackActivity } from './voice-activity'
+import { ComposerUnderBar } from './workspace-picker'
 
 /** Grid areas for the menu / input / controls row: one row when roomy, input
  *  above menu + controls when stacked, and one area per row once two touch-size
@@ -171,6 +172,7 @@ export function ChatBar({
   state,
   onCancel,
   onAddUrl,
+  onChangeCwd,
   onAttachDroppedItems,
   onAttachImageBlob,
   onAttachPastedText,
@@ -1152,6 +1154,11 @@ export function ChatBar({
     />
   )
 
+  // Model, effort and usage sit in the strip under the box wherever the full
+  // composer shows (narrow too: the strip compacts the model pill itself); the
+  // pop-out, guided chats and bot chats keep their in-box controls.
+  const pillsBelow = !poppedOut && !guidedChat && !minimal && !chatOnboardingSolo && !botChat
+
   const controls = (
     <ComposerControls
       autoSpeak={autoSpeak}
@@ -1182,6 +1189,7 @@ export function ChatBar({
         queueDraft()
       }}
       onToggleAutoSpeak={handleToggleAutoSpeak}
+      pillsBelow={pillsBelow}
       state={state}
       voiceStatus={voiceStatus}
     />
@@ -1529,6 +1537,16 @@ export function ChatBar({
               the pop-out drag region. Same px as the strip above, so the two
               bracket the composer on one vertical line. */}
           <div className={cn(composerFloatingStrip, 'px-[5px] pt-1.5 empty:hidden')}>
+            {pillsBelow && (
+              <ComposerUnderBar
+                busy={busy}
+                compact={compactPill}
+                cwd={cwd ?? ''}
+                disabled={controlsDisabled(disabled, backendTransition)}
+                model={state.model}
+                onChangeCwd={onChangeCwd}
+              />
+            )}
             <ContribSlot area={COMPOSER_AREAS.underside} />
           </div>
         </div>
