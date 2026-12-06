@@ -2982,6 +2982,24 @@ export interface Translations extends NoticeTranslations {
       ssh: {
         add: string
         description: string
+        errors: Record<
+          | 'auth-failed'
+          | 'hermes-not-found'
+          | 'host-key-changed'
+          | 'interactive-auth'
+          | 'timeout'
+          | 'unknown'
+          | 'unreachable'
+          | 'unsupported-platform'
+          | 'update-required',
+          string
+        >
+        hermesPath: string
+        hermesPathHint: string
+        hermesPathPlaceholder: string
+        test: string
+        testOk: (detail: string) => string
+        testing: string
         host: string
         hostHint: string
         key: string

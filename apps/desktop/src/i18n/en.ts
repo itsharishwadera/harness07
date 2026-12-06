@@ -3380,6 +3380,23 @@ export const en: Translations = {
       ssh: {
         add: 'Add SSH connection…',
         description: 'Connect to a remote machine to run harness07.',
+        errors: {
+          'auth-failed': 'The host refused the login. Check the user and SSH key.',
+          'hermes-not-found': 'Connected, but harness07 is not installed on that machine (or not at the path below).',
+          'host-key-changed': "The host's key changed since last time. Check it before trusting this machine.",
+          'interactive-auth': 'The host asks for a password or code. Use an SSH key or agent instead.',
+          timeout: 'The host did not answer in time.',
+          unknown: 'The connection test failed.',
+          unreachable: "Couldn't reach that host. Check the name and port.",
+          'unsupported-platform': "harness07 can't run on that machine's system.",
+          'update-required': 'harness07 on that machine is too old. Update it there, then test again.'
+        },
+        hermesPath: 'harness07 path (optional)',
+        hermesPathHint: 'Where harness07 is installed on that machine. Leave empty to find it automatically.',
+        hermesPathPlaceholder: 'Find automatically',
+        test: 'Test connection',
+        testOk: detail => (detail ? `Connected: harness07 ${detail}` : 'Connected'),
+        testing: 'Testing…',
         host: 'SSH host',
         hostHint: 'user@myserver.com or a host from ~/.ssh/config.',
         key: 'SSH key (optional)',
