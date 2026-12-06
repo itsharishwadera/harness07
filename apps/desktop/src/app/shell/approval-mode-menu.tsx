@@ -121,7 +121,7 @@ export function useApprovalModeStatusbarItem(
       label: copy.perProfile,
       menuAlign: 'end',
       menuClassName: 'w-72 p-1',
-      menuContent: <DropdownMenuLabel className="whitespace-normal">{copy.perProfileDescription}</DropdownMenuLabel>,
+      menuContent: <DropdownMenuLabel className="font-normal tracking-normal whitespace-normal normal-case">{copy.perProfileDescription}</DropdownMenuLabel>,
       title: copy.perProfileDescription,
       variant: 'menu'
     }

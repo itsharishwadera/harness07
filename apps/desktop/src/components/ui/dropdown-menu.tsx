@@ -8,6 +8,7 @@ import {
   menuItemFocusClass,
   menuLabelClass,
   menuMotionClass,
+  menuSeparatorClass,
   menuSurfaceClass
 } from '@/components/ui/menu'
 import { cn } from '@/lib/utils'
@@ -16,9 +17,8 @@ import { cn } from '@/lib/utils'
 // full-width, square, and compact so the highlight spans the whole surface.
 // Reuse these instead of re-deriving per menu so every searchable/compact menu
 // reads identically.
-export const dropdownMenuRow = 'gap-2 rounded-none px-2.5 py-1 text-xs'
-export const dropdownMenuSectionLabel =
-  'px-2.5 pt-1 pb-0.5 text-[0.625rem] font-medium uppercase tracking-wide text-(--ui-text-secondary)'
+export const dropdownMenuRow = 'gap-2.5 rounded-none px-2.5 py-1.5 text-[0.8125rem]'
+export const dropdownMenuSectionLabel = menuLabelClass
 
 // Keys that must reach Radix's menu handler (navigation/close). Everything else
 // is a filter keystroke and is stopped so the menu's typeahead doesn't hijack it.
@@ -259,7 +259,7 @@ function DropdownMenuContent({
             className={cn(
               menuSurfaceClass,
               menuMotionClass,
-              'z-50 max-h-(--radix-dropdown-menu-content-available-height) min-w-36 origin-(--radix-dropdown-menu-content-transform-origin) overflow-x-hidden overflow-y-auto',
+              'z-50 max-h-(--radix-dropdown-menu-content-available-height) min-w-44 origin-(--radix-dropdown-menu-content-transform-origin) overflow-x-hidden overflow-y-auto',
               className
             )}
             // Keep the menu inside the viewport: Radix flips/shifts away from edges
@@ -390,7 +390,7 @@ function DropdownMenuLabel({
 function DropdownMenuSeparator({ className, ...props }: React.ComponentProps<typeof DropdownMenuPrimitive.Separator>) {
   return (
     <DropdownMenuPrimitive.Separator
-      className={cn('-mx-1 my-1 h-px bg-(--ui-stroke-tertiary)', className)}
+      className={cn(menuSeparatorClass, className)}
       data-slot="dropdown-menu-separator"
       {...props}
     />
@@ -460,7 +460,9 @@ function DropdownMenuSubTrigger({
     <DropdownMenuPrimitive.SubTrigger
       className={cn(
         searchHoverClass,
-        "flex cursor-pointer items-center gap-2 rounded-md px-2 py-1 text-xs focus-visible:outline-hidden select-none focus:bg-(--ui-control-active-background) focus:text-foreground data-[inset]:pl-7 data-[state=open]:bg-(--ui-control-active-background) data-[state=open]:text-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-3.5 [&_svg:not([class*='text-'])]:text-(--ui-text-tertiary)",
+        menuItemClass,
+        menuItemFocusClass,
+        "cursor-pointer data-[inset]:pl-7 data-[state=open]:bg-(--ui-control-active-background) data-[state=open]:text-foreground [&_svg:not([class*='text-'])]:text-(--ui-text-tertiary)",
         className
       )}
       data-inset={inset}
@@ -508,7 +510,7 @@ function DropdownMenuSubContent({
           // Sharing the parent's container means sharing its stacking context,
           // so step above the parent's z-50.
           container ? 'z-(--z-modal-popover)' : 'z-50',
-          'max-h-80 min-w-36 origin-(--radix-dropdown-menu-content-transform-origin) overflow-y-auto',
+          'max-h-80 min-w-44 origin-(--radix-dropdown-menu-content-transform-origin) overflow-y-auto',
           className
         )}
         // Flip to the other side / shift vertically when near a viewport edge

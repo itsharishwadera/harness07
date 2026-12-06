@@ -12,6 +12,7 @@ import {
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
 import { Kbd } from '@/components/ui/kbd'
+import { menuHintClass } from '@/components/ui/menu'
 import { Tip } from '@/components/ui/tooltip'
 import { useI18n } from '@/i18n'
 import { Clipboard, FileText, FolderOpen, type IconComponent, ImageIcon, Link, MessageSquareText } from '@/lib/icons'
@@ -63,8 +64,8 @@ export function ContextMenu({
             </Button>
           </DropdownMenuTrigger>
         </Tip>
-        <DropdownMenuContent align="start" className={PLUS_MENU} side="top" sideOffset={6}>
-          <DropdownMenuLabel className="px-2.5 pt-1.5 pb-1 text-[0.75rem] font-normal text-(--ui-text-tertiary)">
+        <DropdownMenuContent align="start" className="w-64" side="top" sideOffset={6}>
+          <DropdownMenuLabel>
             {c.attachLabel}
           </DropdownMenuLabel>
           <ContextMenuItem disabled={!onPickFiles} icon={FileText} onSelect={onPickFiles}>
@@ -87,16 +88,15 @@ export function ContextMenu({
             {c.url}
           </ContextMenuItem>
 
-          <DropdownMenuSeparator className="-mx-1.5" />
+          <DropdownMenuSeparator />
 
           <ContextMenuItem icon={MessageSquareText} onSelect={() => setSnippetsOpen(true)}>
             {c.promptSnippets}
           </ContextMenuItem>
 
-          {attachmentProviders.length > 0 && <DropdownMenuSeparator className="-mx-1.5" />}
+          {attachmentProviders.length > 0 && <DropdownMenuSeparator />}
           {attachmentProviders.map(provider => (
             <DropdownMenuItem
-              className={PLUS_ITEM}
               key={provider.key}
               onSelect={() => void provider.run({ insertText: onInsertText })}
             >
@@ -105,9 +105,9 @@ export function ContextMenu({
             </DropdownMenuItem>
           ))}
 
-          <DropdownMenuSeparator className="-mx-1.5" />
+          <DropdownMenuSeparator />
 
-          <div className="px-2.5 py-1.5 text-[0.75rem] text-(--ui-text-tertiary)">
+          <div className={menuHintClass}>
             {c.tipPre}
             <Kbd size="sm">@</Kbd>
             {c.tipPost}
@@ -162,19 +162,9 @@ function PromptSnippetsDialog({ onInsertText, onOpenChange, open }: PromptSnippe
   )
 }
 
-// The same card and rows as the composer's folder and environment menus.
-const PLUS_MENU =
-  'w-64 rounded-xl p-1.5 shadow-[0_8px_30px_rgba(0,0,0,0.08),0_1px_3px_rgba(0,0,0,0.06)]'
-
-const PLUS_ITEM = 'gap-2.5 rounded-lg px-2.5 py-2 text-[0.875rem] [&_svg]:size-4 [&_svg]:shrink-0'
-
 export function ContextMenuItem({ children, disabled, icon: Icon, onSelect }: ContextMenuItemProps) {
   return (
-    <DropdownMenuItem
-      className={PLUS_ITEM}
-      disabled={disabled}
-      onSelect={onSelect}
-    >
+    <DropdownMenuItem disabled={disabled} onSelect={onSelect}>
       <Icon />
       <span>{children}</span>
     </DropdownMenuItem>

@@ -702,7 +702,7 @@ export function SessionActionsMenu({
       <ActionsMenu
         align={align}
         ariaLabel={t.sidebar.row.sessionActions}
-        contentClassName="w-40"
+        contentClassName="w-52"
         items={renderItems}
         onCloseAutoFocus={onCloseAutoFocus}
         onOpenChange={onOpenChange}
@@ -729,7 +729,7 @@ export function SessionContextMenu({ children, ...actions }: SessionContextMenuP
     <>
       <ActionsContextMenu
         ariaLabel={t.sidebar.row.sessionActions}
-        contentClassName="w-40"
+        contentClassName="w-52"
         items={renderItems}
         onCloseAutoFocus={onCloseAutoFocus}
       >

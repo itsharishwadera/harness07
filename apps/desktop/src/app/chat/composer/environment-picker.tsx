@@ -13,6 +13,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
+import { menuLabelClass, menuSearchInputClass } from '@/components/ui/menu'
 import type { DesktopRegistryConnection } from '@/global'
 import { useI18n } from '@/i18n'
 import { sortConnectionsForDisplay } from '@/lib/connection-display'
@@ -43,8 +44,6 @@ type ConnectionKind = DesktopRegistryConnection['kind']
 
 const KIND_ORDER: ConnectionKind[] = ['local', 'remote', 'cloud', 'ssh']
 
-const MENU_ITEM = 'gap-2.5 rounded-lg px-2.5 py-2 text-[0.875rem]'
-const MENU_LABEL = 'px-2.5 pt-2 pb-1 text-[0.75rem] text-(--ui-text-tertiary)'
 const MENU_KEYS = new Set(['ArrowDown', 'ArrowUp', 'Enter', 'Escape', 'Tab'])
 
 interface EnvironmentState {
@@ -195,7 +194,7 @@ export function EnvironmentMenu({ align = 'start', children, disabled, matchTrig
         <DropdownMenuContent
           align={align}
           className={cn(
-            'max-w-[calc(100vw-2rem)] rounded-xl p-1.5 shadow-[0_8px_30px_rgba(0,0,0,0.08),0_1px_3px_rgba(0,0,0,0.06)]',
+            'max-w-[calc(100vw-2rem)]',
             matchTrigger ? 'w-(--radix-dropdown-menu-trigger-width) min-w-72' : 'w-80'
           )}
           collisionPadding={8}
@@ -204,7 +203,7 @@ export function EnvironmentMenu({ align = 'start', children, disabled, matchTrig
         >
           <input
             autoFocus
-            className="mb-1 h-9 w-full rounded-lg bg-transparent px-2.5 text-[0.875rem] text-foreground outline-none placeholder:text-(--ui-text-tertiary)"
+            className={menuSearchInputClass}
             onChange={event => setQuery(event.target.value)}
             onKeyDown={event => {
               if (!MENU_KEYS.has(event.key)) {
@@ -214,8 +213,8 @@ export function EnvironmentMenu({ align = 'start', children, disabled, matchTrig
             placeholder={copy.search}
             value={query}
           />
-          <DropdownMenuSeparator className="-mx-1.5" />
-          <div className="dt-portal-scrollbar max-h-[min(24rem,max(5rem,calc(var(--radix-dropdown-menu-content-available-height)-13rem)))] overflow-y-auto">
+          <DropdownMenuSeparator />
+          <div className="dt-portal-scrollbar max-h-[min(24rem,max(5rem,calc(var(--radix-dropdown-menu-content-available-height)-11rem)))] overflow-y-auto">
             {KIND_ORDER.map(kind => {
               const group = machines.filter(m => m.kind === kind && hit(m.label, kindLabel[kind]))
 
@@ -225,9 +224,9 @@ export function EnvironmentMenu({ align = 'start', children, disabled, matchTrig
 
               return (
                 <div key={kind} role="group">
-                  <p className={MENU_LABEL}>{kindLabel[kind]}</p>
+                  <p className={menuLabelClass}>{kindLabel[kind]}</p>
                   {group.map(machine => (
-                    <DropdownMenuItem className={MENU_ITEM} key={machine.id} onSelect={() => chooseMachine(machine)}>
+                    <DropdownMenuItem key={machine.id} onSelect={() => chooseMachine(machine)}>
                       <ConnectionGlyph className="shrink-0 text-(--ui-text-secondary)" connection={machine} />
                       <span className="min-w-0 flex-1 truncate">
                         {machine.kind === 'local' ? copy.thisComputer : machine.label}
@@ -248,12 +247,12 @@ export function EnvironmentMenu({ align = 'start', children, disabled, matchTrig
             {(showAuto || shownProfiles.length > 0) && (
               <div role="group">
                 <DropdownMenuSeparator />
-                <p className={MENU_LABEL}>{copy.profiles}</p>
+                <p className={menuLabelClass}>{copy.profiles}</p>
                 {showAuto && (
-                  <DropdownMenuItem className={cn(MENU_ITEM, 'items-start')} onSelect={chooseAuto}>
+                  <DropdownMenuItem className="items-start" onSelect={chooseAuto}>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate">{copy.auto}</span>
-                      <span className="block truncate text-[0.75rem] text-(--ui-text-tertiary)">
+                      <span className="block truncate text-[0.6875rem] text-muted-foreground">
                         {copy.willUse(profileName(env, env.activeProfile))}
                       </span>
                     </span>
@@ -262,7 +261,6 @@ export function EnvironmentMenu({ align = 'start', children, disabled, matchTrig
                 )}
                 {shownProfiles.map(profile => (
                   <DropdownMenuItem
-                    className={MENU_ITEM}
                     key={profile.key}
                     onSelect={() => newSessionInProfile(profile.key)}
                   >
@@ -273,16 +271,16 @@ export function EnvironmentMenu({ align = 'start', children, disabled, matchTrig
               </div>
             )}
           </div>
-          <DropdownMenuSeparator className="-mx-1.5" />
-          <DropdownMenuItem className={MENU_ITEM} onSelect={() => setSshOpen(true)}>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem onSelect={() => setSshOpen(true)}>
             <Plus className="size-4 shrink-0" />
             {copy.ssh.add}
           </DropdownMenuItem>
-          <DropdownMenuItem className={MENU_ITEM} onSelect={() => navigate(`${SETTINGS_ROUTE}?tab=gateway`)}>
+          <DropdownMenuItem onSelect={() => navigate(`${SETTINGS_ROUTE}?tab=gateway`)}>
             <Plus className="size-4 shrink-0" />
             {copy.addConnection}
           </DropdownMenuItem>
-          <DropdownMenuItem className={MENU_ITEM} onSelect={requestProfileCreate}>
+          <DropdownMenuItem onSelect={requestProfileCreate}>
             <Plus className="size-4 shrink-0" />
             {t.profiles.newProfile}
           </DropdownMenuItem>

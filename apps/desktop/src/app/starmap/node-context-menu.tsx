@@ -132,7 +132,7 @@ export function NodeContextMenu({ onClose, onNodeRemoved, target }: NodeContextM
             />
           </DropdownMenuTrigger>
           <DropdownMenuContent align="start" onCloseAutoFocus={e => e.preventDefault()} side="bottom">
-            <DropdownMenuLabel className="truncate text-[0.68rem] font-normal text-muted-foreground">
+            <DropdownMenuLabel className="truncate font-normal tracking-normal normal-case">
               {target.label}
             </DropdownMenuLabel>
             <DropdownMenuItem

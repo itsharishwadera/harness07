@@ -9,6 +9,7 @@ import {
   menuItemFocusClass,
   menuLabelClass,
   menuMotionClass,
+  menuSeparatorClass,
   menuSurfaceClass
 } from '@/components/ui/menu'
 import { cn } from '@/lib/utils'
@@ -122,7 +123,7 @@ function SelectItem({ className, children, ...props }: React.ComponentProps<type
 function SelectSeparator({ className, ...props }: React.ComponentProps<typeof SelectPrimitive.Separator>) {
   return (
     <SelectPrimitive.Separator
-      className={cn('-mx-1 my-1 h-px bg-(--ui-stroke-tertiary)', className)}
+      className={cn(menuSeparatorClass, className)}
       data-slot="select-separator"
       {...props}
     />

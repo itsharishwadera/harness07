@@ -7,6 +7,7 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
@@ -19,8 +20,6 @@ import type { SplitDir } from '@/store/session-states'
 import { DROPDOWN_SPLIT_KIT, SplitSubmenu } from './split-submenu'
 
 const RECENT_FOLDERS = 5
-
-const ITEM = 'gap-2.5 rounded-lg px-2.5 py-1.5 text-[0.875rem]'
 
 interface NewSessionMenuProps {
   onNewSessionIn: (path: null | string) => void
@@ -63,26 +62,26 @@ export function NewSessionMenu({ onNewSessionIn, onSplit }: NewSessionMenuProps)
       </DropdownMenuTrigger>
       <DropdownMenuContent
         align="start"
-        className="w-64 rounded-xl p-1.5 shadow-[0_8px_30px_rgba(0,0,0,0.08),0_1px_3px_rgba(0,0,0,0.06)]"
+        className="w-64"
         side="right"
         sideOffset={8}
       >
-        <p className="px-2.5 pt-1.5 pb-1 text-[0.75rem] text-(--ui-text-tertiary)">{s.newSessionMenu.startIn}</p>
-        <DropdownMenuItem className={ITEM} onSelect={() => onNewSessionIn(null)}>
+        <DropdownMenuLabel>{s.newSessionMenu.startIn}</DropdownMenuLabel>
+        <DropdownMenuItem onSelect={() => onNewSessionIn(null)}>
           <Codicon className="shrink-0" name="home" size="1rem" />
           {s.projects.home}
         </DropdownMenuItem>
         {folders.map(folder => (
-          <DropdownMenuItem className={ITEM} key={folder.path} onSelect={() => onNewSessionIn(folder.path)}>
+          <DropdownMenuItem key={folder.path} onSelect={() => onNewSessionIn(folder.path)}>
             <FolderOpen className="size-4 shrink-0" />
             <span className="min-w-0 truncate">{folder.label}</span>
           </DropdownMenuItem>
         ))}
-        <DropdownMenuItem className={ITEM} onSelect={() => void chooseFolder()}>
+        <DropdownMenuItem onSelect={() => void chooseFolder()}>
           <Plus className="size-4 shrink-0" />
           {s.newSessionMenu.chooseFolder}
         </DropdownMenuItem>
-        <DropdownMenuSeparator className="-mx-1.5" />
+        <DropdownMenuSeparator />
         <SplitSubmenu kit={DROPDOWN_SPLIT_KIT} label={s.row.openInSplit} onSplit={onSplit} />
       </DropdownMenuContent>
     </DropdownMenu>

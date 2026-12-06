@@ -9,6 +9,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
+import { menuHintClass, menuLabelClass, menuSearchInputClass } from '@/components/ui/menu'
 import { Tip } from '@/components/ui/tooltip'
 import { useI18n } from '@/i18n'
 import { selectDesktopPaths } from '@/lib/desktop-fs'
@@ -110,9 +111,6 @@ function useFolderName(cwd: string): string {
   return projects.find(choice => choice.path === cwd)?.label || pathLeaf(cwd) || cwd
 }
 
-const MENU_ITEM = 'gap-2.5 rounded-lg px-2.5 py-2 text-[0.875rem]'
-const MENU_LABEL = 'px-2.5 pt-2 pb-1 text-[0.75rem] text-(--ui-text-tertiary)'
-
 // Keys the menu itself navigates by; everything else belongs to the search box
 // (the menu's typeahead would otherwise steal letters).
 const MENU_KEYS = new Set(['ArrowDown', 'ArrowUp', 'Enter', 'Escape', 'Tab'])
@@ -134,10 +132,10 @@ function FolderSection({
 
   return (
     <div role="group">
-      <p className={MENU_LABEL}>{label}</p>
+      <p className={menuLabelClass}>{label}</p>
       {choices.map(choice => (
         <Tip key={choice.path} label={displayPath(choice.path)} side="right">
-          <DropdownMenuItem className={MENU_ITEM} onSelect={() => onPick(choice.path)}>
+          <DropdownMenuItem onSelect={() => onPick(choice.path)}>
             <span className="min-w-0 flex-1 truncate">{choice.label}</span>
             {choice.path === cwd && <Check className="size-4 shrink-0 text-primary" />}
           </DropdownMenuItem>
@@ -201,7 +199,7 @@ function FolderMenu({
       <DropdownMenuContent
         align={align}
         className={cn(
-          'max-w-[calc(100vw-2rem)] rounded-xl p-1.5 shadow-[0_8px_30px_rgba(0,0,0,0.08),0_1px_3px_rgba(0,0,0,0.06)]',
+          'max-w-[calc(100vw-2rem)]',
           matchTrigger ? 'w-(--radix-dropdown-menu-trigger-width) min-w-72' : 'w-80'
         )}
         side={side}
@@ -209,7 +207,7 @@ function FolderMenu({
       >
         <input
           autoFocus
-          className="mb-1 h-9 w-full rounded-lg bg-transparent px-2.5 text-[0.875rem] text-foreground outline-none placeholder:text-(--ui-text-tertiary)"
+          className={menuSearchInputClass}
           onChange={event => setQuery(event.target.value)}
           onKeyDown={event => {
             if (!MENU_KEYS.has(event.key)) {
@@ -219,16 +217,16 @@ function FolderMenu({
           placeholder={copy.search}
           value={query}
         />
-        <DropdownMenuSeparator className="-mx-1.5" />
+        <DropdownMenuSeparator />
         <div className="max-h-72 overflow-y-auto">
           <FolderSection choices={shownProjects} cwd={cwd} label={t.sidebar.projects.sectionLabel} onPick={pick} />
           <FolderSection choices={shownRecent} cwd={cwd} label={copy.recent} onPick={pick} />
           {!shownProjects.length && !shownRecent.length && (
-            <p className="px-2.5 py-2 text-[0.875rem] text-(--ui-text-tertiary)">{copy.none}</p>
+            <p className={menuHintClass}>{copy.none}</p>
           )}
         </div>
-        <DropdownMenuSeparator className="-mx-1.5" />
-        <DropdownMenuItem className={MENU_ITEM} onSelect={() => void browse()}>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem onSelect={() => void browse()}>
           <Plus className="size-4 shrink-0" />
           {copy.browse}
         </DropdownMenuItem>

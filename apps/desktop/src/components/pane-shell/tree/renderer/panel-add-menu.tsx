@@ -29,12 +29,12 @@ export function PanelAddMenu({ config, groupId }: { config: PanelAddConfig; grou
           <Codicon name="add" size="0.8125rem" />
         </button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-64 rounded-xl p-1.5" sideOffset={6}>
+      <DropdownMenuContent align="end" className="w-64" sideOffset={6}>
         {items.map(item => (
-          <DropdownMenuItem className="gap-3 rounded-lg px-2.5 py-2 text-[0.875rem]" key={item.id} onSelect={() => item.run(groupId)}>
+          <DropdownMenuItem key={item.id} onSelect={() => item.run(groupId)}>
             <Codicon className="text-(--ui-text-secondary)" name={item.icon} size="1rem" />
             {item.label}
-            {item.shortcut && <DropdownMenuShortcut className="text-[0.75rem] tracking-normal">{item.shortcut}</DropdownMenuShortcut>}
+            {item.shortcut && <DropdownMenuShortcut className="text-[0.6875rem] tracking-normal">{item.shortcut}</DropdownMenuShortcut>}
           </DropdownMenuItem>
         ))}
       </DropdownMenuContent>

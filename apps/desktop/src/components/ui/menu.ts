@@ -7,7 +7,7 @@
 // `.scrollbar-dt` for portaled overlays (Radix renders under document.body,
 // outside #root's scope). See styles.css.
 export const menuSurfaceClass =
-  'dt-portal-scrollbar rounded-lg border border-(--ui-stroke-secondary) bg-[color-mix(in_srgb,var(--ui-bg-elevated)_96%,transparent)] p-1 text-[length:var(--conversation-text-font-size)] text-popover-foreground shadow-md backdrop-blur-md'
+  'dt-portal-scrollbar rounded-xl border border-(--ui-stroke-secondary) bg-[color-mix(in_srgb,var(--ui-bg-elevated)_96%,transparent)] p-1.5 text-[0.8125rem] text-popover-foreground shadow-[0_8px_30px_rgba(0,0,0,0.08),0_1px_3px_rgba(0,0,0,0.06)] dark:shadow-[0_8px_30px_rgba(0,0,0,0.35),0_1px_3px_rgba(0,0,0,0.25)] backdrop-blur-md'
 
 export const menuMotionClass =
   'data-[side=bottom]:slide-in-from-top-1 data-[side=left]:slide-in-from-right-1 data-[side=right]:slide-in-from-left-1 data-[side=top]:slide-in-from-bottom-1 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95'
@@ -16,8 +16,20 @@ export const menuMotionClass =
 // Radix rows take real focus (`focus:`), cmdk rows stay behind the input and
 // mark `data-selected="true"`.
 export const menuItemClass =
-  "relative flex items-center gap-2 rounded-md px-2 py-1 text-xs focus-visible:outline-hidden select-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-3.5"
+  "relative flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-[0.8125rem] focus-visible:outline-hidden select-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4"
 
 export const menuItemFocusClass = 'focus:bg-(--ui-control-active-background) focus:text-foreground'
 
-export const menuLabelClass = 'px-2 py-1 text-xs font-medium text-(--ui-text-tertiary)'
+// Section header, as in the account usage popover: small, uppercase, muted.
+export const menuLabelClass =
+  'px-2.5 pt-2 pb-1 text-[0.6875rem] font-medium tracking-wide text-muted-foreground uppercase'
+
+// A filter field at the top of a menu, above a divider.
+export const menuSearchInputClass =
+  'mb-1 h-9 w-full rounded-lg bg-transparent px-2.5 text-[0.8125rem] text-foreground outline-none placeholder:text-muted-foreground'
+
+// A muted line under the rows: a tip, an empty state, a footnote.
+export const menuHintClass = 'px-2.5 py-1.5 text-[0.6875rem] text-muted-foreground'
+
+// Full-bleed divider between sections; the bleed matches the surface's p-1.5.
+export const menuSeparatorClass = '-mx-1.5 my-1.5 h-px bg-border/60'
