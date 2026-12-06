@@ -3017,6 +3017,7 @@ export interface Translations extends NoticeTranslations {
         unavailable: string
       }
       thisComputer: string
+      health: { checking: string; offline: string; online: string }
       willUse: (profile: string) => string
     }
     workspace: {

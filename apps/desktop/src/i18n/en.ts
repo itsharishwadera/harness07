@@ -3414,6 +3414,7 @@ export const en: Translations = {
         unavailable: 'Saving connections needs the harness07 app or its host.'
       },
       thisComputer: 'This computer',
+      health: { checking: 'Checking…', offline: 'Not reachable', online: 'Connected' },
       willUse: profile => `Will use ${profile}`
     },
     workspace: {

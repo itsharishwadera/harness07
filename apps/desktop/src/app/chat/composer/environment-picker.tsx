@@ -18,6 +18,7 @@ import { sortConnectionsForDisplay } from '@/lib/connection-display'
 import { triggerHaptic } from '@/lib/haptics'
 import { Check, ChevronDown, Plus } from '@/lib/icons'
 import { cn } from '@/lib/utils'
+import { $connectionHealth, type ConnectionHealth, probeConnectionHealth } from '@/store/connection-health'
 import { $activeConnectionId, $connectionsRegistry, selectConnection } from '@/store/connections'
 import { notifyError } from '@/store/notifications'
 import {
@@ -119,6 +120,7 @@ export function EnvironmentMenu({ align = 'start', children, disabled, matchTrig
   const kindLabels = t.settings.connections
   const navigate = useNavigate()
   const env = useEnvironment()
+  const health = useStore($connectionHealth)
   const { dialog: localDeviceDialog, request: requestLocalDevice } = useLocalDeviceSwitch()
   const [query, setQuery] = useState('')
   const [sshOpen, setSshOpen] = useState(false)
@@ -167,7 +169,25 @@ export function EnvironmentMenu({ align = 'start', children, disabled, matchTrig
 
   return (
     <>
-      <DropdownMenu onOpenChange={open => !open && setQuery('')}>
+      <DropdownMenu
+        onOpenChange={open => {
+          if (!open) {
+            setQuery('')
+
+            return
+          }
+
+          // The machine in use is live by definition; ask the others.
+          const bridge = window.hermesDesktop?.connections
+
+          if (bridge) {
+            probeConnectionHealth(
+              env.connections.filter(c => c.id !== env.activeConnectionId).map(c => c.id),
+              id => bridge.test(id)
+            )
+          }
+        }}
+      >
         <DropdownMenuTrigger asChild disabled={disabled}>
           {children}
         </DropdownMenuTrigger>
@@ -211,6 +231,12 @@ export function EnvironmentMenu({ align = 'start', children, disabled, matchTrig
                       <span className="min-w-0 flex-1 truncate">
                         {machine.kind === 'local' ? copy.thisComputer : machine.label}
                       </span>
+                      {env.connections.length > 0 && (
+                        <HealthDot
+                          labels={copy.health}
+                          state={machine.id === activeMachineId ? 'online' : health[machine.id]?.state}
+                        />
+                      )}
                       {machine.id === activeMachineId && <Check className="size-4 shrink-0 text-primary" />}
                     </DropdownMenuItem>
                   ))}
@@ -268,6 +294,28 @@ export function EnvironmentMenu({ align = 'start', children, disabled, matchTrig
 }
 
 /** The machine a chat runs on, for the card's secondary line. */
+const HEALTH_DOT: Record<ConnectionHealth, string> = {
+  checking: 'bg-amber-400 animate-pulse',
+  offline: 'bg-(--ui-text-quaternary)',
+  online: 'bg-emerald-500'
+}
+
+/** Whether a machine answered its last probe; nothing until it was asked. */
+function HealthDot({ labels, state }: { labels: Record<ConnectionHealth, string>; state?: ConnectionHealth }) {
+  if (!state) {
+    return null
+  }
+
+  return (
+    <span
+      aria-label={labels[state]}
+      className={cn('size-2 shrink-0 rounded-full', HEALTH_DOT[state])}
+      data-health={state}
+      role="img"
+    />
+  )
+}
+
 function useMachineLabel(): string {
   const copy = useI18n().t.composer.environment
   const env = useEnvironment()
