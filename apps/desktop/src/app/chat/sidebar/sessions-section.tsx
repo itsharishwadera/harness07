@@ -103,7 +103,14 @@ function SidebarSectionHeader({
       ) : (
         <div className="flex w-fit min-w-0 items-center gap-1 leading-none">{labelBody}</div>
       )}
-      {action}
+      {action ? (
+        // The section's "+" and filter show on hover (or while one is open or
+        // focused), so the header reads as a plain caption at rest. Touch has
+        // no hover: there they stay put.
+        <div className="flex items-center opacity-0 transition-opacity group-hover/section:opacity-100 focus-within:opacity-100 has-[[data-state=open]]:opacity-100 [@media(hover:none)]:opacity-100">
+          {action}
+        </div>
+      ) : null}
     </div>
   )
 }

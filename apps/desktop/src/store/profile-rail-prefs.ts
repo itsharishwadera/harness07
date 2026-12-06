@@ -4,10 +4,12 @@ import { modeBound } from '@/store/interface-mode'
 // The colored profile strip at the sidebar foot. For someone who runs profiles
 // as bots it duplicates the footer's gateway selector, so it can be switched
 // off; while it is off the statusbar grows a profile dropdown beside the
-// gateway switcher so switching profiles never loses its door. On by default.
+// gateway switcher so switching profiles never loses its door. Off by default:
+// the rail's foot is the signed-in account row, and the statusbar dropdown is
+// the profile door.
 // Simple mode rests it hidden (unless it is the only door left) without
 // touching this preference.
-const $profileRailVisiblePref = persistentAtom('hermes.desktop.profileRailVisible', true, Codecs.bool)
+const $profileRailVisiblePref = persistentAtom('hermes.desktop.profileRailVisible', false, Codecs.bool)
 
 export const $profileRailVisible = modeBound('profileRailVisible', $profileRailVisiblePref, value =>
   $profileRailVisiblePref.set(value)

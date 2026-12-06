@@ -136,6 +136,10 @@ interface PaneChrome extends PaneSizing {
    *  this and the readers resolve it at menu-open / drag-start time. Absent,
    *  they fall back to `title`. */
   tabTitleText?: () => string
+  /** A glyph for this pane's tab. In a sidebar zone where every tab has one,
+   *  the strip shows the glyphs alone (the label moves to the tooltip): a
+   *  compact view switch rather than a row of words above the rail. */
+  tabIcon?: () => React.ReactNode
 }
 
 export const paneChrome = (c: Contribution | undefined) => (c?.data ?? {}) as PaneChrome

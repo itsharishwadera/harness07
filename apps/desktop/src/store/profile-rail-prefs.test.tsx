@@ -126,11 +126,11 @@ describe.each([
   it('keeps exactly one profile door, the Webapp as a dropdown', () => {
     const doors = renderDoors(host)
 
-    // The rail stays at the sidebar foot whether or not the statusbar is shown.
-    expect(doors()).toEqual({ dropdown, picker: false, rail: true })
-
-    // Hiding the rail hands the door to the statusbar picker on either host.
-    act(() => host.prefs.toggleProfileRailVisible())
+    // Off by default: the statusbar picker is the door on either host.
     expect(doors()).toEqual({ dropdown: false, picker: true, rail: false })
+
+    // Showing the rail moves the door to the sidebar foot.
+    act(() => host.prefs.toggleProfileRailVisible())
+    expect(doors()).toEqual({ dropdown, picker: false, rail: true })
   })
 })

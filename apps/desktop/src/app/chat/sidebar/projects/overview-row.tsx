@@ -41,10 +41,12 @@ import { WorkspaceAddButton, WorkspaceShowMoreRow } from './workspace-header'
 
 // A bare color dot (no icon) or an icon glyph — tinted by `color` when set, else
 // the lead's default tertiary. The glyph wrapper centers + caps size either way.
-// Auto-discovered repos (git lanes Desktop found by scanning disk, not rows in
-// projects.db) get the `repo` glyph so a glance tells explicit projects
-// (`folder-library`) apart from incidental disk/session findings.
-export function projectIcon({ color, icon, isAuto, isNoProject }: SidebarProjectTree) {
+// Every folder — a saved project, a repo found on disk, the Home bucket — wears
+// the same folder glyph: the list is "where each chat ran", and a picked icon
+// still overrides it.
+const SIDEBAR_FOLDER_ICON_SIZE = '1rem'
+
+export function projectIcon({ color, icon }: SidebarProjectTree) {
   if (color && !icon) {
     return (
       <SidebarRowLeadGlyph>
@@ -54,11 +56,10 @@ export function projectIcon({ color, icon, isAuto, isNoProject }: SidebarProject
   }
 
   return (
-    <SidebarRowLeadGlyph style={color ? { color } : undefined}>
-      <Codicon
-        name={icon || (isNoProject ? 'home' : isAuto ? 'repo' : 'folder-library')}
-        size={SIDEBAR_LEAD_ICON_SIZE}
-      />
+    // Folders read as the list's landmarks: a full-size glyph in the row's
+    // own ink, not the faint lead tone chat rows use.
+    <SidebarRowLeadGlyph className="text-(--ui-text-secondary)" style={color ? { color } : undefined}>
+      <Codicon name={icon || 'folder'} size={SIDEBAR_FOLDER_ICON_SIZE} />
     </SidebarRowLeadGlyph>
   )
 }

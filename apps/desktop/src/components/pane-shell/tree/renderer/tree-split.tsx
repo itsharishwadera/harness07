@@ -826,11 +826,12 @@ function Sash({
     >
       {/* Persistent hairline: same token as PaneShell's divider sash
           (--ui-stroke-secondary) so every seam — vertical or horizontal —
-          reads identically. Sits at 0.1 so seams recede into the surface,
-          and comes up to full on hover alongside the thicker grab band. */}
+          reads identically. Drawn at full strength: the seam is what tells
+          the sidebar, the chat and a side pane apart at a glance; hover adds
+          the thicker grab band on top. */}
       <span
         className={cn(
-          'absolute bg-(--ui-stroke-secondary) opacity-10 transition-opacity duration-100 group-hover:opacity-100',
+          'absolute bg-(--ui-stroke-primary)',
           horizontal ? 'inset-y-0 left-[1px] w-px -translate-x-1/2' : 'inset-x-0 top-[1px] h-px -translate-y-1/2'
         )}
       />

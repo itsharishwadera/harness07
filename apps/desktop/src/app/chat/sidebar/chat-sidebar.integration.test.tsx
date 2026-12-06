@@ -263,28 +263,21 @@ describe('ChatSidebar pinned empty state under filters', () => {
     expect(screen.getAllByText('No sessions match these filters')).toHaveLength(2)
   })
 
-  it('keeps the pin hint when nothing is pinned and no filter is on', () => {
+  it('shows no Pinned section while nothing is pinned', () => {
     renderSidebar('/', 'chat')
 
-    expect(screen.getByText('Shift-click a chat to pin')).toBeTruthy()
+    expect(screen.queryByText('Pinned')).toBeNull()
+    expect(screen.queryByText('Shift-click a chat to pin')).toBeNull()
     expect(screen.queryByText('No sessions match these filters')).toBeNull()
   })
 
-  it('keeps the pin hint when the only filter is a project id the tree does not resolve', () => {
-    $sidebarProjectFilter.set(['/repos/gone'])
-
-    renderSidebar('/', 'chat')
-
-    expect(screen.getByText('Shift-click a chat to pin')).toBeTruthy()
-  })
-
-  it('drops the pin hint in the Archived view when Pinned is empty', () => {
+  it('shows no Pinned section in the Archived view when nothing is pinned', () => {
     $sidebarShowArchived.set(true)
 
     renderSidebar('/', 'chat')
 
-    expect(screen.queryByText('Shift-click a chat to pin')).toBeNull()
-    expect(screen.getAllByText('No sessions match these filters')).toHaveLength(2)
+    expect(screen.queryByText('Pinned')).toBeNull()
+    expect(screen.getAllByText('No sessions match these filters')).toHaveLength(1)
   })
 })
 
@@ -394,16 +387,15 @@ describe('ChatSidebar section labels', () => {
     expect(screen.queryByText('Projects')).toBeNull()
   })
 
-  it('keeps the "Sessions" label when the grouped tree is only the synthetic Home bucket', () => {
-    // No real projects — every session fell into Home. A lone Home bucket is
-    // the flat session list wearing a project costume, not a switcher.
+  it('labels the grouped list "Folders" when the tree is only the synthetic Home bucket', () => {
+    // No real projects — every session fell into Home: the folder they ran in.
     setSidebarAgentsGrouped(true)
     $projectTree.set(homeOnly)
     $sessions.set(sessionRows)
 
     renderSidebar('/', 'chat')
 
-    expect(screen.getByText('Sessions')).toBeTruthy()
+    expect(screen.getByText('Folders')).toBeTruthy()
     expect(screen.queryByText('Projects')).toBeNull()
   })
 })
@@ -444,10 +436,8 @@ describe('ChatSidebar empty-profile sections', () => {
     // The Telegram platform section renders with its threads…
     expect(screen.getAllByText('Telegram').length).toBeGreaterThan(0)
     expect(screen.getByText('tg-one')).toBeTruthy()
-    // …and the sidebar did not collapse to the blank state: the search field
-    // only renders inside the session area, so its presence proves the area
-    // (and the messaging sections inside it) rendered.
-    expect(screen.getByPlaceholderText('Search sessions…')).toBeTruthy()
+    // …and the sidebar did not collapse to the blank state.
+    expect(container.querySelector('[data-sessions-mode]')).toBeTruthy()
   })
 
   it('still shows the blank state when a profile has nothing at all', () => {
@@ -455,11 +445,11 @@ describe('ChatSidebar empty-profile sections', () => {
     $sidebarMessagingOpenIds.set([])
 
     // SidebarBlankState: a centered "No sessions yet" plus a "New project"
-    // button, rendered INSTEAD of the whole session area (search included).
+    // button, rendered INSTEAD of the whole session area.
     const { container } = renderSidebar('/', 'chat')
 
     expect(container.textContent).toContain('No sessions yet')
-    expect(screen.queryByPlaceholderText('Search sessions…')).toBeNull()
+    expect(container.querySelector('[data-sessions-mode]')).toBeNull()
   })
 
   it('shows a section per profile when several profiles have no chats anywhere', () => {
@@ -479,7 +469,7 @@ describe('ChatSidebar empty-profile sections', () => {
         node => node.dataset.gatewayGroup
       )
 
-      expect(screen.getByPlaceholderText('Search sessions…')).toBeTruthy()
+      expect(container.querySelector('[data-sessions-mode]')).toBeTruthy()
       expect(groups.some(id => id?.includes('"default"'))).toBe(true)
       expect(groups.some(id => id?.includes('"work"'))).toBe(true)
     } finally {
@@ -588,5 +578,30 @@ describe('ChatSidebar messaging owners', () => {
     expect(telegramGroups()).toHaveLength(0)
     expect(screen.queryByText('work-1')).toBeNull()
     expect(within(row('default-1')).queryByRole('img', { name: /^Profile:/ })).toBeNull()
+  })
+})
+
+describe('ChatSidebar foot Search', () => {
+  beforeEach(() => {
+    $sessions.set(sessionRows)
+    $sessionsLoading.set(false)
+  })
+
+  afterEach(() => {
+    cleanup()
+    $sessions.set([])
+    $sessionsLoading.set(true)
+  })
+
+  it('keeps the search field away until Search is pressed, and a second press puts it back', () => {
+    renderSidebar('/', 'chat')
+
+    expect(screen.queryByPlaceholderText('Search sessions…')).toBeNull()
+
+    fireEvent.click(screen.getByRole('button', { name: /^Search/ }))
+    expect(screen.getByPlaceholderText('Search sessions…')).toBeTruthy()
+
+    fireEvent.click(screen.getByRole('button', { name: /^Search/ }))
+    expect(screen.queryByPlaceholderText('Search sessions…')).toBeNull()
   })
 })

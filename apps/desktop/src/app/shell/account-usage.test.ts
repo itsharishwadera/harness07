@@ -1,7 +1,7 @@
 import type { ModelOptionProvider } from '@hermes/shared'
 import { describe, expect, it } from 'vitest'
 
-import { accountInUse, accountName, usageSource } from './account-usage-statusbar'
+import { accountInUse, accountName, usageSource, usageTone } from './account-usage'
 
 const anthropic: ModelOptionProvider = {
   name: 'Anthropic',
@@ -39,5 +39,18 @@ describe('account usage source', () => {
     )
     expect(accountName({ id: 'x', label: 'anthropic-oauth-2', state: 'unknown' }, 1, n)).toBe('anthropic-oauth-2')
     expect(accountName({ id: 'x', state: 'unknown' }, 2, n)).toBe('Account 3')
+  })
+
+  it('colours a window calm, then amber from 70%, then red from 90%', () => {
+    expect([0, 64, 69.9, 70, 75, 89, 90, 100].map(usageTone)).toEqual([
+      'low',
+      'low',
+      'low',
+      'mid',
+      'mid',
+      'mid',
+      'high',
+      'high'
+    ])
   })
 })

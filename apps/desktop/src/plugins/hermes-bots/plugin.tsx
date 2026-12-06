@@ -17,6 +17,7 @@
 
 import {
   CHAT_EMPTY_AREA,
+  Codicon,
   COMPOSER_AREAS,
   host,
   LocalizedTabTitle,
@@ -464,6 +465,7 @@ export default {
         hideOnly: true,
         tabTitle: () => <LocalizedTabTitle select={t => t.common.bots} />,
         tabTitleText: () => translateNow('common.bots'),
+        tabIcon: () => <Codicon name="robot" size="0.9375rem" />,
         dock: {
           pane: 'sessions',
           pos: 'center',

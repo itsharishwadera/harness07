@@ -26,6 +26,7 @@ import { ShellMenuItems } from '@/app/context-menu/shell-menu-items'
 import { TITLEBAR_DRAG_HANDLE_WIDTH } from '@/app/shell/titlebar'
 import { ActionsContextMenu, type MenuKit, renderActionItem } from '@/components/ui/actions-menu'
 import { Codicon } from '@/components/ui/codicon'
+import { Tip } from '@/components/ui/tooltip'
 import { DecodeText } from '@/components/ui/decode-text'
 import { DROP_SHEET_BLUR_CLASS, DROP_SHEET_CLASS } from '@/components/ui/drop-affordance'
 import {
@@ -474,6 +475,11 @@ export function TreeGroup({
   const sidebarGroup =
     sidePanel || !node.panes.some(id => id === 'workspace' || paneChrome(paneFor(id)).placement === 'main')
 
+  // A sidebar zone whose every tab brings a glyph (Sessions | Bots) shows a
+  // compact icon switch instead of word tabs.
+  const iconTabs =
+    sidebarGroup && !sidePanel && shown.length > 1 && shown.every(id => Boolean(paneChrome(paneFor(id)).tabIcon))
+
   const { compactTabs, tabStripHeight, tabsBelowControls, tabsInTitlebar, titlebarHeight } = useZoneHeaderLayout({
     measuredBelowControls,
     narrow,
@@ -823,6 +829,7 @@ export function TreeGroup({
                       active={isActive}
                       aria-label={title}
                       aria-selected={paneId === activeId}
+                      className={iconTabs ? 'w-9 min-w-9 flex-none' : undefined}
                       data-tree-tab={paneId}
                       key={paneId}
                       onActivate={() => activateTab(paneId)}
@@ -910,7 +917,13 @@ export function TreeGroup({
                           </TabKeyHint>
                         </span>
                       ) : null}
-                      <PaneTabLabel>{tabLabel(paneId)}</PaneTabLabel>
+                      {iconTabs ? (
+                        <Tip label={title} side="bottom">
+                          <span className="grid size-full place-items-center">{chrome.tabIcon?.()}</span>
+                        </Tip>
+                      ) : (
+                        <PaneTabLabel>{tabLabel(paneId)}</PaneTabLabel>
+                      )}
                     </PaneTab>
                   )
 

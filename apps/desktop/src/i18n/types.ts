@@ -2878,6 +2878,8 @@ export interface Translations extends NoticeTranslations {
     results: string
     pinned: string
     sessions: string
+    folders: string
+    searchNav: string
     terminal: string
     files: string
     review: string
@@ -3714,11 +3716,12 @@ export interface Translations extends NoticeTranslations {
       compressions: (count: number) => string
       accountUsage: {
         title: string
-        toggle: string
         accountN: (n: number) => string
-        inUse: string
-        useThisAccount: string
         resets: (when: string) => string
+        resetsAt: (time: string) => string
+        seeAll: string
+        otherAccounts: string
+        switchTo: string
         notKnownYet: string
         signInAgain: string
         switchNote: string

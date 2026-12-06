@@ -60,7 +60,7 @@ describe('the sidebar as it ships', () => {
 
     expect($sidebarGrouping.get()).toBe('date')
     expect($sidebarOrdering.get()).toBe('updated')
-    expect($sidebarRowMeta.get()).toEqual(['preview', 'updated'])
+    expect($sidebarRowMeta.get()).toEqual(['preview'])
     expect($sidebarViewCustomized.get()).toBe(false)
   })
 

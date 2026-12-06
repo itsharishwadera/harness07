@@ -78,12 +78,12 @@ const DOT_VARIANTS: Record<SessionDotState, DotVariant> = {
     className: `${DOT_BASE} border border-(--ui-text-quaternary)`,
     title: r => r.draftSession
   },
-  // Settled: the project color when there is one, else the faintest filled
-  // grey. Every session shows SOME mark — a row with nothing in the lead slot
-  // reads as broken next to its neighbours, so "no color" falls back to the
-  // quietest ink rather than to an invisible dot.
+  // Settled: the project color when there is one, else nothing. A grey dot on
+  // every quiet row was a column of noise the eye had to read past to find the
+  // dots that mean something (running, waiting, unread); the empty dot still
+  // holds the lead cell, so titles keep one left edge.
   idle: {
-    className: 'size-1 rounded-full bg-(--ui-text-quaternary)'
+    className: 'size-1 rounded-full'
   }
 }
 
