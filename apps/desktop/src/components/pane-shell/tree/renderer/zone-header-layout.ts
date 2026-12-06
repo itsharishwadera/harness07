@@ -7,6 +7,9 @@ import { isSessionStripPane } from '../store'
 const TAB_STRIP_HEIGHT = 28
 
 interface ZoneHeaderLayoutInput {
+  /** The zone's tabs are a compact icon switch (Sessions | Bots): small enough
+   *  to share the titlebar band beside the window controls. */
+  iconTabs?: boolean
   /** The titlebar measured too little room beside its controls for the tabs. */
   measuredBelowControls: boolean
   narrow: boolean
@@ -31,6 +34,7 @@ export interface ZoneHeaderLayout {
 /** Where a zone's tabs sit relative to the window titlebar, and how tall the
  *  titlebar band and the tab row are. */
 export function useZoneHeaderLayout({
+  iconTabs = false,
   measuredBelowControls,
   narrow,
   shown,
@@ -41,7 +45,7 @@ export function useZoneHeaderLayout({
   const compactTabs = touchTitlebar && narrow && shown.some(isSessionStripPane)
   // The compact picker needs a full touch row: the titlebar's fit threshold
   // also has to accommodate the drag handle and the separate new-tab target.
-  const tabsBelowControls = topEdge && (compactTabs || sidebarGroup || measuredBelowControls)
+  const tabsBelowControls = topEdge && (compactTabs || (sidebarGroup && !iconTabs) || measuredBelowControls)
 
   return {
     compactTabs,

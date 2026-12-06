@@ -481,6 +481,7 @@ export function TreeGroup({
     sidebarGroup && !sidePanel && shown.length > 1 && shown.every(id => Boolean(paneChrome(paneFor(id)).tabIcon))
 
   const { compactTabs, tabStripHeight, tabsBelowControls, tabsInTitlebar, titlebarHeight } = useZoneHeaderLayout({
+    iconTabs,
     measuredBelowControls,
     narrow,
     shown,

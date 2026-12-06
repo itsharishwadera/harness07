@@ -17,6 +17,7 @@ import { cn } from '@/lib/utils'
 import { $projectTree, projectRootCwd } from '@/store/projects'
 import { $currentBranch, $sessions } from '@/store/session'
 
+import { ApprovalPill } from './approval-pill'
 import { EnvironmentGlyph, EnvironmentMenu, useEnvironmentLabel } from './environment-picker'
 import { ModelPill } from './model-pill'
 import { ReasoningPill } from './reasoning-pill'
@@ -295,6 +296,7 @@ export function ComposerUnderBar({
       <div className="flex shrink-0 items-center gap-0.5">
         <ModelPill compact={compact} disabled={disabled} model={model} />
         {compact ? null : <ReasoningPill disabled={disabled} model={model} />}
+        {compact ? null : <ApprovalPill className={UNDER_CHIP} disabled={disabled} />}
         <UsagePill disabled={disabled} />
       </div>
     </div>

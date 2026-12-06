@@ -413,7 +413,11 @@ describe('free-tier Sign in in every interface mode', () => {
     return $statusbarVisible.get() && chip !== undefined && !chip.hidden
   }
 
-  beforeEach(() => markOnboardingDecided())
+  beforeEach(() => {
+    markOnboardingDecided()
+    // The bar is opt-in; these cases are about the chip on a shown bar.
+    $statusbarVisible.set(true)
+  })
 
   afterEach(() => {
     $freeTierStatus.set(null)

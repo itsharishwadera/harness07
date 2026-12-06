@@ -30,7 +30,9 @@ export function setTitlebarAppActionsSide(side: TitlebarAppActionsSide) {
  * Settings and Layout never carry a tier — they are the way back.
  */
 export const TITLEBAR_FIXED_TOOLS = {
+  back: {},
   'flip-panes': { tier: 'advanced' },
+  forward: {},
   hud: { tier: 'advanced' },
   layout: {},
   'right-sidebar': { tier: 'advanced' },
@@ -52,7 +54,8 @@ export function titlebarAppActionsClusterCounts(
   mode: InterfaceMode = DEFAULT_INTERFACE_MODE
 ): { left: number; right: number } {
   const shown = shownInMode(mode)
-  const sidebar = 1
+  // The sidebar toggle, then back and forward: always left, in every mode.
+  const sidebar = 3
   const appActions = APP_ACTION_IDS.filter(id => shown(TITLEBAR_FIXED_TOOLS[id])).length
   const rightFixed = RIGHT_FIXED_IDS.filter(id => shown(TITLEBAR_FIXED_TOOLS[id])).length
 

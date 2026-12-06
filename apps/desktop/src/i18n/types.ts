@@ -563,6 +563,8 @@ export interface Translations extends NoticeTranslations {
 
   titlebar: {
     hideSidebar: string
+    back: string
+    forward: string
     showSidebar: string
     search: string
     searchTitle: string

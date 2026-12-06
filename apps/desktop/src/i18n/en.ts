@@ -537,6 +537,8 @@ export const en: Translations = {
 
   titlebar: {
     hideSidebar: 'Hide sidebar',
+    back: 'Back',
+    forward: 'Forward',
     showSidebar: 'Show sidebar',
     search: 'Search',
     searchTitle: 'Search sessions, views, and actions',

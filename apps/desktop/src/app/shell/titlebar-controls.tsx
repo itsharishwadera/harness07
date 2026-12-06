@@ -229,6 +229,26 @@ export function TitlebarControls({ leftTools = [], tools = [], onOpenSettings }:
     }
   }
 
+  // Back / forward through the app's own history (chats, pages), like a browser.
+  const historyIndex = (window.history.state as { idx?: number } | null)?.idx ?? 0
+
+  const backTool: TitlebarTool = {
+    ...TITLEBAR_FIXED_TOOLS.back,
+    disabled: historyIndex <= 0,
+    icon: <TitlebarIcon name="arrow-left" />,
+    id: 'back',
+    label: t.titlebar.back,
+    onSelect: () => navigate(-1)
+  }
+
+  const forwardTool: TitlebarTool = {
+    ...TITLEBAR_FIXED_TOOLS.forward,
+    icon: <TitlebarIcon name="arrow-right" />,
+    id: 'forward',
+    label: t.titlebar.forward,
+    onSelect: () => navigate(1)
+  }
+
   const flipTool: TitlebarTool = {
     ...TITLEBAR_FIXED_TOOLS['flip-panes'],
     actionId: 'view.flipPanes',
@@ -357,7 +377,9 @@ export function TitlebarControls({ leftTools = [], tools = [], onOpenSettings }:
   }
 
   const visibleLeftTools = (
-    appActionsSide === 'left' ? [sidebarTool, ...systemTools, ...leftTools] : [sidebarTool, ...leftTools]
+    appActionsSide === 'left'
+      ? [sidebarTool, backTool, forwardTool, ...systemTools, ...leftTools]
+      : [sidebarTool, backTool, forwardTool, ...leftTools]
   ).filter(visibleTool)
 
   const visibleSystemTools = appActionsSide === 'right' ? systemTools.filter(visibleTool) : []
