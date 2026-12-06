@@ -48,6 +48,11 @@ export function accountInUse(accounts: readonly ProviderUsageAccount[]): Provide
   return accounts.find(a => a.active) ?? accounts.find(a => a.state !== 'unavailable')
 }
 
+/** What the user recognises an account by: the email it signed in with, else its pool label. */
+export function accountName(account: ProviderUsageAccount, index: number, fallback: (n: number) => string): string {
+  return account.email || account.label || fallback(index + 1)
+}
+
 function clampPercent(value: number): number {
   return Math.max(0, Math.min(100, value))
 }
@@ -135,7 +140,12 @@ function AccountSection({ account, inUse, index, onUse, switching }: AccountSect
       data-slot="account-usage-account"
     >
       <div className="flex min-w-0 items-center justify-between gap-2">
-        <p className="min-w-0 truncate font-medium text-foreground">{account.label || copy.accountN(index + 1)}</p>
+        <div className="min-w-0">
+          <p className="truncate font-medium text-foreground" title={accountName(account, index, copy.accountN)}>
+            {accountName(account, index, copy.accountN)}
+          </p>
+          {account.plan && <p className="truncate text-[0.6875rem] text-muted-foreground">{account.plan}</p>}
+        </div>
         {inUse ? (
           <span className="shrink-0 rounded-full bg-primary/15 px-2 py-0.5 text-[0.625rem] font-medium text-primary">
             {copy.inUse}

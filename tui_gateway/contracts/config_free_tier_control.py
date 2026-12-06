@@ -542,7 +542,10 @@ class ProviderUsageAccount(Result):
 
     ``credential_id``: the pool entry behind the row (a short non-secret id, what
     ``POST /api/credentials/pool/{provider}/{credential_id}/prefer`` takes); ``active``: the
-    account the next request goes to (first live, unbenched entry in priority order)."""
+    account the next request goes to (first live, unbenched entry in priority order).
+
+    ``email`` / ``plan``: the sign-in email and plan name (e.g. ``Pro``) the provider reports for
+    the account, once its usage has been read; ``None`` before that or where it reports none."""
 
     id: str
     label: str = ""
@@ -551,6 +554,8 @@ class ProviderUsageAccount(Result):
     resets_at: str | None = None
     credential_id: str | None = None
     active: bool = False
+    email: str | None = None
+    plan: str | None = None
 
 
 class ProviderUsage(Result):

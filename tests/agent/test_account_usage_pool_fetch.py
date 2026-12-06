@@ -184,3 +184,32 @@ def test_read_only_fetch_remembered_under_identity_slot(monkeypatch, tmp_path):
     assert snapshot is not None and snapshot.windows[0].used_percent == 66.0
     assert cached_account_usage("openai-codex") is None, \
         "a per-credential snapshot must never pose as the provider-wide gauge"
+
+
+def test_anthropic_fetch_names_the_signed_in_account_once_per_token(monkeypatch):
+    """The usage read also reports which Claude login the token belongs to (email + plan), so two
+    pooled accounts can be told apart; the profile is read once per token, and a failed read is
+    retried rather than remembered as "no email"."""
+    profile_reads: list[str] = []
+    profile_up = {"ok": False}
+
+    def fake_get_json(url, headers, *, timeout):
+        if url.endswith("/api/oauth/profile"):
+            profile_reads.append(headers["Authorization"])
+            if not profile_up["ok"]:
+                raise httpx.ConnectError("down")
+            return {"account": {"email": "home@example.com", "has_claude_pro": True, "has_claude_max": False}}
+        return {"five_hour": {"utilization": 0.1, "resets_at": "2026-10-05T12:00:00Z"}}
+
+    monkeypatch.setattr(account_usage, "_get_json", fake_get_json)
+    monkeypatch.setattr(account_usage, "_anthropic_profiles", {})
+
+    first = fetch_account_usage("anthropic", api_key="sk-ant-oat-home")
+    profile_up["ok"] = True
+    second = fetch_account_usage("anthropic", api_key="sk-ant-oat-home")
+    third = fetch_account_usage("anthropic", api_key="sk-ant-oat-home")
+
+    assert (first.account_email, first.plan) == (None, None)
+    assert (second.account_email, second.plan) == ("home@example.com", "Pro")
+    assert third.account_email == "home@example.com"
+    assert len(profile_reads) == 2, "one failed read, one good read, then remembered"

@@ -416,6 +416,7 @@ def _pool_usage_accounts(slug: str, wire_windows, account_resets_at,
             "id": identity_id, "label": str(entry.label or ""), "windows": windows,
             "state": state, "resets_at": account_resets_at(snapshot, live_cooldown),
             "credential_id": entry.id, "active": entry.id == in_line,
+            "email": getattr(snapshot, "account_email", None), "plan": getattr(snapshot, "plan", None),
         }
         if dedupe_key in seen:
             # Same account under a second credential: keep the row that says more (state rank

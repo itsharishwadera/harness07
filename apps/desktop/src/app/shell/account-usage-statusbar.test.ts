@@ -1,7 +1,7 @@
 import type { ModelOptionProvider } from '@hermes/shared'
 import { describe, expect, it } from 'vitest'
 
-import { accountInUse, usageSource } from './account-usage-statusbar'
+import { accountInUse, accountName, usageSource } from './account-usage-statusbar'
 
 const anthropic: ModelOptionProvider = {
   name: 'Anthropic',
@@ -29,5 +29,15 @@ describe('account usage source', () => {
 
   it('marks the account the backend says is next in line', () => {
     expect(accountInUse(anthropic.usage!.accounts!)?.credential_id).toBe('a2')
+  })
+
+  it('names an account by its sign-in email, else its label, else its position', () => {
+    const n = (i: number) => `Account ${i}`
+
+    expect(accountName({ email: 'me@example.com', id: 'x', label: 'anthropic-oauth-1', state: 'ready' }, 0, n)).toBe(
+      'me@example.com'
+    )
+    expect(accountName({ id: 'x', label: 'anthropic-oauth-2', state: 'unknown' }, 1, n)).toBe('anthropic-oauth-2')
+    expect(accountName({ id: 'x', state: 'unknown' }, 2, n)).toBe('Account 3')
   })
 })

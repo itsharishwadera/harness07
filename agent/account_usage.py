@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import logging
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -55,6 +56,9 @@ class AccountUsageSnapshot:
     # Usage-window plans only: the stacked bar layout. Every other snapshot
     # renders exactly as before.
     usage_window: bool = False
+    # Sign-in email of the account the token belongs to, where the provider reports one, so a
+    # pool of several logins can be told apart. Never a secret.
+    account_email: Optional[str] = None
 
     @property
     def available(self) -> bool:
@@ -498,6 +502,26 @@ def redeem_codex_reset_credit(
     return _codex_reset_outcome(body, available)
 
 
+# Who an OAuth token belongs to never changes, so the profile is read once per token per process.
+_anthropic_profiles: dict[str, tuple[Optional[str], Optional[str]]] = {}
+
+
+def _anthropic_profile(token: str, headers: dict[str, str]) -> tuple[Optional[str], Optional[str]]:
+    """``(email, plan)`` of the Claude account behind *token*; ``(None, None)`` when the read fails
+    (retried on the next refresh, never cached)."""
+    key = hashlib.sha256(token.encode()).hexdigest()
+    if key not in _anthropic_profiles:
+        try:
+            account = _get_json("https://api.anthropic.com/api/oauth/profile", headers, timeout=10.0).get("account") or {}
+        except Exception:
+            logger.debug("Anthropic profile read failed", exc_info=True)
+            return None, None
+        email = str(account.get("email") or "").strip() or None
+        plan = "Max" if account.get("has_claude_max") else "Pro" if account.get("has_claude_pro") else None
+        _anthropic_profiles[key] = (email, plan)
+    return _anthropic_profiles[key]
+
+
 def _fetch_anthropic_account_usage(
     base_url: Optional[str] = None, api_key: Optional[str] = None
 ) -> Optional[AccountUsageSnapshot]:
@@ -525,7 +549,8 @@ def _fetch_anthropic_account_usage(
     used_credits, monthly_limit = extra.get("used_credits"), extra.get("monthly_limit")
     if extra.get("is_enabled") and _is_num(used_credits) and _is_num(monthly_limit):
         details.append(f"Extra usage: {used_credits:.2f} / {monthly_limit:.2f} {extra.get('currency') or 'USD'}")
-    return _snapshot("anthropic", "oauth_usage_api", windows, details)
+    email, plan = _anthropic_profile(token, headers)
+    return _snapshot("anthropic", "oauth_usage_api", windows, details, plan=plan, account_email=email)
 
 
 def _fetch_openrouter_account_usage(base_url: Optional[str], api_key: Optional[str]) -> Optional[AccountUsageSnapshot]:

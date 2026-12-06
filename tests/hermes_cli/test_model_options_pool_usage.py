@@ -12,6 +12,7 @@ from __future__ import annotations
 import json
 import threading
 import time
+from dataclasses import replace
 from datetime import datetime, timedelta, timezone, UTC
 
 import pytest
@@ -409,3 +410,19 @@ def test_non_supporting_pool_provider_reports_unknown_without_fetching(monkeypat
     accounts = row["usage"]["accounts"]
     assert len(accounts) == 2
     assert all(a["state"] == "unknown" and a["windows"] == [] for a in accounts)
+
+
+def test_account_rows_name_the_signed_in_email_and_plan(monkeypatch, tmp_path):
+    """Two logins of one provider are told apart by the email their usage read reported, not by
+    the pool's generic ``<provider>-oauth-N`` labels; an account not read yet has none."""
+    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "a"))
+    _write_pool(tmp_path / "a", "openrouter", [_entry("c1", "tok-1"), _entry("c2", "tok-2")])
+    _clear_cache()
+    remember_account_usage("openrouter", replace(_snapshot(10.0), account_email="work@example.com", plan="Max"),
+                           identity_id=_fp("tok-1"))
+    _install_fetcher(monkeypatch, {})
+
+    accounts = {a["credential_id"]: a for a in _openrouter_row([])["usage"]["accounts"]}
+
+    assert (accounts["c1"]["email"], accounts["c1"]["plan"]) == ("work@example.com", "Max")
+    assert (accounts["c2"]["email"], accounts["c2"]["plan"]) == (None, None)
