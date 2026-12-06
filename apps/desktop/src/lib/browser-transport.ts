@@ -3,6 +3,7 @@ import { BROWSER_NATIVE_DIAL, buildHermesWebSocketUrl, normalizeBasePath } from 
 import type { HermesApiRequest } from '@/global'
 import { readWebappSession, webappSignInRequired } from '@/lib/browser-launch-session'
 import { type BrowserHostGlobals, hasBrowserHostBootstrap } from '@/lib/platform'
+import { TimeoutError } from '@/lib/with-timeout'
 
 export interface BrowserBootstrap {
   authRequired: boolean
@@ -146,7 +147,18 @@ export async function browserFetch(
   if (!bootstrap.authRequired && !bootstrap.token) {throw webappSignInRequired()}
 
   const controller = request.timeoutMs === undefined ? null : new AbortController()
-  const timeout = controller ? window.setTimeout(() => controller.abort(), request.timeoutMs) : null
+
+  // A reason, so a slow route reads as a timeout naming it rather than "signal is aborted without reason".
+  const timeout = controller
+    ? window.setTimeout(
+        () =>
+          controller.abort(
+            new TimeoutError(`Hermes took longer than ${Math.round((request.timeoutMs ?? 0) / 1000)}s to answer ${request.path}`)
+          ),
+        request.timeoutMs
+      )
+    : null
+
   const headers = new Headers(request.headers)
 
   if (bootstrap.token) {headers.set(SESSION_HEADER, bootstrap.token)}

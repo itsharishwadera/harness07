@@ -19,6 +19,7 @@ from __future__ import annotations
 import dataclasses
 import json
 import logging
+import os
 import re
 import time
 from dataclasses import dataclass, field
@@ -231,21 +232,36 @@ def _removed_from_list(raw_list: Any) -> list[RemovedEntry]:
 
 # ── In-tree catalog ──────────────────────────────────────────────────────────
 
+# Parsed catalog per directory, keyed by every entry file's (name, mtime, size): the catalog is
+# thousands of YAML files (seconds to parse), read on every Channels/Plugins page load, and changes
+# only on ``hermes update`` or a hand edit — either moves the signature.
+_catalog_cache: dict[Path, tuple[tuple[tuple[str, int, int], ...], list[PluginCatalogEntry]]] = {}
+
+
 def load_catalog(catalog_dir: Optional[Path] = None) -> list[PluginCatalogEntry]:
     """Every valid ``*.yaml`` entry in the catalog dir (``removed.yaml`` excluded), sorted by file name.
     Malformed entries are skipped with a warning — never raises."""
     root = catalog_dir or get_catalog_dir()
-    if not root.is_dir():
+    try:
+        # scandir hands back each file's stat without another syscall on Windows.
+        with os.scandir(root) as it:
+            files = sorted((d.name, d.stat().st_mtime_ns, d.stat().st_size) for d in it
+                           if d.name.endswith(".yaml") and d.name != "removed.yaml" and d.is_file())
+    except OSError:
         return []
+    signature = tuple(files)
+    cached = _catalog_cache.get(root)
+    if cached is not None and cached[0] == signature:
+        return list(cached[1])
     entries = []
-    for path in sorted(root.glob("*.yaml")):
-        if path.name == "removed.yaml":
-            continue
+    for name, _mtime, _size in files:
+        path = root / name
         data = _read_yaml(path)
         entry = entry_from_mapping(data, str(path)) if data is not None else None
         if entry is not None:
             entries.append(entry)
-    return entries
+    _catalog_cache[root] = (signature, entries)
+    return list(entries)
 
 
 def load_removed_list(catalog_dir: Optional[Path] = None) -> list[RemovedEntry]:

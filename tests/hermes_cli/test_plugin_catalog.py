@@ -509,3 +509,24 @@ def test_load_catalog_cached_merges_like_live_without_network(tmp_path, monkeypa
     os.utime(cache, (expired, expired))
     assert pc.load_catalog_cached() is None
     assert pc.live_cache_signature() is None
+
+
+def test_load_catalog_reparses_only_when_an_entry_file_changes(tmp_path, monkeypatch):
+    """The catalog is parsed once and reused (it is read on every Channels/Plugins page load), yet an
+    edited, added or deleted entry file is seen on the very next read."""
+    (tmp_path / "a.yaml").write_text(yaml.safe_dump(_entry("alpha")))
+    parsed: list[str] = []
+    real_read = pc._read_yaml
+    monkeypatch.setattr(pc, "_read_yaml", lambda path: parsed.append(path.name) or real_read(path))
+
+    assert [e.name for e in pc.load_catalog(tmp_path)] == ["alpha"]
+    assert [e.name for e in pc.load_catalog(tmp_path)] == ["alpha"]
+    assert parsed == ["a.yaml"], "an unchanged catalog is not parsed again"
+
+    (tmp_path / "a.yaml").write_text(yaml.safe_dump(_entry("alpha", description="a longer description")))
+    (tmp_path / "b.yaml").write_text(yaml.safe_dump(_entry("beta")))
+    assert {e.name: e.description for e in pc.load_catalog(tmp_path)} == {
+        "alpha": "a longer description", "beta": "d"}
+
+    (tmp_path / "b.yaml").unlink()
+    assert [e.name for e in pc.load_catalog(tmp_path)] == ["alpha"]

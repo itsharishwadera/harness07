@@ -70,6 +70,12 @@ async def standalone_lifespan(app: "FastAPI"):
 
     record_boot_fingerprint()
 
+    # The plugin catalog is thousands of YAML files (seconds to parse); the Channels and Plugins
+    # pages read it on open. Parse it once in the background so the first visit hits the cache.
+    from hermes_cli.plugin_catalog import load_catalog
+
+    threading.Thread(target=load_catalog, name="plugin-catalog-warm", daemon=True).start()
+
     # Hosted Bot rooms belong to the backend process. Recovery may need a
     # contended state.db migration, so keep it off the pre-yield path: Group
     # Chat must degrade on its own rather than block every Desktop feature.

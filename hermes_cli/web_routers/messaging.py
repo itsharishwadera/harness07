@@ -170,10 +170,12 @@ def _require_platform(platform_id: str) -> dict[str, Any]:
 
 def _platform_enablement(
     platform_id: str, entry: dict[str, Any], env_on_disk: dict[str, str], scoped: bool,
-    source_keys: Collection[str] = (),
+    source_keys: Collection[str] = (), gateway_config: Any = None,
 ) -> tuple[bool, bool, dict | None]:
     """(enabled, configured, home_channel). Profile-scoped: the profile's config.yaml, .env and
-    enabled secret sources only, never ``load_gateway_config()`` (see ``builtin_platform_status``)."""
+    enabled secret sources only, never ``load_gateway_config()`` (see ``builtin_platform_status``).
+    Unscoped: ``gateway_config`` is the one ``load_gateway_config()`` the whole list shares (each
+    load scans every bundled plugin manifest); ``None`` loads it here."""
     required = entry["required_env"]
     if scoped:
         # ``source_keys``: names the profile's enabled secret sources resolved (1Password, Bitwarden, a plugin).
@@ -198,7 +200,8 @@ def _platform_enablement(
     try:
         from gateway.config import Platform, load_gateway_config
 
-        gateway_config = load_gateway_config()
+        if gateway_config is None:
+            gateway_config = load_gateway_config()
         platform = Platform(platform_id)
         platform_config = gateway_config.platforms.get(platform)
         enabled = bool(platform_config and platform_config.enabled)
@@ -210,7 +213,21 @@ def _platform_enablement(
     return enabled, configured, home_channel
 
 
-def _relay_disabled_platform_ids(scoped: bool) -> frozenset[str]:
+def _shared_gateway_config(scoped: bool) -> Any:
+    """One ``load_gateway_config()`` for a whole platform list (unscoped arm only), or ``None`` when
+    scoped or unreadable — each platform then falls back to its own read."""
+    if scoped:
+        return None
+    try:
+        from gateway.config import load_gateway_config
+
+        return load_gateway_config()
+    except Exception:  # health: allow BLE001 -- each platform retries and degrades on its own
+        _log.debug("gateway config load failed", exc_info=True)
+        return None
+
+
+def _relay_disabled_platform_ids(scoped: bool, gateway_config: Any = None) -> frozenset[str]:
     """Platforms the GATEWAY_RELAY_URL relay-exclusive rule switches off at gateway load
     (#141175), read from the same load_gateway_config() the unscoped enablement arm uses, so the
     page can say "Team Gateway" instead of a bare "Disabled" that reverts every restart.
@@ -220,7 +237,7 @@ def _relay_disabled_platform_ids(scoped: bool) -> frozenset[str]:
     try:
         from gateway.config import load_gateway_config
 
-        platforms = load_gateway_config().platforms
+        platforms = (gateway_config or load_gateway_config()).platforms
         return frozenset(p.value for p, cfg in platforms.items() if cfg.disabled_by_relay)
     except Exception:  # health: allow BLE001 -- advisory label; an unreadable config keeps the plain state
         _log.debug("relay-disabled platform lookup failed", exc_info=True)
@@ -231,6 +248,7 @@ def _messaging_platform_payload(
     entry: dict[str, Any], env_on_disk: dict[str, str], runtime: dict | None,
     scoped: bool = False, profile_home: Optional[Path] = None, source_keys: Collection[str] = (),
     relay_disabled: frozenset[str] = frozenset(), relay_view: tuple[frozenset[str], bool] = (frozenset(), False),
+    gateway_config: Any = None,
 ) -> dict[str, Any]:
     platform_id = entry["id"]
     rt = runtime if isinstance(runtime, dict) else {}
@@ -270,7 +288,8 @@ def _messaging_platform_payload(
             "value": value if info["is_list"] else None, **info,
         })
 
-    enabled, configured, home_channel = _platform_enablement(platform_id, entry, env_on_disk, scoped, source_keys)
+    enabled, configured, home_channel = _platform_enablement(platform_id, entry, env_on_disk, scoped, source_keys,
+                                                           gateway_config)
     if gateway_running and runtime_platform.get("mirrored_from") and platform_id in _LISTENER_MIRRORS:
         # Served secondary: the default's shared listener already answers this platform at
         # /p/<profile>/... (enabling it locally 409s), so the secondary's own empty config
@@ -340,11 +359,12 @@ def _platform_payloads(scoped_dir: Optional[Path], entries) -> list[dict[str, An
     scoped = scoped_dir is not None
     source_values = get_secret_source_values(scoped_dir) if scoped else {}
     source_keys = frozenset(key for key, value in source_values.items() if str(value).strip())
-    relay_disabled = _relay_disabled_platform_ids(scoped)
+    gateway_config = _shared_gateway_config(scoped)
+    relay_disabled = _relay_disabled_platform_ids(scoped, gateway_config)
     relay_view = _relay_channel_view(own_home)
     return [_messaging_platform_payload(entry, env_on_disk, runtime, scoped=scoped, profile_home=scoped_dir,
                                         source_keys=source_keys, relay_disabled=relay_disabled,
-                                        relay_view=relay_view)
+                                        relay_view=relay_view, gateway_config=gateway_config)
             for entry in entries]
 
 
