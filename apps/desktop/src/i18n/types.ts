@@ -2979,6 +2979,22 @@ export interface Translations extends NoticeTranslations {
       defaultProfile: string
       profiles: string
       search: string
+      ssh: {
+        add: string
+        description: string
+        host: string
+        hostHint: string
+        key: string
+        keyHint: string
+        name: string
+        namePlaceholder: string
+        port: string
+        portHint: string
+        portInvalid: string
+        submit: string
+        title: string
+        unavailable: string
+      }
       thisComputer: string
       willUse: (profile: string) => string
     }

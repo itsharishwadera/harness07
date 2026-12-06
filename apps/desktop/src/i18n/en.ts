@@ -3371,12 +3371,28 @@ export const en: Translations = {
 
   composer: {
     environment: {
-      addConnection: 'Add connection…',
+      addConnection: 'Add gateway…',
       auto: 'Auto',
       choose: 'Choose environment',
       defaultProfile: 'Default',
       profiles: 'Profiles',
       search: 'Search environments',
+      ssh: {
+        add: 'Add SSH connection…',
+        description: 'Connect to a remote machine to run harness07.',
+        host: 'SSH host',
+        hostHint: 'user@myserver.com or a host from ~/.ssh/config.',
+        key: 'SSH key (optional)',
+        keyHint: 'Path to a private key. Leave empty to use your SSH configuration or agent.',
+        name: 'Name (optional)',
+        namePlaceholder: 'Work laptop',
+        port: 'SSH port',
+        portHint: 'Leave empty to use the default (22) or your SSH configuration.',
+        portInvalid: 'Enter a port number, like 22.',
+        submit: 'Add SSH connection',
+        title: 'Add SSH connection',
+        unavailable: 'Saving connections needs the harness07 app or its host.'
+      },
       thisComputer: 'This computer',
       willUse: profile => `Will use ${profile}`
     },

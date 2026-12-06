@@ -31,6 +31,8 @@ import {
   requestProfileCreate
 } from '@/store/profile'
 
+import { AddSshConnectionDialog } from './add-ssh-dialog'
+
 // Where a new chat runs, Claude Code's "environment": the machine (a registry
 // connection: this computer, a remote or Cloud gateway, an SSH host) and the
 // profile on it. "Auto" leaves the profile to whatever the window is on.
@@ -119,6 +121,7 @@ export function EnvironmentMenu({ align = 'start', children, disabled, matchTrig
   const env = useEnvironment()
   const { dialog: localDeviceDialog, request: requestLocalDevice } = useLocalDeviceSwitch()
   const [query, setQuery] = useState('')
+  const [sshOpen, setSshOpen] = useState(false)
   const needle = query.trim().toLowerCase()
   const hit = (...texts: string[]) => !needle || texts.some(text => text.toLowerCase().includes(needle))
 
@@ -244,6 +247,10 @@ export function EnvironmentMenu({ align = 'start', children, disabled, matchTrig
             )}
           </div>
           <DropdownMenuSeparator className="-mx-1.5" />
+          <DropdownMenuItem className={MENU_ITEM} onSelect={() => setSshOpen(true)}>
+            <Plus className="size-4 shrink-0" />
+            {copy.ssh.add}
+          </DropdownMenuItem>
           <DropdownMenuItem className={MENU_ITEM} onSelect={() => navigate(`${SETTINGS_ROUTE}?tab=gateway`)}>
             <Plus className="size-4 shrink-0" />
             {copy.addConnection}
@@ -255,6 +262,7 @@ export function EnvironmentMenu({ align = 'start', children, disabled, matchTrig
         </DropdownMenuContent>
       </DropdownMenu>
       {localDeviceDialog}
+      <AddSshConnectionDialog onOpenChange={setSshOpen} open={sshOpen} />
     </>
   )
 }
