@@ -105,6 +105,7 @@ import { KeepAlivePaneSlot, useStablePaneHosts } from './keep-alive-panes'
 import { PaneBody } from './pane-body'
 import { PanelAddMenu } from './panel-add-menu'
 import { usePanelTitlebar } from './panel-titlebar'
+import { SessionTitleHeader } from './session-title-header'
 import { tabStripVisibleForZone } from './strip-visibility'
 import { useActiveTabVisible } from './tab-strip-scroll'
 import { paneChrome } from './track-model'
@@ -491,6 +492,10 @@ export function TreeGroup({
 
   const pageHeader = paneChrome(active).headerContent
 
+  // The main zone holding just the one chat names it, Claude Code style,
+  // rather than drawing a strip with a single tab.
+  const titleHeader = !node.minimized && shown.length === 1 && activeId === 'workspace'
+
   // What the strip's "+" makes. The pane you are LOOKING AT answers first (a
   // Browser tab makes another Browser, even stacked into the chat strip), then
   // the chat "+" for any zone holding session tabs, then any other tenant that
@@ -778,6 +783,20 @@ export function TreeGroup({
               tabActions={paneId => paneChrome(paneFor(paneId)).tabActions?.()}
               tabs={shown.map(id => ({ id, label: tabLabel(id), title: tabText(id) }))}
             />
+          ) : headerVisible && titleHeader ? (
+            <ZoneMenu {...zoneMenu}>
+              <div
+                className={cn('flex min-w-0 flex-1', tabsBelowControls && 'absolute inset-x-0 bottom-0')}
+                data-tree-tab={activeId}
+                data-zone-tabstrip={node.id}
+              >
+                <SessionTitleHeader
+                  actions={paneChrome(active).tabActions?.()}
+                  label={tabLabel(activeId)}
+                  title={tabText(activeId)}
+                />
+              </div>
+            </ZoneMenu>
           ) : headerVisible ? (
             <ZoneMenu {...zoneMenu}>
               <PaneTabStrip
