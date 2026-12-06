@@ -2,6 +2,7 @@ import { useState } from 'react'
 
 import { AccountUsagePanel, useAccountUsage } from '@/app/shell/account-usage'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import { Tip } from '@/components/ui/tooltip'
 import { useI18n } from '@/i18n'
 
 /** "harish" from "harish@example.com"; the label itself when it is not an email. */
@@ -29,11 +30,11 @@ export function SidebarAccountRow() {
 
   return (
     <Popover onOpenChange={setOpen} open={open}>
-      <PopoverTrigger asChild>
+      <Tip label={full} side="top">
+        <PopoverTrigger asChild>
         <button
           className="mb-1 flex h-10 w-full shrink-0 items-center gap-2.5 rounded-lg px-2 text-left text-[0.9375rem] text-(--ui-text-primary) [-webkit-app-region:no-drag] hover:bg-(--ui-control-hover-background)"
           data-slot="sidebar-account-row"
-          title={full}
           type="button"
         >
           <span
@@ -47,7 +48,8 @@ export function SidebarAccountRow() {
             {account.plan && <span className="text-(--ui-text-tertiary)"> · {account.plan}</span>}
           </span>
         </button>
-      </PopoverTrigger>
+        </PopoverTrigger>
+      </Tip>
       <PopoverContent align="start" className="w-90 max-w-[calc(100vw-2rem)] p-0" side="top" sideOffset={6}>
         <AccountUsagePanel usage={usage} />
       </PopoverContent>

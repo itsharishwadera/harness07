@@ -45,6 +45,9 @@ import { WorkspaceAddButton, WorkspaceShowMoreRow } from './workspace-header'
 // the same folder glyph: the list is "where each chat ran", and a picked icon
 // still overrides it.
 const SIDEBAR_FOLDER_ICON_SIZE = '1rem'
+// A 1rem cell, and the extra space that puts the folder's name on the same
+// left edge as the chats listed under it.
+const FOLDER_LEAD = 'size-4 mr-1.5'
 
 export function projectIcon({ color, icon }: SidebarProjectTree) {
   if (color && !icon) {
@@ -183,12 +186,12 @@ export function ProjectOverviewRow({
       ariaLabel={s.projects.reorder(project.label)}
       dragging={dragging}
       dragHandleProps={dragHandleProps}
-      leadClassName="overflow-visible"
+      leadClassName={cn('overflow-visible', FOLDER_LEAD)}
     >
       {projectIcon(project)}
     </SidebarRowGrab>
   ) : (
-    <SidebarRowLead>{projectIcon(project)}</SidebarRowLead>
+    <SidebarRowLead className={FOLDER_LEAD}>{projectIcon(project)}</SidebarRowLead>
   )
 
   const labelLink = (

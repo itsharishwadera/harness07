@@ -832,7 +832,9 @@ function Sash({
       <span
         className={cn(
           'absolute bg-(--ui-stroke-primary)',
-          horizontal ? 'inset-y-0 left-[1px] w-px -translate-x-1/2' : 'inset-x-0 top-[1px] h-px -translate-y-1/2'
+          // Whole-pixel edge: centred on a half pixel the 1px line
+          // antialiased into two faint ones and all but vanished.
+          horizontal ? 'inset-y-0 left-0 w-px' : 'inset-x-0 top-0 h-px'
         )}
       />
       {!disabled && (

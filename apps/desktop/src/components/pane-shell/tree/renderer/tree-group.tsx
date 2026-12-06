@@ -26,7 +26,6 @@ import { ShellMenuItems } from '@/app/context-menu/shell-menu-items'
 import { TITLEBAR_DRAG_HANDLE_WIDTH } from '@/app/shell/titlebar'
 import { ActionsContextMenu, type MenuKit, renderActionItem } from '@/components/ui/actions-menu'
 import { Codicon } from '@/components/ui/codicon'
-import { Tip } from '@/components/ui/tooltip'
 import { DecodeText } from '@/components/ui/decode-text'
 import { DROP_SHEET_BLUR_CLASS, DROP_SHEET_CLASS } from '@/components/ui/drop-affordance'
 import {
@@ -39,6 +38,7 @@ import {
   PaneTabStrip
 } from '@/components/ui/pane-tab'
 import { usePaneTabKeyboard } from '@/components/ui/pane-tab-keyboard'
+import { Tip } from '@/components/ui/tooltip'
 import { ContribBoundary, ContribRender } from '@/contrib/react/boundary'
 import { useContributions } from '@/contrib/react/use-contributions'
 import { useI18n } from '@/i18n'
@@ -829,7 +829,9 @@ export function TreeGroup({
                       active={isActive}
                       aria-label={title}
                       aria-selected={paneId === activeId}
-                      className={iconTabs ? 'w-9 min-w-9 flex-none' : undefined}
+                      // The icon switch sits at the zone's trailing edge, like a
+                      // view toggle, not where word tabs start.
+                      className={iconTabs ? cn('w-9 min-w-9 flex-none', index === 0 && 'ml-auto') : undefined}
                       data-tree-tab={paneId}
                       key={paneId}
                       onActivate={() => activateTab(paneId)}
