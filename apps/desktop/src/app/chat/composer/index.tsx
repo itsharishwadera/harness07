@@ -1310,6 +1310,17 @@ export function ChatBar({
               : undefined
           }
         >
+          {/* Docked, the lower half of the dock is solid chat surface: the
+              strip under the composer (environment, folder, model…) has no
+              card of its own, and the transcript scrolling past showed
+              through it. */}
+          {!poppedOut && (
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-x-0 top-1/2 bottom-0 -z-1 bg-(--ui-chat-surface-background)"
+              data-slot="composer-dock-backdrop"
+            />
+          )}
           {/* Aligned to the composer SURFACE, which sits inside the composer's
               5px transparent grab margin — so both strips carry the same inset
               and share one left edge with it. */}
