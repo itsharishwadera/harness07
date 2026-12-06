@@ -12,11 +12,12 @@ import { Tip } from '@/components/ui/tooltip'
 import { useI18n } from '@/i18n'
 import { selectDesktopPaths } from '@/lib/desktop-fs'
 import { displayPath, pathLeaf } from '@/lib/display-path'
-import { Check, ChevronDown, FolderOpen, Plus } from '@/lib/icons'
+import { Check, ChevronDown, FolderOpen, GitBranch, Plus } from '@/lib/icons'
 import { cn } from '@/lib/utils'
 import { $projectTree, projectRootCwd } from '@/store/projects'
-import { $sessions } from '@/store/session'
+import { $currentBranch, $sessions } from '@/store/session'
 
+import { EnvironmentGlyph, EnvironmentMenu, useEnvironmentLabel } from './environment-picker'
 import { ModelPill } from './model-pill'
 import { ReasoningPill } from './reasoning-pill'
 import type { ChatBarState } from './types'
@@ -233,46 +234,13 @@ function FolderMenu({
   )
 }
 
-/**
- * The empty chat's start card: where this chat will run, and a way to pick
- * another folder before the first message.
- */
-export function NewSessionStart({ cwd, onChangeCwd }: { cwd: string; onChangeCwd: ChangeCwd }) {
-  const copy = useI18n().t.composer.workspace
-  const name = useFolderName(cwd)
-
-  return (
-    <div
-      className="pointer-events-auto w-80 max-w-[calc(100%-2rem)] rounded-xl border border-(--ui-stroke-primary) bg-(--ui-chat-surface-background) text-[0.9375rem] shadow-[0_1px_2px_rgba(0,0,0,0.04)]"
-      data-slot="new-session-start"
-    >
-      <Tip label={cwd ? displayPath(cwd) : name} side="top">
-        <div className="flex h-11 items-center gap-2.5 px-3.5 text-foreground">
-          <FolderOpen className="size-4 shrink-0 text-(--ui-text-secondary)" />
-          <span className="min-w-0 flex-1 truncate">{name}</span>
-          <Check className="size-4 shrink-0" />
-        </div>
-      </Tip>
-      <div className="border-t border-(--ui-stroke-primary) p-1">
-        <FolderMenu cwd={cwd} matchTrigger onChangeCwd={onChangeCwd}>
-          <button
-            className="flex h-9 w-full items-center gap-1 rounded-lg px-2.5 text-left text-foreground transition-colors hover:bg-(--ui-control-hover-background) data-[state=open]:bg-(--ui-control-hover-background)"
-            type="button"
-          >
-            {copy.choose}
-            <ChevronDown className="size-3.5 text-(--ui-text-tertiary)" />
-          </button>
-        </FolderMenu>
-      </div>
-    </div>
-  )
-}
-
 const UNDER_CHIP =
   'flex h-7 min-w-0 items-center gap-1.5 rounded-lg px-2 text-[0.8125rem] text-(--ui-text-secondary) transition-colors hover:bg-(--ui-control-hover-background) hover:text-foreground disabled:opacity-50 data-[state=open]:bg-(--ui-control-hover-background) data-[state=open]:text-foreground'
 
 interface ComposerUnderBarProps {
   busy: boolean
+  /** The chat already exists: its environment is fixed, the chip only shows it. */
+  envLocked: boolean
   /** Narrow composer: the model pill shrinks to its glyph and effort folds away. */
   compact: boolean
   cwd: string
@@ -285,12 +253,29 @@ interface ComposerUnderBarProps {
  * The strip under the composer: the chat's folder on the left; model, effort
  * and plan usage on the right. Keeps the box itself to the prompt.
  */
-export function ComposerUnderBar({ busy, compact, cwd, disabled, model, onChangeCwd }: ComposerUnderBarProps) {
+export function ComposerUnderBar({
+  busy,
+  compact,
+  cwd,
+  disabled,
+  envLocked,
+  model,
+  onChangeCwd
+}: ComposerUnderBarProps) {
   const name = useFolderName(cwd)
+  const envName = useEnvironmentLabel()
+  const branch = useStore($currentBranch)
 
   return (
     <div className="flex w-full min-w-0 items-center justify-between gap-2" data-slot="composer-under-bar">
-      <div className="flex min-w-0 items-center">
+      <div className="flex min-w-0 items-center gap-0.5">
+        <EnvironmentMenu disabled={envLocked || disabled} side="top">
+          <button className={cn(UNDER_CHIP, 'disabled:opacity-100')} type="button">
+            <EnvironmentGlyph className="shrink-0" />
+            <span className="min-w-0 truncate">{envName}</span>
+            {!envLocked && <ChevronDown className="size-3 shrink-0 opacity-70" />}
+          </button>
+        </EnvironmentMenu>
         {onChangeCwd && (
           <FolderMenu cwd={cwd} disabled={busy || disabled} onChangeCwd={onChangeCwd} side="top">
             <button className={UNDER_CHIP} type="button">
@@ -299,6 +284,12 @@ export function ComposerUnderBar({ busy, compact, cwd, disabled, model, onChange
               <ChevronDown className="size-3 shrink-0 opacity-70" />
             </button>
           </FolderMenu>
+        )}
+        {branch && !compact && (
+          <span className={cn(UNDER_CHIP, 'pointer-events-none')}>
+            <GitBranch className="size-3.5 shrink-0" />
+            <span className="min-w-0 truncate">{branch}</span>
+          </span>
         )}
       </div>
       <div className="flex shrink-0 items-center gap-0.5">

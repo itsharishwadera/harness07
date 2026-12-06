@@ -63,6 +63,7 @@ import { ChatDropOverlay } from './chat-drop-overlay'
 import { dropOverlayKind, useShowChatBar } from './chat-surface-state'
 import { ChatSwitchIndicator } from './chat-switch-indicator'
 import { ChatBar, ChatBarFallback } from './composer'
+import { NewSessionStart } from './composer/environment-picker'
 import { FloatingComposerSurface } from './composer/floating-surface'
 import { requestComposerInsert } from './composer/focus'
 import { droppedFileInlineRefs } from './composer/inline-refs'
@@ -73,7 +74,6 @@ import {
   useComposerSurfaceId
 } from './composer/scope'
 import { useSwitchSendTarget } from './composer/send-target-hint'
-import { NewSessionStart } from './composer/workspace-picker'
 import { useHistoryWindow } from './history-window'
 import { type DroppedFile, partitionDroppedFiles } from './hooks/use-composer-actions'
 import { useFileDropZone } from './hooks/use-file-drop-zone'
@@ -847,8 +847,8 @@ const ChatViewContent = memo(function ChatViewContent({
             sessionKey={threadKey}
           />
           {showIntro && onChangeCwd && (
-            <div className="pointer-events-none absolute inset-x-0 top-[38%] z-1 flex justify-center">
-              <NewSessionStart cwd={currentCwd ?? ''} onChangeCwd={onChangeCwd} />
+            <div className="pointer-events-none absolute inset-x-0 top-[30%] z-1 flex justify-center">
+              <NewSessionStart />
             </div>
           )}
           {isPrimary && isMainWindow() && <IntroCopy />}

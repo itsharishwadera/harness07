@@ -2972,6 +2972,16 @@ export interface Translations extends NoticeTranslations {
 
   composer: {
     message: string
+    environment: {
+      addConnection: string
+      auto: string
+      choose: string
+      defaultProfile: string
+      profiles: string
+      search: string
+      thisComputer: string
+      willUse: (profile: string) => string
+    }
     workspace: {
       browse: string
       choose: string

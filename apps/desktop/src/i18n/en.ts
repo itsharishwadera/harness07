@@ -3370,6 +3370,16 @@ export const en: Translations = {
   },
 
   composer: {
+    environment: {
+      addConnection: 'Add connection…',
+      auto: 'Auto',
+      choose: 'Choose environment',
+      defaultProfile: 'Default',
+      profiles: 'Profiles',
+      search: 'Search environments',
+      thisComputer: 'This computer',
+      willUse: profile => `Will use ${profile}`
+    },
     workspace: {
       browse: 'Open folder…',
       choose: 'Choose folder',

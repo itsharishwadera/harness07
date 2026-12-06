@@ -1543,6 +1543,7 @@ export function ChatBar({
                 compact={compactPill}
                 cwd={cwd ?? ''}
                 disabled={controlsDisabled(disabled, backendTransition)}
+                envLocked={Boolean(sessionId)}
                 model={state.model}
                 onChangeCwd={onChangeCwd}
               />
