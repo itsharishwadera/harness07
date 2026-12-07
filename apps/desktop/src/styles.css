@@ -1432,6 +1432,44 @@ button {
    attribute selectors out-specify the Tailwind utilities and silently override
    the variants. */
 
+/* The working mark: three dots fading up in turn. */
+.working-dots > span {
+  width: 0.3125rem;
+  height: 0.3125rem;
+  border-radius: 9999px;
+  background: currentColor;
+  animation: working-dot 1.2s ease-in-out infinite;
+}
+
+.working-dots > span:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.working-dots > span:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@keyframes working-dot {
+  0%,
+  70%,
+  100% {
+    opacity: 0.3;
+    transform: translateY(0);
+  }
+
+  35% {
+    opacity: 1;
+    transform: translateY(-0.125rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .working-dots > span {
+    animation: none;
+    opacity: 0.7;
+  }
+}
+
 /* Settings-style rows, as in Claude Code's settings window: plain rows on the
    page, a hairline between neighbours. :where() keeps this at zero
    specificity so a caller's own utilities still win. */

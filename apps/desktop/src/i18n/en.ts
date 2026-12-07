@@ -3444,6 +3444,7 @@ export const en: Translations = {
     willSendTo: profile => `Will send to ${profile}`,
     placeholderStarting: 'Starting harness07...',
     placeholderReconnecting: 'Reconnecting to harness07…',
+    placeholderQueue: (keys: string) => `${keys} to queue`,
     placeholderFollowUp: 'Send follow-up',
     newSessionPlaceholders: [
       'What are we building?',

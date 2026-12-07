@@ -3046,6 +3046,7 @@ export interface Translations extends NoticeTranslations {
     willSendTo: (profile: string) => string
     placeholderStarting: string
     placeholderReconnecting: string
+    placeholderQueue: (keys: string) => string
     placeholderFollowUp: string
     newSessionPlaceholders: readonly string[]
     followUpPlaceholders: readonly string[]

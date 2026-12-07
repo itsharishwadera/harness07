@@ -23,6 +23,8 @@ import { chatMessageText } from '@/lib/chat-messages'
 import { sanitizeComposerInput } from '@/lib/composer-input-sanitize'
 import { DATA_IMAGE_URL_RE } from '@/lib/embedded-images'
 import { triggerHaptic } from '@/lib/haptics'
+import { KEYBIND_READONLY } from '@/lib/keybinds/actions'
+import { formatCombo } from '@/lib/keybinds/combo'
 import { $touchPointer } from '@/lib/touch-interaction'
 import { useStoreSelector, useStoresSelector } from '@/lib/use-session-slice'
 import { cn } from '@/lib/utils'
@@ -157,6 +159,9 @@ function ComposerStateInput() {
     </ComposerPrimitive.Input>
   )
 }
+
+// While a turn works, the box says how to line up the next message (fixed, not rebindable).
+const QUEUE_COMBO = KEYBIND_READONLY.find(k => k.id === 'composer.queue')?.keys[0] ?? 'mod+enter'
 
 export function ChatBar({
   busy,
@@ -1215,7 +1220,7 @@ export function ChatBar({
           hudNativeDrag && '[-webkit-app-region:no-drag]'
         )}
         contentEditable={!inputDisabled}
-        data-placeholder={placeholder}
+        data-placeholder={busy ? t.composer.placeholderQueue(formatCombo(QUEUE_COMBO).replace('↵', 'Enter')) : placeholder}
         data-slot={RICH_INPUT_SLOT}
         dir={textDirection}
         onBeforeInput={handleEditorBeforeInput}

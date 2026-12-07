@@ -405,6 +405,7 @@
   "composer.environment.thisComputer": ["ar","de","es","fr","ja","ru","zh","zh-hant"],
   "composer.environment.willUse": ["ar","de","es","fr","ja","ru","zh","zh-hant"],
   "composer.hiddenQueued": ["ar","ja","ru","zh","zh-hant"],
+  "composer.placeholderQueue": ["ar","de","es","fr","ja","ru","zh","zh-hant"],
   "composer.queueResume": ["ar"],
   "composer.queueResumeTip": ["ar"],
   "composer.queuedPaused": ["ar"],

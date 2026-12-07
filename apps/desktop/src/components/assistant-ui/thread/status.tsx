@@ -8,9 +8,9 @@ import { toolPresentVerb } from '@/components/assistant-ui/tool/run-summary'
 import { useElapsedSeconds } from '@/components/chat/activity-timer'
 import { ActivityTimerText } from '@/components/chat/activity-timer-text'
 import { SCAFFOLD_LABEL_CLASS } from '@/components/chat/scaffold-row'
+import { WorkingDots } from '@/components/chat/working-dots'
 import { Codicon } from '@/components/ui/codicon'
 import { Loader } from '@/components/ui/loader'
-import { StatusPulse } from '@/components/ui/status-pulse'
 import { getLocalModelsStatus } from '@/hermes'
 import { useI18n } from '@/i18n'
 import { cn } from '@/lib/utils'
@@ -246,6 +246,37 @@ export const CenteredThreadSpinner: FC = () => {
   )
 }
 
+// "• • •  4s · Thinking": the working dots, the turn's time, then what it is
+// doing (a backend wait hint, a local model load, or plain thinking).
+const WorkingRow: FC<{
+  elapsed: number
+  hint: string
+  localLoad: ReturnType<typeof useLocalModelLoad>
+}> = ({ elapsed, hint, localLoad }) => {
+  const { t } = useI18n()
+
+  return (
+    <>
+      <WorkingDots className="mr-1.5" />
+      <ActivityTimerText
+        aria-hidden={true}
+        className="text-[0.875rem] leading-(--conversation-line-height) tracking-normal text-(--ui-text-tertiary) tabular-nums"
+        seconds={elapsed}
+      />
+      <span aria-hidden className="text-(--ui-text-tertiary)">
+        ·
+      </span>
+      {hint ? (
+        <WaitHint hint={hint} />
+      ) : localLoad ? (
+        <ProgressHint label={t.assistant.thread.loadingLocalModel(localLoad.model)} percent={localLoad.percent} />
+      ) : (
+        <span className="min-w-0 truncate text-[0.875rem] text-(--ui-text-tertiary)">{t.assistant.thread.thinking}</span>
+      )}
+    </>
+  )
+}
+
 export const ResponseLoadingIndicator: FC = () => {
   const { t } = useI18n()
   const { compacting, drafting, providerWait, turnStartedAt } = useThreadSessionStatus()
@@ -258,17 +289,7 @@ export const ResponseLoadingIndicator: FC = () => {
 
   return (
     <StatusRow data-slot="aui_response-loading" label={hint || t.assistant.thread.loadingResponse}>
-      <StatusPulse
-        aria-hidden="true"
-        className="dither inline-block size-3 rounded-[2px] text-midground/80"
-        kind="opacity"
-      />
-      {hint ? (
-        <WaitHint hint={hint} />
-      ) : localLoad ? (
-        <ProgressHint label={t.assistant.thread.loadingLocalModel(localLoad.model)} percent={localLoad.percent} />
-      ) : null}
-      <ActivityTimerText aria-hidden={true} seconds={elapsed} />
+      <WorkingRow elapsed={elapsed} hint={hint} localLoad={localLoad} />
     </StatusRow>
   )
 }
@@ -330,23 +351,9 @@ const TurnActivityRow: FC<TurnActivityRowProps> = ({ active, elapsed, hint, loca
       className={cn(!active && 'sr-only')}
       data-slot="aui_turn-activity"
       data-state={active ? 'active' : 'idle'}
-      label={active ? hint || 'Hermes is working' : ''}
+      label={active ? hint || t.assistant.thread.thinking : ''}
     >
-      {active && (
-        <>
-          <StatusPulse
-            aria-hidden="true"
-            className="dither inline-block size-3 rounded-[2px] text-midground/80"
-            kind="opacity"
-          />
-          {hint ? (
-            <WaitHint hint={hint} />
-          ) : localLoad ? (
-            <ProgressHint label={t.assistant.thread.loadingLocalModel(localLoad.model)} percent={localLoad.percent} />
-          ) : null}
-          <ActivityTimerText aria-hidden={true} seconds={elapsed} />
-        </>
-      )}
+      {active && <WorkingRow elapsed={elapsed} hint={hint} localLoad={localLoad} />}
     </StatusRow>
   )
 }

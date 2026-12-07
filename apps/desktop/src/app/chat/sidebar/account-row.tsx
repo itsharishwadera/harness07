@@ -21,7 +21,7 @@ import { openExternalLink } from '@/lib/external-link'
 import { ArrowUpRight, Book, Globe, HelpCircle, Keyboard, MessageCircle, Settings } from '@/lib/icons'
 import { formatCombo } from '@/lib/keybinds/combo'
 import { formatPercentUsed } from '@/lib/usage-percent'
-import { $bindings } from '@/store/keybinds'
+import { $bindings, bindingsFor } from '@/store/keybinds'
 import { $activeGatewayProfile } from '@/store/profile'
 
 const FEEDBACK_URL = 'https://github.com/itsharishwadera/harness07/issues/new'
@@ -45,7 +45,7 @@ export function SidebarAccountRow() {
   const navigate = useNavigate()
   const usage = useAccountUsage()
   const profile = useStore($activeGatewayProfile)
-  const settingsCombo = useStore($bindings)['nav.settings']?.[0]
+  const settingsCombo = bindingsFor('nav.settings', useStore($bindings))[0]
   const account = usage.source ? usage.inUse : undefined
 
   const full = account ? account.email || account.label || usageCopy.accountN(1) : profile || 'harness07'
