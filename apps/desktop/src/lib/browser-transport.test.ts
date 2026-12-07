@@ -22,7 +22,7 @@ describe('browserFetch deadline', () => {
     const pending = browserFetch(bootstrap, { path: '/api/messaging/platforms', timeoutMs: 30_000 })
 
     const settled = expect(pending).rejects.toMatchObject({
-      message: 'Hermes took longer than 30s to answer /api/messaging/platforms',
+      message: 'harness07 took longer than 30s to answer /api/messaging/platforms',
       name: 'TimeoutError'
     })
 

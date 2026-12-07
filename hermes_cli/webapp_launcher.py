@@ -106,7 +106,7 @@ def _open(url: str) -> bool:
 # else, so the referrer and any script stay out of it.
 _LAUNCH_PAGE = ('<!doctype html><meta charset="utf-8"><meta name="referrer" content="no-referrer">'
                 '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'">'
-                '<meta http-equiv="refresh" content="0;url={url}"><title>Opening Hermes</title>'
+                '<meta http-equiv="refresh" content="0;url={url}"><title>Opening harness07</title>'
                 '<p><a href="{url}">Open Hermes Webapp</a></p>\n')
 
 
