@@ -110,14 +110,15 @@ export const TaskPlanCard: FC = memo(function TaskPlanCard() {
             role="listitem"
             style={depth ? { paddingLeft: `${Math.min(depth, 4) * 1.1}rem` } : undefined}
           >
-            <span className="mt-[0.2rem] flex size-[0.95rem] shrink-0 items-center justify-center">
+            <span className="mt-[0.225rem] flex size-[0.95rem] shrink-0 items-center justify-center">
               <StepGlyph live={live} status={todo.status} />
             </span>
             <span
               className={cn(
-                'min-w-0 flex-1 text-[0.82rem] leading-[1.35rem]',
-                current ? 'font-medium text-foreground' : 'text-muted-foreground',
-                todo.status === 'cancelled' && 'line-through decoration-muted-foreground/50'
+                'min-w-0 flex-1 text-[0.875rem] leading-[1.4rem]',
+                current ? 'font-medium text-foreground' : todo.status === 'pending' ? 'text-foreground/85' : 'text-muted-foreground',
+                (todo.status === 'cancelled' || todo.status === 'completed') &&
+                  'line-through decoration-muted-foreground/50'
               )}
             >
               {todo.content}

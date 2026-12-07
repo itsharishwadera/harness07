@@ -1,6 +1,7 @@
 import { translateNow } from '@/i18n'
 import { summarizeShellCommand } from '@/lib/summarize-command'
 import { firstStringField } from '@/lib/text'
+import { isTodoToolName } from '@/lib/todos'
 
 import {
   compactPreview,
@@ -32,7 +33,17 @@ export function isToolCallPart<T extends { type: string }>(part: T): part is Ext
 }
 
 type RunCategory =
-  'analyze' | 'browse' | 'delegate' | 'edit' | 'explore' | 'interact' | 'other' | 'read' | 'run' | 'search'
+  | 'analyze'
+  | 'browse'
+  | 'delegate'
+  | 'edit'
+  | 'explore'
+  | 'interact'
+  | 'other'
+  | 'read'
+  | 'run'
+  | 'search'
+  | 'todos'
 
 // Clause order is fixed so the same run always reads the same way, whichever
 // category happens to be live.
@@ -46,6 +57,7 @@ const CATEGORY_ORDER: readonly RunCategory[] = [
   'analyze',
   'run',
   'delegate',
+  'todos',
   'other'
 ]
 
@@ -59,7 +71,8 @@ const CATEGORY_COPY: Record<RunCategory, { noun: [string, string]; past: string;
   other: { noun: ['tool', 'tools'], past: 'Used', present: 'Using' },
   read: { noun: ['page', 'pages'], past: 'Read', present: 'Reading' },
   run: { noun: ['command', 'commands'], past: 'Ran', present: 'Running' },
-  search: { noun: ['query', 'queries'], past: 'Searched', present: 'Searching' }
+  search: { noun: ['query', 'queries'], past: 'Searched', present: 'Searching' },
+  todos: { noun: ['todos', 'todos'], past: 'Updated', present: 'Updating' }
 }
 
 // Routed by name so a web search never counts as an explored file (#123085).
@@ -82,6 +95,10 @@ const TOOL_CATEGORY: Record<string, RunCategory> = {
 function toolCategory(toolName: string): RunCategory {
   if (isFileEditTool(toolName)) {
     return 'edit'
+  }
+
+  if (isTodoToolName(toolName)) {
+    return 'todos'
   }
 
   return TOOL_CATEGORY[toolName] ?? (toolName.startsWith('browser_') ? 'interact' : 'other')
@@ -161,6 +178,12 @@ function clause(category: RunCategory, tools: ToolCallLike[], live: boolean): st
   const copy = CATEGORY_COPY[category]
   const verb = live ? copy.present : copy.past
   const count = tools.reduce((sum, tool) => sum + unitCount(tool), 0)
+
+  // The plan card under the reply shows the list itself; the line only says it changed.
+  if (category === 'todos') {
+    return `${verb} ${copy.noun[0]}`
+  }
+
   const target = count === 1 && category !== 'interact' ? toolTarget(tools[0]) : ''
 
   if (target && (live || category !== 'run')) {
@@ -189,7 +212,30 @@ function lowerFirst(text: string): string {
  * split out before this sees them (`splitRunItems`), so there is no aggregate
  * diff to report here; each edit carries its own +N/−M on its card.
  */
-export function summarizeToolRun(tools: readonly ToolCallLike[], live: boolean): string {
+// Looking a tool up is the agent's own bookkeeping, not work to report.
+const BRIDGE_LOOKUPS = new Set(['tool_describe', 'tool_search'])
+
+/** A `tool_call` bridge call reads as the tool it called, when all its calls name one tool. */
+function unwrapped(tool: ToolCallLike): ToolCallLike {
+  if (tool.toolName !== 'tool_call') {
+    return tool
+  }
+
+  const args = parseMaybeObject(tool.args)
+  const calls = (Array.isArray(args.calls) ? args.calls : [args]).map(parseMaybeObject)
+  const name = calls[0]?.name
+
+  if (typeof name !== 'string' || !name || calls.some(call => call.name !== name)) {
+    return tool
+  }
+
+  return { ...tool, args: calls[0]!.arguments ?? calls[0]!.args, toolName: name }
+}
+
+export function summarizeToolRun(calls: readonly ToolCallLike[], live: boolean): string {
+  const visible = calls.map(unwrapped).filter(tool => !BRIDGE_LOOKUPS.has(tool.toolName))
+  const tools = visible.length > 0 ? visible : calls
+
   // Which clause narrates in the present tense: normally the outstanding call,
   // but sequential calls leave gaps where the run is still going and nothing is
   // pending. The most recent call covers these, and it's the one the ticker is
