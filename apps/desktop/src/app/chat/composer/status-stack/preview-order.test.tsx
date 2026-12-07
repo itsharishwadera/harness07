@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { act, cleanup, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { afterEach, expect, it } from 'vitest'
 
@@ -60,7 +60,6 @@ it.each([false, true])('keeps artifact links below the queue with background wor
   expectBefore(header, file)
   expect(screen.queryAllByText('Live preview')).toHaveLength(background ? 1 : 0)
 
-  fireEvent.click(header)
   expectBefore(screen.getByText('Queued request'), file)
 
   if (background) {

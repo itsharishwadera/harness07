@@ -41,8 +41,8 @@ function renderSlot(
   return inputs
 }
 
-async function expand() {
-  fireEvent.click(await screen.findByRole('button', { name: /queued/i }))
+async function findQueue() {
+  await screen.findByRole('button', { name: /queued/i })
 }
 
 function rowButtons(text: string) {
@@ -66,7 +66,7 @@ it('Delete on a server-queued card cancels its admission at the authority', asyn
   const request = vi.fn(async () => ({ admission_id: 'adm-1', status: 'terminal', outcome: 'cancelled' }))
   renderSlot(request)
 
-  fireEvent.click(await screen.findByRole('button', { name: /queued/i }))
+  await screen.findByRole('button', { name: /queued/i })
   fireEvent.click(screen.getByRole('button', { name: en.composer.queueDelete }))
 
   await vi.waitFor(() => expect(request).toHaveBeenCalledWith('prompt.cancel', { session_id: 'runtime-1', admission_id: 'adm-1' }))
@@ -79,7 +79,7 @@ it('a server-queued card shows the Steer and Edit its owner serves, and never Ne
   enqueueQueuedPrompt('stored', { text: 'local words', attachments: [] })
   renderSlot()
 
-  await expand()
+  await findQueue()
   expect(labels(rowButtons('later please')).sort()).toEqual(
     [en.composer.queueDelete, en.composer.queueEdit, en.composer.queueSteer].sort()
   )
@@ -90,7 +90,7 @@ it('a server-queued card shows the Steer and Edit its owner serves, and never Ne
 it('a server-queued card from an owner without the queued-row verbs keeps only Delete', async () => {
   reconcilePendingSubmissions('stored', [{ admission_id: 'adm-1', status: 'queued', user: 'later please' }])
   renderSlot()
-  await expand()
+  await findQueue()
 
   expect(labels(rowButtons('later please'))).toEqual([en.composer.queueDelete])
 })
@@ -101,7 +101,7 @@ it('Steer on a server-queued card asks the authority to steer that admission', a
   ])
   const request = vi.fn(async () => ({ admission_id: 'adm-1', status: 'terminal', outcome: 'steered' }))
   const inputs = renderSlot(request)
-  await expand()
+  await findQueue()
 
   fireEvent.click(rowButtons('later please').getByRole('button', { name: en.composer.queueSteer }))
 
@@ -116,7 +116,7 @@ it('Edit on a server-queued card opens it in the composer', async () => {
     { admission_id: 'adm-1', status: 'queued', user: 'later please', controls: ['steer', 'replace'] }
   ])
   const inputs = renderSlot()
-  await expand()
+  await findQueue()
 
   fireEvent.click(rowButtons('later please').getByRole('button', { name: en.composer.queueEdit }))
 

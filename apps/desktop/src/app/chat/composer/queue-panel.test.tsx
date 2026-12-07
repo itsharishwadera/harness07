@@ -33,11 +33,11 @@ function renderPanel(entries: QueuedPromptEntry[], onDiscardLost?: (id: string) 
 
 afterEach(cleanup)
 
-// The panel's StatusSection starts collapsed; tests read the entries, so open it.
+// The queue section starts open, so its entries are on screen from the first render.
 async function renderExpandedPanel(entries: QueuedPromptEntry[]) {
   const view = renderPanel(entries)
 
-  fireEvent.click(await view.findByRole('button', { name: /queued/i }))
+  await view.findByRole('button', { name: /queued/i })
 
   return view
 }
@@ -92,8 +92,8 @@ describe('QueuePanel lost turn', () => {
 
     expect(await screen.findByText('Turn lost during restart')).toBeTruthy()
     expect(screen.getByRole('button', { name: /2 queued — paused/i })).toBeTruthy()
-    // Only the lost row is previewed while collapsed; the healthy follow-up stays inside the section.
-    expect(screen.queryByText('follow up')).toBeNull()
+    // The section is open, so the healthy follow-up shows under the lost row.
+    expect(screen.getByText('follow up')).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Discard' }))
     expect(onDiscardLost).toHaveBeenCalledWith('lost')
   })

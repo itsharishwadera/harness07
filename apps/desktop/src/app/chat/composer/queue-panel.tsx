@@ -141,14 +141,14 @@ export function QueuePanel({
         <div className="min-w-0 flex-1">
           <p
             className={cn(
-              'text-[0.73rem] leading-4 text-foreground/92',
+              'text-[0.875rem] leading-5 text-foreground/92',
               isExpanded ? 'max-h-40 overflow-y-auto whitespace-pre-wrap pr-1' : 'line-clamp-2 break-words'
             )}
           >
             {preview}
           </p>
           {(attachmentsCount > 0 || isEditing || lost) && (
-            <div className="mt-0.5 flex items-center gap-1.5 text-[0.64rem] text-muted-foreground/75">
+            <div className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground/75">
               {lost && <span data-slot="queue-lost-note">{c.queueLostNote}</span>}
               {attachmentsCount > 0 && <span>{c.attachments(attachmentsCount)}</span>}
               {isEditing && (
@@ -185,6 +185,8 @@ export function QueuePanel({
           </Tip>
         ) : undefined
       }
+      // Open from the start, as in Claude Code: what is lined up next stays in view.
+      defaultCollapsed={false}
       icon={<Codicon className="text-muted-foreground/70" name={paused ? 'debug-pause' : 'layers'} size="0.8rem" />}
       label={paused ? c.queuedPaused(entries.length) : c.queued(entries.length)}
       preview={lostEntries.length > 0 ? lostEntries.map(renderRow) : undefined}

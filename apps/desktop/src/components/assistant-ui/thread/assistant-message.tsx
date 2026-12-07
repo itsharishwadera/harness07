@@ -389,11 +389,11 @@ const StoppedNotice: FC = () => {
 
   return (
     <div
-      className="flex items-center gap-1 px-(--message-text-indent) pt-1 text-[0.72rem] text-(--ui-text-tertiary)"
+      className="flex items-center gap-1.5 px-(--message-text-indent) pt-1 text-[0.875rem] text-(--ui-text-tertiary)"
       data-slot={mark === 'stopped' ? 'aui_assistant-message-stopped' : 'aui_assistant-message-continuing'}
     >
       {mark === 'stopped' ? (
-        <Codicon className="size-3" name="debug-stop" />
+        <Codicon className="size-3.5" name="debug-stop" />
       ) : (
         <Loader2Icon aria-hidden className="size-3 animate-spin motion-reduce:animate-none" />
       )}
