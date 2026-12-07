@@ -12,7 +12,7 @@ import { useBillingApi } from './api'
 import { BillingRefusalInline } from './inline-feedback'
 import { useStepUpFlow } from './use-step-up'
 
-const CAPTION = 'mt-2 flex min-w-0 flex-wrap items-center gap-2 text-[length:var(--conversation-caption-font-size)]'
+const CAPTION = 'mt-2 flex min-w-0 flex-wrap items-center gap-2 text-xs'
 
 /**
  * Window plans: "Keep going on credits", the same account setting as the Portal's Billing > Topup
@@ -109,7 +109,7 @@ export function KeepGoingOnCreditsRow({ enabled }: { enabled: boolean }) {
       <div className={`${CAPTION} text-(--ui-text-tertiary)`}>
         <span>{copy.approveInBrowser}</span>
         {stepUp.verification?.code && (
-          <span className="font-mono text-[0.72rem] font-semibold text-foreground">{stepUp.verification.code}</span>
+          <span className="font-mono text-xs font-semibold text-foreground">{stepUp.verification.code}</span>
         )}
         {stepUp.verification && (
           <Button onClick={stepUp.openVerification} size="sm" type="button" variant="outline">

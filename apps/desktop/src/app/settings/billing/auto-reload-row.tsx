@@ -140,7 +140,7 @@ export function AutoReloadRow({
         below={
           <>
             {row.caption ? (
-              <div className="mt-1 text-[length:var(--conversation-caption-font-size)] text-(--ui-text-tertiary)">
+              <div className="mt-1 text-xs text-(--ui-text-tertiary)">
                 {row.caption}
               </div>
             ) : null}
@@ -170,17 +170,17 @@ export function AutoReloadRow({
     <div className="@container">
       <div className={cn('grid gap-3 py-3 @2xl:items-start', LIST_ROW_COLUMNS)}>
         <div className="min-w-0">
-          <div className="text-[length:var(--conversation-text-font-size)] font-medium text-foreground">
+          <div className="text-[0.8125rem] font-medium text-foreground">
             {row.title}
           </div>
-          <div className="mt-1 text-[length:var(--conversation-caption-font-size)] leading-(--conversation-caption-line-height) text-(--ui-text-tertiary)">
+          <div className="mt-1 text-xs leading-5 text-(--ui-text-tertiary)">
             {row.description}
           </div>
           <div className="mt-3 grid [grid-template-areas:'stack']">
             {/* EDIT layer — always in layout (reserves exact height); hidden until editing. */}
             <div aria-hidden={!editing} className={cn('space-y-2 [grid-area:stack]', !editing && 'invisible')}>
               <div className="grid gap-2 @2xl:grid-cols-2">
-                <label className="min-w-0 text-[length:var(--conversation-caption-font-size)] text-(--ui-text-tertiary)">
+                <label className="min-w-0 text-xs text-(--ui-text-tertiary)">
                   {b.threshold}
                   <Input
                     aria-label={b.thresholdAria}
@@ -197,7 +197,7 @@ export function AutoReloadRow({
                     value={threshold}
                   />
                 </label>
-                <label className="min-w-0 text-[length:var(--conversation-caption-font-size)] text-(--ui-text-tertiary)">
+                <label className="min-w-0 text-xs text-(--ui-text-tertiary)">
                   {b.reloadTo}
                   <Input
                     aria-label={b.reloadToAria}
@@ -216,11 +216,11 @@ export function AutoReloadRow({
                 </label>
               </div>
               {/* Pre-allocated error line — occupies height whether or not shown. */}
-              <div className="min-h-4 text-[length:var(--conversation-caption-font-size)] text-destructive">
+              <div className="min-h-4 text-xs text-destructive">
                 {showErrors && validation.error ? validation.error : ''}
               </div>
               {confirmDisable ? (
-                <div className="flex min-w-0 flex-wrap items-center gap-2 text-[length:var(--conversation-caption-font-size)] text-(--ui-text-tertiary)">
+                <div className="flex min-w-0 flex-wrap items-center gap-2 text-xs text-(--ui-text-tertiary)">
                   <span>{b.turnOffConfirm}</span>
                   <Button disabled={busy} onClick={() => void disable()} size="sm" type="button" variant="outline">
                     {b.turnOff}
@@ -286,7 +286,7 @@ function InlineMessage({ children, kind }: { children: string; kind: 'error' | '
   return (
     <div
       className={cn(
-        'mt-2 text-[length:var(--conversation-caption-font-size)]',
+        'mt-2 text-xs',
         kind === 'error' ? 'text-destructive' : 'text-(--ui-text-tertiary)'
       )}
     >

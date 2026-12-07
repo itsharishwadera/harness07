@@ -118,12 +118,12 @@ export function PetSettings() {
   return (
     <div>
       <SectionHeading icon={PawPrint} page title={copy.title} />
-      <p className="max-w-2xl text-[length:var(--conversation-caption-font-size)] leading-(--conversation-caption-line-height) text-(--ui-text-tertiary)">
+      <p className="max-w-2xl text-xs leading-5 text-(--ui-text-tertiary)">
         {copy.intro}
       </p>
 
       {staleBackend && (
-        <p className="mt-2 rounded-lg border border-(--ui-stroke-tertiary) bg-(--ui-bg-quinary) px-3 py-2 text-[length:var(--conversation-caption-font-size)] leading-(--conversation-caption-line-height) text-(--ui-text-tertiary)">
+        <p className="mt-2 rounded-xl border border-(--ui-stroke-secondary) bg-(--ui-bg-quinary) px-3 py-2 text-xs leading-5 text-(--ui-text-tertiary)">
           {copy.restartHint}
         </p>
       )}
@@ -157,11 +157,11 @@ export function PetSettings() {
                     ))}
                   </div>
                 ) : pets.length === 0 ? (
-                  <p className="text-[length:var(--conversation-caption-font-size)] text-(--ui-text-tertiary)">
+                  <p className="text-xs text-(--ui-text-tertiary)">
                     {copy.unreachable}
                   </p>
                 ) : shown.length === 0 ? (
-                  <p className="wrap-anywhere text-[length:var(--conversation-caption-font-size)] text-(--ui-text-tertiary)">
+                  <p className="wrap-anywhere text-xs text-(--ui-text-tertiary)">
                     {copy.noMatch(query)}
                   </p>
                 ) : (
@@ -189,16 +189,16 @@ export function PetSettings() {
                             />
                             <span className="min-w-0 flex-1">
                               <span className="flex items-center gap-1.5">
-                                <span className="truncate text-[length:var(--conversation-text-font-size)] font-medium">
+                                <span className="truncate text-[0.8125rem] font-medium">
                                   {pet.displayName}
                                 </span>
                                 {pet.generated && (
-                                  <span className="shrink-0 rounded-full bg-primary/15 px-1.5 py-px text-[0.625rem] font-medium text-primary">
+                                  <span className="shrink-0 rounded-full bg-primary/15 px-1.5 py-px text-[0.6875rem] font-medium text-primary">
                                     {copy.generatedTag}
                                   </span>
                                 )}
                               </span>
-                              <span className="block truncate text-[length:var(--conversation-caption-font-size)] text-(--ui-text-tertiary)">
+                              <span className="block truncate text-xs text-(--ui-text-tertiary)">
                                 {pet.slug}
                                 {pet.installed ? ` · ${copy.installedTag}` : ''}
                               </span>
@@ -243,7 +243,7 @@ export function PetSettings() {
                 )}
               </div>
               {/* Always-present status line so its appearance never shifts layout. */}
-              <p className="mt-2 min-h-4 text-[length:var(--conversation-caption-font-size)] text-(--ui-text-tertiary)">
+              <p className="mt-2 min-h-4 text-xs text-(--ui-text-tertiary)">
                 {error ? (
                   <span className="text-(--ui-red)">{error}</span>
                 ) : sorted.length > RENDER_CAP ? (
@@ -276,7 +276,7 @@ export function PetSettings() {
                   step={0.05}
                   value={scale}
                 />
-                <span className="w-9 text-right text-[length:var(--conversation-caption-font-size)] tabular-nums text-(--ui-text-tertiary)">
+                <span className="w-9 text-right text-xs tabular-nums text-(--ui-text-tertiary)">
                   {`${Math.round(scale * 100)}%`}
                 </span>
               </div>

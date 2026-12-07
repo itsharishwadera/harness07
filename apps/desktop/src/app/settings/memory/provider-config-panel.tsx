@@ -93,7 +93,7 @@ export function ProviderConfigPanel({ profile, provider }: { profile?: string; p
     if (loadError) {
       return (
         <div className="flex items-center justify-between gap-3 py-2">
-          <span className="text-[length:var(--conversation-caption-font-size)] text-muted-foreground">
+          <span className="text-xs text-muted-foreground">
             Memory provider settings failed to load: {loadError}
           </span>
           <Button onClick={() => void refresh()} size="sm" type="button" variant="secondary">
@@ -120,7 +120,7 @@ export function ProviderConfigPanel({ profile, provider }: { profile?: string; p
           type="button"
         >
           <DisclosureCaret open={expanded} />
-          <span className="text-[length:var(--conversation-text-font-size)] font-medium text-foreground">
+          <span className="text-[0.8125rem] font-medium text-foreground">
             {config.label} settings
           </span>
           {secretFields.map(field => (

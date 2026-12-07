@@ -34,7 +34,7 @@ import { ListRow, SectionHeading, SettingsContent, ToggleRow } from './primitive
 import { notificationKindSettingId, SETTING_IDS, settingElementId } from './settings-manifest'
 import { useSettingDeepLink } from './use-setting-deep-link'
 
-const CAPTION = 'text-[length:var(--conversation-caption-font-size)] text-(--ui-text-tertiary)'
+const CAPTION = 'text-xs text-(--ui-text-tertiary)'
 
 function Caption({ children, className }: { children: ReactNode; className?: string }) {
   return <p className={cn(CAPTION, className)}>{children}</p>
@@ -169,7 +169,7 @@ export function NotificationsSettings({ subpage }: NotificationsSettingsProps = 
       {showAlerts && (
         <>
           {subpage === undefined && <SectionHeading icon={Bell} title={copy.title} />}
-          <Caption className="mb-2 leading-(--conversation-caption-line-height)">{copy.intro}</Caption>
+          <Caption className="mb-2 leading-5">{copy.intro}</Caption>
 
           <ToggleRow
             checked={prefs.enabled}

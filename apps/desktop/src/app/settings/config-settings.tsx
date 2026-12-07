@@ -654,7 +654,7 @@ function AttachmentSizeSetting() {
             type="number"
             value={draft}
           />
-          <span className="text-[length:var(--conversation-caption-font-size)] text-(--ui-text-tertiary)">
+          <span className="text-xs text-(--ui-text-tertiary)">
             {c.attachmentSizeUnit}
           </span>
         </div>

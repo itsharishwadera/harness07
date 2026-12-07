@@ -147,7 +147,7 @@ function CredentialDocsLink({ href }: { href: string }) {
 
   return (
     <a
-      className="inline-flex w-fit items-center gap-1 text-[length:var(--conversation-caption-font-size)] text-(--ui-text-tertiary) underline-offset-4 transition-colors hover:text-foreground hover:underline"
+      className="inline-flex w-fit items-center gap-1 text-xs text-(--ui-text-tertiary) underline-offset-4 transition-colors hover:text-foreground hover:underline"
       href={href}
       onClick={e => e.stopPropagation()}
       rel="noreferrer"
@@ -212,7 +212,7 @@ export function CredentialKeyCard({
             className={cn('size-2 shrink-0 rounded-full', info.is_set ? 'bg-primary' : 'bg-(--ui-stroke-secondary)')}
           />
 
-          <span className="min-w-0 truncate text-[length:var(--conversation-text-font-size)] font-medium text-foreground">
+          <span className="min-w-0 truncate text-[0.8125rem] font-medium text-foreground">
             {label}
           </span>
 
@@ -241,7 +241,7 @@ export function CredentialKeyCard({
         {expandable && expanded && (
           <div className="grid gap-3 @2xl:col-span-2" onClick={e => e.stopPropagation()}>
             {description && (
-              <p className="text-[length:var(--conversation-caption-font-size)] leading-(--conversation-caption-line-height) text-(--ui-text-tertiary)">
+              <p className="text-xs leading-5 text-(--ui-text-tertiary)">
                 {description}
               </p>
             )}
@@ -301,7 +301,7 @@ export function ProviderKeyRows({ expanded, group, onExpand, onToggle, rowProps 
             )}
           />
 
-          <span className="min-w-0 truncate text-[length:var(--conversation-text-font-size)] font-medium text-foreground">
+          <span className="min-w-0 truncate text-[0.8125rem] font-medium text-foreground">
             {group.name}
           </span>
 
@@ -337,7 +337,7 @@ export function ProviderKeyRows({ expanded, group, onExpand, onToggle, rowProps 
         {expandable && expanded && (
           <div className="grid gap-3 @2xl:col-span-2" onClick={e => e.stopPropagation()}>
             {description && (
-              <p className="text-[length:var(--conversation-caption-font-size)] leading-(--conversation-caption-line-height) text-(--ui-text-tertiary)">
+              <p className="text-xs leading-5 text-(--ui-text-tertiary)">
                 {description}
               </p>
             )}

@@ -43,7 +43,7 @@ import {
 } from './plugin-install-run'
 import { usePluginProbe } from './use-plugin-probe'
 
-const CAPTION = 'text-[length:var(--conversation-caption-font-size)]'
+const CAPTION = 'text-xs'
 
 /** Close the dialog and land on the inventory (Capabilities → Plugins), unless the caller keeps the user in place. */
 function finishInstall(request: PluginInstallRequest, navigate: (to: string) => void): void {

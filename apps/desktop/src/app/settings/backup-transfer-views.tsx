@@ -12,7 +12,7 @@ import { Pill } from './primitives'
 
 type Copy = BackupTransferTranslations
 
-const ROW = 'flex items-center gap-3 rounded-lg border border-(--ui-stroke-tertiary) px-4 py-3 text-start text-sm'
+const ROW = 'flex items-center gap-3 rounded-xl border border-(--ui-stroke-secondary) px-4 py-3 text-start text-sm'
 
 export const agentReady = (agent: DesktopCloudAgent) =>
   Boolean(agent.dashboardUrl) && agent.dashboardGatewayState !== 'down'
@@ -152,7 +152,7 @@ export function ConfirmPanel({ agent, copy, onCancel, onReplace }: ConfirmPanelP
   const [understood, setUnderstood] = useState(false)
 
   return (
-    <div className="flex flex-col gap-4 rounded-lg border border-(--ui-stroke-tertiary) p-4">
+    <div className="flex flex-col gap-4 rounded-xl border border-(--ui-stroke-secondary) p-4">
       <h3 className="text-sm font-medium">{copy.confirmTitle(agent)}</h3>
       <div className="grid gap-4 sm:grid-cols-2">
         <PlainList items={copy.replaces} title={copy.replacesTitle} />
@@ -197,7 +197,7 @@ export function ProgressSteps({ agent, copy, fraction, line, onCancel, phase }: 
   }
 
   return (
-    <div aria-live="polite" className="flex flex-col gap-3 rounded-lg border border-(--ui-stroke-tertiary) p-4">
+    <div aria-live="polite" className="flex flex-col gap-3 rounded-xl border border-(--ui-stroke-secondary) p-4">
       <ol className="grid gap-2 text-sm">
         {STEP_ORDER.map((step, index) => (
           <li className={cn('flex items-center gap-2', index > current && 'text-muted-foreground')} key={step}>
@@ -237,7 +237,7 @@ export interface OutcomeProps {
 /** Done, Undone and error screens: a title, one line and their buttons. */
 export function Outcome({ actions, body, title, tone }: OutcomeProps) {
   return (
-    <div className="flex flex-col gap-3 rounded-lg border border-(--ui-stroke-tertiary) p-4">
+    <div className="flex flex-col gap-3 rounded-xl border border-(--ui-stroke-secondary) p-4">
       <h3 className="text-sm font-medium">{title}</h3>
       <p className={cn('text-sm whitespace-pre-wrap', tone === 'error' ? 'text-destructive' : 'text-muted-foreground')}>
         {body}

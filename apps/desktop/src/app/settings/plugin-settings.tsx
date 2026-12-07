@@ -242,7 +242,7 @@ export function pluginSettingsNavChildren(
 
 // Lead copy under a page heading, the same caption rhythm native pages use.
 const BLURB_CLASS =
-  'mb-2 text-[length:var(--conversation-caption-font-size)] leading-(--conversation-caption-line-height) text-(--ui-text-tertiary)'
+  'mb-2 text-xs leading-5 text-(--ui-text-tertiary)'
 
 function PluginSettingsOverview({
   entries,
@@ -278,7 +278,7 @@ function PluginSettingsOverview({
       <p className={BLURB_CLASS}>{copy.blurb}</p>
       {missing && (
         <p
-          className="mb-2 text-[length:var(--conversation-caption-font-size)] text-(--ui-text-secondary)"
+          className="mb-2 text-xs text-(--ui-text-secondary)"
           role="status"
         >
           {copy.missing}
@@ -287,7 +287,7 @@ function PluginSettingsOverview({
       {entries.length === 0 ? (
         <EmptyState title={copy.empty} />
       ) : (
-        <div className="mt-2 grid overflow-hidden rounded-lg border border-(--ui-stroke-tertiary)">
+        <div className="mt-2 grid overflow-hidden rounded-xl border border-(--ui-stroke-secondary)">
           {entries.map(entry => {
             const Icon = entryIcon(entry)
             // The landing page counts as one; sub-pages add to it.
@@ -302,11 +302,11 @@ function PluginSettingsOverview({
                 type="button"
               >
                 <Icon className="size-4 shrink-0 text-(--ui-text-tertiary)" />
-                <span className="min-w-0 flex-1 truncate text-[length:var(--conversation-text-font-size)]">
+                <span className="min-w-0 flex-1 truncate text-[0.8125rem]">
                   {entry.title}
                 </span>
                 {pages > 1 && (
-                  <span className="shrink-0 text-[length:var(--conversation-caption-font-size)] text-(--ui-text-tertiary)">
+                  <span className="shrink-0 text-xs text-(--ui-text-tertiary)">
                     {copy.pageCount(pages)}
                   </span>
                 )}

@@ -363,7 +363,7 @@ export function PluginSettingsForm({
       />
       {intro}
       {error && (
-        <p className="mb-1 text-[length:var(--conversation-caption-font-size)] text-destructive" role="alert">
+        <p className="mb-1 text-xs text-destructive" role="alert">
           {error}
         </p>
       )}

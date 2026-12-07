@@ -60,7 +60,7 @@ export function ModelRoutesEditor({ scope, routes, providerNames, routeKeys }: M
         title={r.modelRoutesTitle}
       />
       {routes.options.length === 0 ? (
-        <p className="py-3 text-[length:var(--conversation-caption-font-size)] text-(--ui-text-tertiary)">
+        <p className="py-3 text-xs text-(--ui-text-tertiary)">
           {r.modelRoutesEmpty}
         </p>
       ) : (
@@ -117,15 +117,15 @@ function RouteRow({ route, isDefault, providerName, onEdit, onMakeDefault, onDel
     <li className="group flex items-start gap-3 border-t border-(--ui-stroke-tertiary) py-3 first:border-t-0">
       <button className="grid min-w-0 flex-1 gap-1 text-left" onClick={onEdit} type="button">
         <span className="flex min-w-0 items-center gap-2">
-          <span className="truncate font-mono text-[length:var(--conversation-text-font-size)] font-medium text-foreground">
+          <span className="truncate font-mono text-[0.8125rem] font-medium text-foreground">
             {route.name}
           </span>
           {isDefault && <Pill tone="primary">{r.defaultBadge}</Pill>}
         </span>
-        <span className="text-[length:var(--conversation-caption-font-size)] leading-(--conversation-caption-line-height) text-(--ui-text-secondary)">
+        <span className="text-xs leading-5 text-(--ui-text-secondary)">
           {route.description}
         </span>
-        <span className="truncate font-mono text-[0.68rem] text-(--ui-text-tertiary)">{facts.join(' · ')}</span>
+        <span className="truncate font-mono text-[0.6875rem] text-(--ui-text-tertiary)">{facts.join(' · ')}</span>
       </button>
       <ActionsMenu
         ariaLabel={r.routeActions(route.name)}

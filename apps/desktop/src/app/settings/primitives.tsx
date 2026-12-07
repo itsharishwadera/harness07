@@ -10,6 +10,7 @@ import type { IconComponent } from '@/lib/icons'
 import { cn } from '@/lib/utils'
 
 import { PAGE_INSET_X } from '../layout-constants'
+import { useOverlayDialog } from '../overlays/overlay-view'
 
 // The settings shell owns page titles; embedded callers retain their headings.
 export const SettingsBreadcrumbContext = createContext(false)
@@ -17,9 +18,11 @@ export const SettingsBreadcrumbContext = createContext(false)
 // `bare` drops the page gutters + tall bottom pad for embedding in a tighter
 // surface (e.g. the boot-failure recovery card owns its own padding).
 export function SettingsContent({ children, bare = false }: { children: ReactNode; bare?: boolean }) {
+  const dialog = useOverlayDialog()
+
   return (
     <section className="min-h-0 overflow-hidden">
-      <div className={cn('h-full min-h-0 overflow-y-auto', bare ? 'px-5 pb-6' : cn('pb-20', PAGE_INSET_X))}>
+      <div className={cn('h-full min-h-0 overflow-y-auto', bare ? 'px-5 pb-6' : dialog ? 'px-2 pb-8' : cn('pb-20', PAGE_INSET_X))}>
         {children}
       </div>
     </section>
@@ -52,7 +55,6 @@ export function Pill({
 
 export function SectionHeading({
   aside,
-  icon: Icon,
   meta,
   page = false,
   title
@@ -60,6 +62,7 @@ export function SectionHeading({
   // Right-aligned trailing content on the heading row (e.g. a compact status +
   // action), so a single-item section needn't repeat its own label as a row.
   aside?: ReactNode
+  // Named by callers for the nav and search index; the heading itself shows no icon.
   icon: IconComponent
   meta?: string
   page?: boolean
@@ -72,11 +75,18 @@ export function SectionHeading({
     return null
   }
 
+  // Settings names its sections the way Claude Code's window does: a plain
+  // semibold title above the rows, no icon.
   return (
-    <div className="mb-2.5 flex items-center gap-2 pt-2 text-[length:var(--conversation-text-font-size)] font-medium">
+    <div
+      className={cn(
+        'flex items-center gap-2',
+        page ? 'mb-1 pt-2 text-[0.9375rem] font-semibold' : 'mb-1 pt-6 text-[0.9375rem] font-semibold text-foreground'
+      )}
+      data-slot="settings-section-heading"
+    >
       {showTitle && (
         <>
-          <Icon className="size-4 shrink-0 text-muted-foreground" />
           <span>{title}</span>
         </>
       )}
@@ -103,7 +113,7 @@ export function SettingsSection({
   title: string
 }) {
   return (
-    <section className="mb-6">
+    <section className="mb-2">
       <SectionHeading aside={aside} icon={icon} meta={meta} title={title} />
       {children}
     </section>
@@ -124,7 +134,7 @@ export function NavLink({
   return (
     <Button
       className={cn(
-        'flex min-h-7 w-full justify-start gap-2 rounded-md px-2 text-left text-[length:var(--conversation-text-font-size)] transition',
+        'flex min-h-7 w-full justify-start gap-2 rounded-md px-2 text-left text-[0.8125rem] transition',
         active
           ? 'bg-(--ui-bg-tertiary) text-foreground'
           : 'text-(--ui-text-secondary) hover:bg-(--chrome-action-hover) hover:text-foreground'
@@ -176,19 +186,19 @@ export function ListRow({
     // Container-queried, not viewport-queried: the label/control split keys on
     // the row's own pane width, so a narrow detail column (messaging, split
     // views) stacks instead of squishing the label against minmax(15rem,…).
-    <div className={cn('@container', className)} data-tour={dataTour} id={id}>
+    <div className={cn('@container', className)} data-slot="settings-row" data-tour={dataTour} id={id}>
       <div className={cn('grid gap-3 py-3', !wide && [LIST_ROW_COLUMNS, '@2xl:items-center'])}>
         <div className="min-w-0">
-          <div className="flex items-center justify-between gap-3 text-[length:var(--conversation-text-font-size)] font-medium text-foreground">
+          <div className="flex items-center justify-between gap-3 text-[0.875rem] text-foreground">
             <span className="min-w-0">{title}</span>
             {wide && action && <div className="flex shrink-0 items-center gap-2">{action}</div>}
           </div>
           {description && (
-            <div className="mt-1 text-[length:var(--conversation-caption-font-size)] leading-(--conversation-caption-line-height) text-(--ui-text-tertiary)">
+            <div className="mt-0.5 text-[0.8125rem] leading-5 text-muted-foreground">
               {description}
             </div>
           )}
-          {hint && <div className="mt-1 block font-mono text-[0.68rem] text-muted-foreground/45">{hint}</div>}
+          {hint && <div className="mt-1 block font-mono text-[0.6875rem] text-muted-foreground/60">{hint}</div>}
           {below}
         </div>
         {!wide && action && (

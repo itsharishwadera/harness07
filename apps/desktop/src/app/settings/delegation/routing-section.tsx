@@ -60,7 +60,7 @@ export function DelegationRoutingSection({ scope }: { scope: ProfileScope }) {
   return (
     <>
       <SettingsSection icon={GitFork} title={r.title}>
-        <p className="mb-3 text-[length:var(--conversation-caption-font-size)] text-(--ui-text-tertiary)">{r.intro}</p>
+        <p className="mb-3 text-xs text-(--ui-text-tertiary)">{r.intro}</p>
         {routing ? (
           <RoutingBody routing={routing} scope={scope} />
         ) : query.isError ? (
@@ -198,7 +198,7 @@ function ModeOption({ routing, mode, selected, blocked, available, onChoose }: M
           <span className="flex flex-wrap items-center gap-2">
             <span
               className={cn(
-                'text-[length:var(--conversation-text-font-size)] font-medium',
+                'text-[0.8125rem] font-medium',
                 available || selected ? 'text-foreground' : 'text-(--ui-text-secondary)'
               )}
             >
@@ -212,7 +212,7 @@ function ModeOption({ routing, mode, selected, blocked, available, onChoose }: M
               </Pill>
             )}
           </span>
-          <span className="text-[length:var(--conversation-caption-font-size)] leading-(--conversation-caption-line-height) text-(--ui-text-tertiary)">
+          <span className="text-xs leading-5 text-(--ui-text-tertiary)">
             {copy.description}
           </span>
         </span>
@@ -234,8 +234,8 @@ function BlockedBanner({ message, action, scope }: { message: string; action?: R
     >
       <AlertTriangle className="mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-300" />
       <div className="grid min-w-0 flex-1 basis-64 gap-0.5">
-        <span className="text-[length:var(--conversation-text-font-size)] font-medium text-foreground">{message}</span>
-        <span className="text-[length:var(--conversation-caption-font-size)] leading-(--conversation-caption-line-height) text-(--ui-text-secondary)">
+        <span className="text-[0.8125rem] font-medium text-foreground">{message}</span>
+        <span className="text-xs leading-5 text-(--ui-text-secondary)">
           {r.blockedDetail}
         </span>
       </div>

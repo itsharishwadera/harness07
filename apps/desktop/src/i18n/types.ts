@@ -2908,6 +2908,16 @@ export interface Translations extends NoticeTranslations {
     noFilterMatches: string
     projects: SidebarProjectsTranslations
     newSessionIn: (label: string) => string
+    accountMenu: {
+      docs: string
+      feedback: string
+      help: string
+      label: string
+      language: string
+      settings: string
+      shortcuts: string
+      usage: string
+    }
     newSessionMenu: { chooseFolder: string; label: string; startIn: string }
     showMoreIn: (count: number, label: string) => string
     loading: string

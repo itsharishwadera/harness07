@@ -496,13 +496,13 @@ export function SettingsView({ onClose, onConfigSaved, onMainModelChanged }: Set
   const searchCombo = bindingsFor('nav.commandPalette')[0]
   const paletteOpen = useStore($commandPaletteOpen)
 
-  const searchPill = (
+  // Looks like a field, opens the settings search palette.
+  const searchField = (
     <button
       className={cn(
-        'flex h-(--titlebar-control-height) items-center gap-1.5 rounded-full border border-(--ui-stroke-secondary) bg-(--ui-chat-surface-background) px-2.5 text-(--ui-text-tertiary) shadow-sm transition-all duration-200 ease-out hover:text-foreground motion-reduce:transition-none',
-        paletteOpen && 'pointer-events-none scale-110 opacity-0'
+        'flex h-8 w-full items-center gap-2 rounded-lg bg-(--ui-bg-tertiary) px-2.5 text-left text-(--ui-text-tertiary) transition-colors hover:text-foreground',
+        paletteOpen && 'pointer-events-none opacity-0'
       )}
-      data-glass-opaque=""
       onClick={() => {
         triggerHaptic('open')
         openCommandPalettePage('settings')
@@ -510,8 +510,8 @@ export function SettingsView({ onClose, onConfigSaved, onMainModelChanged }: Set
       tabIndex={paletteOpen ? -1 : undefined}
       type="button"
     >
-      <Search className="size-3" />
-      <span className="text-xs">{t.settings.search.pill}</span>
+      <Search className="size-4 shrink-0" />
+      <span className="min-w-0 flex-1 truncate text-[0.875rem]">{t.settings.search.pill}</span>
       {searchCombo && <KbdCombo combo={searchCombo} size="sm" variant="ghost" />}
     </button>
   )
@@ -589,9 +589,9 @@ export function SettingsView({ onClose, onConfigSaved, onMainModelChanged }: Set
   )
 
   return (
-    <OverlayView closeLabel={t.settings.closeSettings} edgeBadge={searchPill} fullPage onClose={onClose}>
+    <OverlayView closeLabel={t.settings.closeSettings} dialogTitle={t.commandCenter.settings} onClose={onClose}>
       <OverlaySplitLayout>
-        <OverlayNav footer={navFooter} groups={navGroups} />
+        <OverlayNav footer={navFooter} groups={navGroups} header={searchField} />
 
         <OverlayMain className="px-0 pb-0">
           <SettingsBreadcrumbContext.Provider value>

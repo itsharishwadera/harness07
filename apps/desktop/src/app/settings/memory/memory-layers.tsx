@@ -62,7 +62,7 @@ export function memoryProviderRows(
 function ProviderName({ m, row }: { m: MemoryLayersTranslations; row: null | ProviderRow }) {
   if (!row) {
     return (
-      <span className="text-[length:var(--conversation-text-font-size)] text-(--ui-text-secondary)">
+      <span className="text-[0.8125rem] text-(--ui-text-secondary)">
         {m.noProvider}
       </span>
     )
@@ -70,7 +70,7 @@ function ProviderName({ m, row }: { m: MemoryLayersTranslations; row: null | Pro
 
   return (
     <span className="flex min-w-0 items-center gap-2">
-      <span className="truncate font-mono text-[length:var(--conversation-text-font-size)]">{row.name}</span>
+      <span className="truncate font-mono text-[0.8125rem]">{row.name}</span>
       {row.status ? <Pill tone={STATUS_TONE[row.status]}>{m.status[row.status]}</Pill> : null}
     </span>
   )

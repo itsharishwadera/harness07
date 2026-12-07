@@ -9,7 +9,7 @@ import { cn } from '@/lib/utils'
 
 import { PAGE_MAX_W } from '../layout-constants'
 
-import { OVERLAY_TOP_CLEARANCE } from './overlay-view'
+import { OVERLAY_TOP_CLEARANCE, useOverlayDialog } from './overlay-view'
 
 // The wide rail and the narrow dropdown swap at exactly the width where
 // OverlaySplitLayout drops to a single column, so the rail never stacks.
@@ -51,6 +51,8 @@ interface OverlayNavItemProps {
 }
 
 export function OverlaySplitLayout({ children, className }: OverlaySplitLayoutProps) {
+  const dialog = useOverlayDialog()
+
   return (
     <div
       className={cn(
@@ -58,6 +60,7 @@ export function OverlaySplitLayout({ children, className }: OverlaySplitLayoutPr
         // an explicit template the grid's default align-content:stretch splits the
         // height evenly across the two rows, shoving the content to mid-screen.
         'grid h-full min-h-0 flex-1 grid-cols-[13rem_minmax(0,1fr)] overflow-hidden bg-transparent max-[47.5rem]:grid-cols-1 max-[47.5rem]:grid-rows-[auto_minmax(0,1fr)]',
+        dialog && 'grid-cols-[14.5rem_minmax(0,1fr)]',
         className
       )}
     >
@@ -67,6 +70,8 @@ export function OverlaySplitLayout({ children, className }: OverlaySplitLayoutPr
 }
 
 export function OverlaySidebar({ children, className }: OverlaySidebarProps) {
+  const dialog = useOverlayDialog()
+
   return (
     <aside
       className={cn(
@@ -75,7 +80,7 @@ export function OverlaySidebar({ children, className }: OverlaySidebarProps) {
         // as a Panel header) instead of main's taller X-clearance. The bg still
         // fills from the card's top edge, so there's no gap above the sidebar.
         'flex min-h-0 flex-col gap-0.5 overflow-y-auto bg-(--ui-sidebar-surface-background) px-2.5 pb-3',
-        OVERLAY_TOP_CLEARANCE,
+        dialog ? 'border-r border-(--ui-stroke-tertiary) bg-transparent px-3 pt-3' : OVERLAY_TOP_CLEARANCE,
         className
       )}
       // Every overlay's left nav (settings, cron, profiles, agents) answers to
@@ -89,6 +94,8 @@ export function OverlaySidebar({ children, className }: OverlaySidebarProps) {
 }
 
 export function OverlayMain({ children, className }: OverlayMainProps) {
+  const dialog = useOverlayDialog()
+
   return (
     <main
       className={cn(
@@ -101,6 +108,8 @@ export function OverlayMain({ children, className }: OverlayMainProps) {
         // shared page gutter). Narrow top drops toward the OverlayNav bar.
         'mx-auto flex min-h-0 w-full flex-1 flex-col overflow-hidden bg-transparent pb-2 pt-[calc((var(--titlebar-height)/2+1rem)*2/3)] max-[47.5rem]:pt-[calc(0.5rem*2/3)] px-[clamp(0.8333rem,2.6667vw,2.6667rem)]',
         PAGE_MAX_W,
+        // A window has its own header: content starts right under it.
+        dialog && 'max-w-none pt-5 max-[47.5rem]:pt-3',
         className
       )}
     >
@@ -121,6 +130,8 @@ export const OverlayNavItem = memo(function OverlayNavItem({
   onClick,
   trailing
 }: OverlayNavItemProps) {
+  const dialog = useOverlayDialog()
+
   return (
     <button
       aria-current={current ? 'page' : undefined}
@@ -137,7 +148,9 @@ export const OverlayNavItem = memo(function OverlayNavItem({
             : 'border-transparent bg-transparent text-(--ui-text-tertiary) hover:bg-(--chrome-action-hover) hover:text-foreground'
           : active
             ? 'border-(--ui-stroke-tertiary) bg-(--ui-bg-tertiary) text-foreground'
-            : 'border-transparent bg-transparent text-(--ui-text-secondary) hover:bg-(--chrome-action-hover) hover:text-foreground'
+            : 'border-transparent bg-transparent text-(--ui-text-secondary) hover:bg-(--chrome-action-hover) hover:text-foreground',
+        dialog && 'h-8 gap-2.5 rounded-lg border-transparent px-2.5 text-[0.875rem]',
+        dialog && !nested && !active && 'text-foreground'
       )}
       // Names the row by its own id, so a tour can address one link
       // (`[data-tour="nav-models"]`) instead of guessing at nth-child.
@@ -186,8 +199,18 @@ export interface OverlayNavGroup extends OverlayNavLink {
 // dropdown in PageSearchShell), so every OverlaySplitLayout pane degrades the
 // same way instead of stacking its whole sidebar. Drop it in as the first
 // child of an OverlaySplitLayout, before OverlayMain.
-export function OverlayNav({ footer, groups }: { footer?: ReactNode; groups: OverlayNavGroup[] }) {
+export function OverlayNav({
+  footer,
+  groups,
+  header
+}: {
+  footer?: ReactNode
+  groups: OverlayNavGroup[]
+  /** Pinned above the links (Settings' search field). */
+  header?: ReactNode
+}) {
   const { t } = useI18n()
+  const dialog = useOverlayDialog()
   const navId = useId()
   const [disclosures, setDisclosures] = useState<Record<string, boolean>>({})
   const activeGroup = groups.find(group => group.active)
@@ -216,6 +239,7 @@ export function OverlayNav({ footer, groups }: { footer?: ReactNode; groups: Ove
   return (
     <>
       <OverlaySidebar className={RAIL_HIDDEN}>
+        {header && <div className="mb-2 shrink-0">{header}</div>}
         {groups.map(group => {
           const hasChildren = Boolean(group.children?.length)
           const expanded = disclosures[group.id] ?? group.active
@@ -223,7 +247,12 @@ export function OverlayNav({ footer, groups }: { footer?: ReactNode; groups: Ove
 
           return (
             <Fragment key={group.id}>
-              {group.gapBefore && <div aria-hidden className="h-2" />}
+              {group.gapBefore &&
+                (dialog ? (
+                  <div aria-hidden className="mx-2.5 my-2 h-px shrink-0 bg-(--ui-stroke-tertiary)" />
+                ) : (
+                  <div aria-hidden className="h-2" />
+                ))}
               <div className="relative">
                 <OverlayNavItem
                   active={group.active}

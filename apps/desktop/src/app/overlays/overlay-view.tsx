@@ -1,4 +1,4 @@
-import { type CSSProperties, type ReactNode, useEffect } from 'react'
+import { createContext, type CSSProperties, type ReactNode, useContext, useEffect } from 'react'
 
 import { TITLEBAR_HEIGHT } from '@/app/shell/titlebar'
 import { TitlebarIcon } from '@/app/shell/titlebar-icon'
@@ -16,6 +16,14 @@ import { cn } from '@/lib/utils'
 // Main content sits *under* the X (top-right) and keeps its own taller pad.
 export const OVERLAY_TOP_CLEARANCE = 'pt-[calc(var(--titlebar-height)/2-0.4375rem)]'
 
+// True inside a dialog-style overlay (Settings): the split layout drops its
+// titlebar clearance and page gutters, since the window has its own header.
+const OverlayDialogContext = createContext(false)
+
+export function useOverlayDialog(): boolean {
+  return useContext(OverlayDialogContext)
+}
+
 interface OverlayViewProps {
   children: ReactNode
   onClose: () => void
@@ -25,9 +33,9 @@ interface OverlayViewProps {
    *  the border half-in half-out (e.g. the Settings search pill). Rendered
    *  beside the card, not inside it — the card clips its own overflow. */
   edgeBadge?: ReactNode
-  /** Fill the window as a page of its own (Claude Code's Settings) instead of
-   *  a card over the dimmed app. */
-  fullPage?: boolean
+  /** Open as a centred window with this title in its own header bar
+   *  (Settings), instead of a card filling the dimmed app. */
+  dialogTitle?: string
   headerContent?: ReactNode
   rootClassName?: string
   /** Controls rendered on the close button's row, to its left. They ride the
@@ -41,7 +49,7 @@ export function OverlayView({
   closeLabel = translateNow('common.close'),
   contentClassName,
   edgeBadge,
-  fullPage = false,
+  dialogTitle,
   headerContent,
   rootClassName,
   titlebarActions
@@ -75,21 +83,63 @@ export function OverlayView({
     }
   }, [onClose])
 
+  if (dialogTitle) {
+    return (
+      <div
+        className="fixed inset-0 z-50 grid place-items-center bg-black/30 p-6 backdrop-blur-[0.0625rem]"
+        data-overlay-surface=""
+        onClick={event => {
+          if (event.target === event.currentTarget) {
+            closeOverlay()
+          }
+        }}
+        role="presentation"
+        style={{ '--titlebar-height': `${TITLEBAR_HEIGHT}px` } as CSSProperties}
+      >
+        <div
+          aria-label={dialogTitle}
+          aria-modal
+          className={cn(
+            'relative flex h-[min(42rem,100%)] w-[min(64rem,100%)] min-h-0 flex-col overflow-hidden rounded-2xl border border-(--ui-stroke-secondary) bg-(--ui-chat-surface-background) shadow-2xl',
+            rootClassName
+          )}
+          data-glass-raised=""
+          role="dialog"
+        >
+          <div className="flex h-12 shrink-0 items-center justify-between gap-3 border-b border-(--ui-stroke-tertiary) pr-2.5 pl-5">
+            <h2 className="text-[0.9375rem] font-semibold text-foreground">{dialogTitle}</h2>
+            <div className="flex items-center gap-1.5">
+              {titlebarActions}
+              <Button
+                aria-label={closeLabel}
+                className="text-(--ui-text-tertiary) hover:bg-(--chrome-action-hover) hover:text-foreground"
+                onClick={closeOverlay}
+                size="icon-sm"
+                variant="ghost"
+              >
+                <TitlebarIcon name="close" />
+              </Button>
+            </div>
+          </div>
+          <OverlayDialogContext.Provider value>
+            <div className={cn('flex min-h-0 flex-1 flex-col', contentClassName)}>{children}</div>
+          </OverlayDialogContext.Provider>
+        </div>
+      </div>
+    )
+  }
+
   return (
     <div
       className={cn(
         'fixed inset-0 z-50',
-        fullPage
-          ? 'bg-(--ui-chat-surface-background)'
-          : [
-              'bg-black/22 backdrop-blur-[0.125rem]',
-              // Equidistant inset on every side. The top value is driven by the
-              // titlebar height so the card clears the OS traffic-lights
-              // vertically; since the card top already sits below them, the left
-              // needs no extra inset — all sides equal, ~full-width at any size.
-              'p-[calc(var(--titlebar-height)+0.625rem)]',
-              'sm:p-[calc(var(--titlebar-height)+0.875rem)]'
-            ]
+        'bg-black/22 backdrop-blur-[0.125rem]',
+        // Equidistant inset on every side. The top value is driven by the
+        // titlebar height so the card clears the OS traffic-lights
+        // vertically; since the card top already sits below them, the left
+        // needs no extra inset — all sides equal, ~full-width at any size.
+        'p-[calc(var(--titlebar-height)+0.625rem)]',
+        'sm:p-[calc(var(--titlebar-height)+0.875rem)]'
       )}
       // Every OverlayView-based overlay (settings, command-center, agents, cron,
       // profiles, star map, …) covers the chat while the composer stays mounted
@@ -114,8 +164,7 @@ export function OverlayView({
       <div className="relative h-full min-h-0">
         <div
           className={cn(
-            'relative flex h-full min-h-0 flex-col overflow-hidden bg-(--ui-chat-surface-background)',
-            !fullPage && 'rounded-xl border border-(--ui-stroke-secondary) shadow-md',
+            'relative flex h-full min-h-0 flex-col overflow-hidden rounded-xl border border-(--ui-stroke-secondary) bg-(--ui-chat-surface-background) shadow-md',
             rootClassName
           )}
           // Marks the card as a RAISED surface for window glass: while the field
@@ -148,31 +197,14 @@ export function OverlayView({
           {/* No top padding here: the split-layout columns own their own
               titlebar clearance so their backgrounds run flush to the card top
               (otherwise the card surface shows as a gap above the sidebar). */}
-          <div
-            className={cn(
-              'min-h-0 flex flex-1 flex-col',
-              // A page starts under the window's own titlebar row.
-              fullPage && 'border-t border-(--ui-stroke-tertiary) mt-(--titlebar-height)',
-              contentClassName
-            )}
-          >
-            {children}
-          </div>
+          <div className={cn('min-h-0 flex flex-1 flex-col', contentClassName)}>{children}</div>
         </div>
 
         {/* Sibling of the card, not a child: the card clips its own overflow
             (rounded corners), and the badge deliberately straddles the top
             border — half above, half below. */}
         {edgeBadge && (
-          <div
-            className={cn(
-              'absolute left-1/2 z-20 -translate-x-1/2 -translate-y-1/2',
-              // A page has no top border to straddle: the badge sits in the titlebar row.
-              fullPage ? 'top-[calc(0.1875rem+var(--titlebar-height)/2)] [-webkit-app-region:no-drag]' : 'top-0'
-            )}
-          >
-            {edgeBadge}
-          </div>
+          <div className="absolute top-0 left-1/2 z-20 -translate-x-1/2 -translate-y-1/2">{edgeBadge}</div>
         )}
       </div>
     </div>

@@ -18,7 +18,7 @@ import {
   skipsDesktopHalf
 } from './plugin-install-run'
 
-const CAPTION = 'text-[length:var(--conversation-caption-font-size)]'
+const CAPTION = 'text-xs'
 
 export interface PinState {
   value: string
@@ -162,7 +162,7 @@ export function PluginInstallDetails(props: PluginInstallDetailsProps) {
   const agent = !probe?.ok || installComponents(request, probe).agent
 
   return (
-    <dl className="grid gap-3 rounded-lg border border-(--ui-stroke-tertiary) bg-(--ui-bg-quinary) px-3 py-2.5">
+    <dl className="grid gap-3 rounded-xl border border-(--ui-stroke-secondary) bg-(--ui-bg-quinary) px-3 py-2.5">
       <SourceRow copy={copy} repo={request.repo} />
       <VersionRow agent={agent} busy={busy} copy={copy} pin={props.pin} request={request} />
       <ContentsRow copy={copy} probe={probe} profile={profile} remote={props.remote} request={request} />

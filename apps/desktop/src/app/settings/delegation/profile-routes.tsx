@@ -31,11 +31,11 @@ export function ProfileRoutesEditor({ scope, routes, profiles }: ProfileRoutesEd
   return (
     <section data-slot="delegation-profile-routes">
       <SectionHeading icon={Users} title={r.profileRoutesTitle} />
-      <p className="text-[length:var(--conversation-caption-font-size)] text-(--ui-text-tertiary)">
+      <p className="text-xs text-(--ui-text-tertiary)">
         {r.profileRoutesHint}
       </p>
       {profiles.length === 0 ? (
-        <p className="py-3 text-[length:var(--conversation-caption-font-size)] text-(--ui-text-tertiary)">
+        <p className="py-3 text-xs text-(--ui-text-tertiary)">
           {r.profileEmpty}
         </p>
       ) : (
@@ -101,7 +101,7 @@ function ProfileRow({
     <li className="grid min-h-12 grid-cols-[minmax(8rem,12rem)_minmax(0,1fr)_auto] items-center gap-3 border-t border-(--ui-stroke-tertiary) py-2 first:border-t-0">
       <label className="flex min-w-0 items-center gap-2.5" htmlFor={id}>
         <Checkbox checked={checked} id={id} onCheckedChange={value => onToggle(value === true)} />
-        <span className="truncate text-[length:var(--conversation-text-font-size)] text-foreground">{label}</span>
+        <span className="truncate text-[0.8125rem] text-foreground">{label}</span>
       </label>
       {checked ? (
         <Input

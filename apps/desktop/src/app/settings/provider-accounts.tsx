@@ -87,7 +87,7 @@ export function ProviderAccounts({
   return (
     <div className="-mt-1 mb-1 ml-3 grid gap-0.5 border-l border-border/70 pl-3" data-slot="provider-accounts">
       {entries.length > 0 && (
-        <p className="pt-1 text-[0.7rem] font-medium text-(--ui-text-tertiary)">{copy.accountsTitle(entries.length)}</p>
+        <p className="pt-1 text-[0.6875rem] font-medium text-(--ui-text-tertiary)">{copy.accountsTitle(entries.length)}</p>
       )}
       {entries.map(entry => {
         const status = statusLabel(entry)
@@ -95,12 +95,12 @@ export function ProviderAccounts({
         return (
           <div className="group/account flex min-w-0 items-center gap-2 rounded-[6px] px-2 py-1" key={entry.id}>
             <span className="min-w-0 truncate text-xs font-medium text-foreground/90">{entry.label}</span>
-            <span className="shrink-0 text-[0.68rem] text-muted-foreground">
+            <span className="shrink-0 text-[0.6875rem] text-muted-foreground">
               {entry.auth_type === 'oauth' ? copy.accountSubscription : copy.accountApiKey}
               {entry.token_preview ? ` · ${entry.token_preview}` : ''}
             </span>
             {status && (
-              <span className={cn('shrink-0 text-[0.68rem] font-medium', STATUS_TONE[entry.last_status ?? ''])}>
+              <span className={cn('shrink-0 text-[0.6875rem] font-medium', STATUS_TONE[entry.last_status ?? ''])}>
                 {status}
               </span>
             )}
@@ -130,9 +130,9 @@ export function ProviderAccounts({
           {copy.addAccount}
         </Button>
       ) : (
-        <p className="px-2 py-1 text-[0.68rem] text-muted-foreground">{copy.addAccountCommand(command)}</p>
+        <p className="px-2 py-1 text-[0.6875rem] text-muted-foreground">{copy.addAccountCommand(command)}</p>
       )}
-      {entries.length > 1 && <p className="px-2 pb-1 text-[0.68rem] text-muted-foreground/80">{copy.accountsRotate}</p>}
+      {entries.length > 1 && <p className="px-2 pb-1 text-[0.6875rem] text-muted-foreground/80">{copy.accountsRotate}</p>}
     </div>
   )
 }

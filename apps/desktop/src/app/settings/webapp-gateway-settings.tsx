@@ -93,7 +93,7 @@ export function WebappGatewaySettings({ embedded }: { embedded: boolean }) {
           title={g.webappHostTitle}
         />
       ) : null}
-      <p className="mt-2 max-w-2xl text-[length:var(--conversation-caption-font-size)] leading-(--conversation-caption-line-height) text-(--ui-text-tertiary)">
+      <p className="mt-2 max-w-2xl text-xs leading-5 text-(--ui-text-tertiary)">
         {g.webappHostDesc}
       </p>
       <ConnectionsRegistrySection />
