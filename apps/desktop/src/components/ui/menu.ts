@@ -1,3 +1,5 @@
+import { sectionHeaderClass, surfaceShadowClass } from '@/components/ui/design'
+
 // The one floating-list look. DropdownMenu, Select, and every Popover + cmdk
 // picker (`<PopoverContent variant="menu">` + `<Command variant="menu">`) paint
 // through these, so a list reads the same wherever it opens. Change the menu
@@ -6,8 +8,7 @@
 // `dt-portal-scrollbar` reproduces the thin themed scrollbar from
 // `.scrollbar-dt` for portaled overlays (Radix renders under document.body,
 // outside #root's scope). See styles.css.
-export const menuSurfaceClass =
-  'dt-portal-scrollbar rounded-xl border border-(--ui-stroke-secondary) bg-[color-mix(in_srgb,var(--ui-bg-elevated)_96%,transparent)] p-1.5 text-[0.8125rem] text-popover-foreground shadow-[0_8px_30px_rgba(0,0,0,0.08),0_1px_3px_rgba(0,0,0,0.06)] dark:shadow-[0_8px_30px_rgba(0,0,0,0.35),0_1px_3px_rgba(0,0,0,0.25)] backdrop-blur-md'
+export const menuSurfaceClass = `dt-portal-scrollbar rounded-xl border border-(--ui-stroke-secondary) bg-[color-mix(in_srgb,var(--ui-bg-elevated)_96%,transparent)] p-1.5 text-[0.8125rem] text-popover-foreground ${surfaceShadowClass} backdrop-blur-md`
 
 export const menuMotionClass =
   'data-[side=bottom]:slide-in-from-top-1 data-[side=left]:slide-in-from-right-1 data-[side=right]:slide-in-from-left-1 data-[side=top]:slide-in-from-bottom-1 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95'
@@ -21,8 +22,7 @@ export const menuItemClass =
 export const menuItemFocusClass = 'focus:bg-(--ui-control-active-background) focus:text-foreground'
 
 // Section header, as in the account usage popover: small, uppercase, muted.
-export const menuLabelClass =
-  'px-2.5 pt-2 pb-1 text-[0.6875rem] font-medium tracking-wide text-muted-foreground uppercase'
+export const menuLabelClass = `px-2.5 pt-2 pb-1 ${sectionHeaderClass}`
 
 // A filter field at the top of a menu, above a divider.
 export const menuSearchInputClass =

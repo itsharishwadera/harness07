@@ -56,7 +56,7 @@ export function Progress({
       aria-valuemax={100}
       aria-valuemin={0}
       aria-valuenow={indeterminate ? undefined : pct}
-      className={cn('relative w-full overflow-hidden rounded-full bg-muted', TRACK_HEIGHT[size], className)}
+      className={cn('relative w-full overflow-hidden rounded-full bg-(--ui-bg-tertiary)', TRACK_HEIGHT[size], className)}
       data-slot="progress"
       role="progressbar"
       {...props}

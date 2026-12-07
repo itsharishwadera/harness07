@@ -2,6 +2,7 @@ import { cva, type VariantProps } from 'class-variance-authority'
 import { Popover as PopoverPrimitive } from 'radix-ui'
 import * as React from 'react'
 
+import { surfaceShadowClass } from '@/components/ui/design'
 import { usePopoverPortalContainer } from '@/components/ui/dialog-portal-context'
 import { menuSurfaceClass } from '@/components/ui/menu'
 import { cn } from '@/lib/utils'
@@ -26,8 +27,10 @@ const popoverContentVariants = cva(
     variants: {
       variant: {
         // Themed glass surface, viewport-aware (Radix flips/shifts off edges).
-        default:
-          'border border-(--ui-stroke-secondary) bg-(--popover-surface) text-popover-foreground shadow-[0_8px_30px_rgba(0,0,0,0.08),0_1px_3px_rgba(0,0,0,0.06)] dark:shadow-[0_8px_30px_rgba(0,0,0,0.35),0_1px_3px_rgba(0,0,0,0.25)] backdrop-blur-md [--popover-surface:color-mix(in_srgb,var(--ui-bg-elevated)_92%,transparent)]',
+        default: cn(
+          'border border-(--ui-stroke-secondary) bg-(--popover-surface) text-popover-foreground backdrop-blur-md [--popover-surface:color-mix(in_srgb,var(--ui-bg-elevated)_92%,transparent)]',
+          surfaceShadowClass
+        ),
         // Solid accent. For a surface that has to read as the app SPEAKING
         // rather than as chrome the user opened — it is loud on purpose, so
         // it earns its place by being rare. No border: at full-strength fill

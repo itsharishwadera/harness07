@@ -4,6 +4,7 @@ import { useMutation, useQuery } from '@tanstack/react-query'
 
 import { preferCredentialPoolEntry } from '@/api/config'
 import { Button } from '@/components/ui/button'
+import { CardSection, Hint, Row } from '@/components/ui/card'
 import { useI18n } from '@/i18n'
 import { openExternalLink } from '@/lib/external-link'
 import { ArrowUpRight } from '@/lib/icons'
@@ -163,21 +164,23 @@ function WindowRow({ window }: { window: ProviderUsageWindow }) {
   const resetMs = window.resets_at ? Date.parse(window.resets_at) : NaN
 
   return (
-    <div className="grid gap-1.5" data-slot="account-usage-window">
-      <div className="flex items-baseline justify-between gap-3">
-        <span className="min-w-0 truncate text-foreground">{copy.windowLabels[window.label] ?? window.label}</span>
-        <span className="shrink-0 text-muted-foreground">
+    <Row
+      data-slot="account-usage-window"
+      label={copy.windowLabels[window.label] ?? window.label}
+      meta={
+        <>
           {Number.isFinite(resetMs) && <span className="mr-2">{resetText(resetMs, copy)}</span>}
-          <span className="tabular-nums">{formatPercentUsed(percent / 100)}</span>
-        </span>
-      </div>
+          {formatPercentUsed(percent / 100)}
+        </>
+      }
+    >
       <div className="h-1 w-full overflow-hidden rounded-full bg-(--ui-bg-tertiary)">
         <div
           className={cn('h-full rounded-full transition-[width] duration-500', TONE_BAR[usageTone(percent)])}
           style={{ width: `${Math.max(1, percent)}%` }}
         />
       </div>
-    </div>
+    </Row>
   )
 }
 
@@ -263,10 +266,7 @@ export function AccountUsagePanel({ usage }: { usage: AccountUsage }) {
       )}
 
       {others.length > 0 && (
-        <div className="grid gap-0.5 border-t border-border/60 pt-3">
-          <p className="pb-1 text-[0.6875rem] font-medium tracking-wide text-muted-foreground uppercase">
-            {copy.otherAccounts}
-          </p>
+        <CardSection label={copy.otherAccounts}>
           {others.map(account => (
             <AccountRow
               account={account}
@@ -276,10 +276,8 @@ export function AccountUsagePanel({ usage }: { usage: AccountUsage }) {
               switching={usage.preferPending}
             />
           ))}
-          <p className="pt-1 text-[0.6875rem] text-muted-foreground">
-            {usage.preferError ? copy.switchFailed : copy.switchNote}
-          </p>
-        </div>
+          <Hint className="pt-1">{usage.preferError ? copy.switchFailed : copy.switchNote}</Hint>
+        </CardSection>
       )}
     </div>
   )

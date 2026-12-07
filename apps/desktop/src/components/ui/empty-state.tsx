@@ -16,7 +16,7 @@ export function EmptyState({
   return (
     <div className={cn('grid min-h-48 place-items-center text-center', className)}>
       <div>
-        <div className="text-sm font-medium">{title}</div>
+        <div className="text-[0.8125rem] font-medium">{title}</div>
         {description && <div className="mt-1 text-xs text-muted-foreground">{description}</div>}
       </div>
     </div>
