@@ -1,6 +1,8 @@
 import shared from '../../eslint.config.shared.mjs'
 import globals from 'globals'
 
+import designTokens from './eslint-rules/design-tokens.mjs'
+
 export default [
   ...shared,
   {
@@ -54,6 +56,14 @@ export default [
         }
       ]
     }
+  },
+  {
+    // One design: text sizes and section labels come from src/components/ui/design.ts.
+    // Existing drift is baselined per file in eslint-rules/design-tokens-baseline.json and may only shrink.
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: ['src/**/*.test.{ts,tsx}'],
+    plugins: { harness07: designTokens },
+    rules: { 'harness07/design-tokens': 'error' }
   },
   {
     // Ban mirroring reactive values into refs via useEffect — the "atom-mirrored
