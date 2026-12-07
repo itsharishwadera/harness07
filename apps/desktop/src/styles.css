@@ -511,7 +511,7 @@
     --composer-shell-pad-block-end: 0.625rem;
     --message-text-indent: 0.75rem;
     --conversation-text-base-size: 1rem;
-    --conversation-tool-base-size: 0.8125rem;
+    --conversation-tool-base-size: 0.875rem;
     --conversation-caption-base-size: 0.8125rem;
     --conversation-base-line-height: 1.625rem;
     --conversation-caption-base-line-height: 1.25rem;
@@ -531,9 +531,9 @@
     /* Tight gap between tool rows inside a single action group, so a back-to-back
        run still reads as one cohesive sequence. */
     --tool-row-gap: 0.375rem;
-    /* Resting opacity of a disclosure caret — invisible until hover, except
-       where a surface opts into a faint hint of the affordance. */
-    --disclosure-caret-rest: 0;
+    /* Resting opacity of a disclosure caret: a summary line ("Ran 2 commands ›")
+       shows that it opens without waiting for a hover. */
+    --disclosure-caret-rest: 0.7;
     /* Paragraph spacing — vertical gap between prose paragraphs, both inside a
        markdown block and between consecutive prose parts. Single knob; tweak
        freely. */
@@ -2380,7 +2380,7 @@ body.guest-pointer-lock :is(webview, iframe) {
 [data-slot='aui_assistant-message-content'] [data-conversation-scaffold],
 [data-slot='aui_background-result'] [data-conversation-scaffold],
 [data-slot='aui_background-resume'] {
-  opacity: 0.67;
+  opacity: 0.85;
   transition: opacity 120ms ease-out;
 }
 
@@ -2498,14 +2498,6 @@ body.guest-pointer-lock :is(webview, iframe) {
    next to it, and adjacent margins collapse rather than stacking. */
 [data-slot='aui_assistant-message-content'] > [data-tool-row][data-file-edit] {
   margin-block: var(--turn-block-gap);
-}
-
-/* Thinking headers carry a faint resting caret. A run of them is the one place
-   the affordance isn't otherwise discoverable — every other disclosure sits in
-   a row you're already reaching for. The scaffold fade multiplies this, so the
-   painted value lands well under the number here. */
-[data-slot='aui_thinking-disclosure'] {
-  --disclosure-caret-rest: 0.4;
 }
 
 /* A streaming turn is sealed into several assistant bubbles as it goes
