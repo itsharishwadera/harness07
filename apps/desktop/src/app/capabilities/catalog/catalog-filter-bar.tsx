@@ -2,6 +2,7 @@ import { IconCategory, IconDatabase, IconFilter2, IconRosetteDiscountCheck } fro
 import { type ReactNode, useId, useState } from 'react'
 
 import { Button } from '@/components/ui/button'
+import { sectionHeaderClass } from '@/components/ui/design'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { SegmentedControl } from '@/components/ui/segmented-control'
 import { useI18n } from '@/i18n'
@@ -80,7 +81,7 @@ export function CatalogFilterBar(props: CatalogFilterBarProps) {
           </Button>
         )}
         <div className="catalog-filter-trigger">
-          <span className="text-[0.625rem] font-medium uppercase tracking-wider text-(--ui-text-tertiary)" id={`${panelId}-label`}>{c.filters}{activeCount > 0 && ` · ${activeCount}`}</span>
+          <span className={sectionHeaderClass} id={`${panelId}-label`}>{c.filters}{activeCount > 0 && ` · ${activeCount}`}</span>
           <Popover onOpenChange={setExpanded} open={expanded}>
             <PopoverTrigger asChild>
               <Button aria-labelledby={`${panelId}-label`} size="icon-xs" variant={expanded ? 'default' : 'secondary'}>

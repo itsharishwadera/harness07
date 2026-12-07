@@ -84,7 +84,7 @@ export function AddServerDialog({ controller, onOpenChange, open, profile }: Add
         fitContent
       >
         <header className="flex shrink-0 items-center border-b border-(--ui-stroke-tertiary) px-5 py-3">
-          <DialogTitle className="text-base font-semibold">{copy.title}</DialogTitle>
+          <DialogTitle className="text-[0.9375rem] font-semibold">{copy.title}</DialogTitle>
         </header>
         <DialogDescription className="sr-only">{copy.hint}</DialogDescription>
 

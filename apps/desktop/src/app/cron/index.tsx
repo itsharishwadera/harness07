@@ -920,7 +920,7 @@ function CronJobDetail({
       <header className="space-y-3">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex min-w-0 flex-wrap items-center gap-2">
-            <h3 className="text-[0.95rem] font-semibold tracking-tight text-foreground">{jobTitle(job)}</h3>
+            <h3 className="text-[0.9375rem] font-semibold tracking-tight text-foreground">{jobTitle(job)}</h3>
             {scriptOnly && <PanelPill tone="muted">{c.scriptBadge}</PanelPill>}
             <PanelPill tone={STATE_TONE[state] ?? 'muted'}>{c.states[state] ?? state}</PanelPill>
           </div>
@@ -957,7 +957,7 @@ function CronJobDetail({
         <LastCancelledNote c={c} reason={runLive ? null : jobLastCancelReason(job)} />
 
         {job.last_error ? (
-          <div className="space-y-1.5 rounded bg-destructive/10 p-2 text-[0.7rem] text-destructive">
+          <div className="space-y-1.5 rounded bg-destructive/10 p-2 text-xs text-destructive">
             <div className="flex items-start gap-1.5">
               <AlertTriangle className="mt-px size-3 shrink-0" />
               <span className="min-w-0 break-words" title={job.last_error}>
@@ -1150,7 +1150,7 @@ function CronJobRuns({
                 <Codicon name="loading" size="0.75rem" spinning />
                 <span className="truncate">{c.queuedRun}</span>
               </span>
-              <span className="shrink-0 text-[0.62rem] text-muted-foreground/55 tabular-nums">
+              <span className="shrink-0 text-[0.6875rem] text-muted-foreground/55 tabular-nums">
                 {formatRunTime(pendingRunAt / 1000)}
               </span>
             </div>
@@ -1163,7 +1163,7 @@ function CronJobRuns({
                 <span className="truncate text-foreground/85">
                   {run.title?.trim() || run.preview?.trim() || run.id}
                 </span>
-                <span className="shrink-0 text-[0.62rem] text-muted-foreground/55 tabular-nums">
+                <span className="shrink-0 text-[0.6875rem] text-muted-foreground/55 tabular-nums">
                   {formatRunTime(run.last_active || run.started_at)}
                 </span>
               </div>
@@ -1179,7 +1179,7 @@ function CronJobRuns({
                 <span className="truncate text-foreground/85">
                   {run.title?.trim() || run.preview?.trim() || run.id}
                 </span>
-                <span className="shrink-0 text-[0.62rem] text-muted-foreground/55 tabular-nums">
+                <span className="shrink-0 text-[0.6875rem] text-muted-foreground/55 tabular-nums">
                   {formatRunTime(run.last_active || run.started_at)}
                 </span>
               </button>
@@ -1230,7 +1230,7 @@ export function DeliverCheckboxes({
   return (
     <div
       aria-labelledby={`${id}-label`}
-      className="grid gap-2 rounded-md border border-input px-3 py-2.5"
+      className="grid gap-2 rounded-xl border border-(--ui-stroke-secondary) px-3 py-2.5"
       id={id}
       role="group"
     >

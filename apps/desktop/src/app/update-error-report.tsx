@@ -89,7 +89,7 @@ export function UpdateErrorReport({ log, message }: { log: readonly string[]; me
           {t.errors.sendDiagnostics}
         </Button>
       ) : report.phase === 'consent' || report.phase === 'uploading' ? (
-        <div className="grid gap-2 rounded-md border border-border/70 px-3 py-2" ref={reportRef}>
+        <div className="grid gap-2 rounded-xl border border-(--ui-stroke-secondary) px-3 py-2" ref={reportRef}>
           <p className="text-[0.6875rem] leading-4 text-muted-foreground">{copy.privacyNotice}</p>
           <div className="flex justify-end gap-2">
             <Button onClick={dismissSendDiagnostics} size="sm" variant="ghost">

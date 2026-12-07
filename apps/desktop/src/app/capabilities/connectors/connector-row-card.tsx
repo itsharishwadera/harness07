@@ -80,10 +80,10 @@ export function ConnectorRowCard({
   return (
     <div
       className={cn(
-        'relative flex items-center gap-3 rounded-lg border p-3 transition-colors duration-500 hover:transition-none',
+        'relative flex items-center gap-3 rounded-xl border p-3 transition-colors duration-500 hover:transition-none',
         selected
           ? 'border-(--theme-primary) bg-(--ui-row-active-background)'
-          : 'border-(--ui-stroke-quaternary) bg-(--ui-bg-elevated) hover:bg-(--chrome-action-hover)'
+          : 'border-(--ui-stroke-secondary) bg-(--ui-bg-elevated) hover:bg-(--chrome-action-hover)'
       )}
       data-connector={card.slug}
       data-slot="connector-row-card"
@@ -209,10 +209,10 @@ function AccountSummary({ card }: { card: ConnectorCardModel }) {
 
 function SecondLine({ card, reason }: { card: ConnectorCardModel; reason?: string }) {
   if (reason) {
-    return <p className={cn('truncate text-[0.72rem]', REASON_TONE[card.state])}>{reason}</p>
+    return <p className={cn('truncate text-xs', REASON_TONE[card.state])}>{reason}</p>
   }
 
   return card.description ? (
-    <p className="line-clamp-2 text-[0.72rem] leading-snug text-(--ui-text-secondary)">{card.description}</p>
+    <p className="line-clamp-2 text-xs leading-snug text-(--ui-text-secondary)">{card.description}</p>
   ) : null
 }

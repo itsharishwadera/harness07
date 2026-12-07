@@ -69,7 +69,7 @@ export function CatalogRating({ entry }: { entry: CatalogEntry }) {
 
   if ((entry.usage ?? 0) > 0) {
     return (
-      <span className="flex shrink-0 items-center gap-0.5 text-[0.65rem] text-(--ui-text-tertiary)" title={t.skills.usageCount(entry.usage!)}>
+      <span className="flex shrink-0 items-center gap-0.5 text-[0.6875rem] text-(--ui-text-tertiary)" title={t.skills.usageCount(entry.usage!)}>
         <Codicon name="pulse" size="0.65rem" />
         {compactNumber(entry.usage!)}
       </span>
@@ -79,7 +79,7 @@ export function CatalogRating({ entry }: { entry: CatalogEntry }) {
   if (entry.stars === null || entry.stars <= 0) {return null}
 
   return (
-    <span className="flex shrink-0 items-center gap-0.5 text-[0.65rem] text-(--ui-text-tertiary)">
+    <span className="flex shrink-0 items-center gap-0.5 text-[0.6875rem] text-(--ui-text-tertiary)">
       <Codicon name="star-full" size="0.65rem" />
       {compactNumber(entry.stars)}
     </span>
@@ -189,7 +189,7 @@ export function CatalogMetadata({ entry, onCategory, onTag, onSearch, onOpen, li
         </span>
       )}
       {commands.length > 0 && (
-        <span className="truncate font-mono text-[0.65rem] text-(--ui-text-tertiary)" data-catalog-commands>
+        <span className="truncate font-mono text-[0.6875rem] text-(--ui-text-tertiary)" data-catalog-commands>
           {commands.join('  ')}
         </span>
       )}
@@ -210,7 +210,7 @@ export function CatalogDates({ entry }: { entry: CatalogEntry }) {
   }
 
   return (
-    <span className="flex flex-wrap gap-x-2 gap-y-1 text-[0.65rem] text-(--ui-text-tertiary)">
+    <span className="flex flex-wrap gap-x-2 gap-y-1 text-[0.6875rem] text-(--ui-text-tertiary)">
       {dates.map(({ label, value }) => (
         <time dateTime={value} key={label} title={fmtDateTime.format(Date.parse(value))}>
           {label} {relativeTime(Date.parse(value))}

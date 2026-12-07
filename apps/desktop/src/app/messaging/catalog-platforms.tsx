@@ -38,7 +38,7 @@ function BadgePill({ badge }: { badge: MessagingCatalogPlatform['badge'] }) {
   const { t } = useI18n()
 
   return (
-    <span className="inline-flex h-5 shrink-0 items-center rounded-full bg-primary/10 px-2 text-[0.68rem] font-medium text-primary">
+    <span className="inline-flex h-5 shrink-0 items-center rounded-full bg-primary/10 px-2 text-[0.6875rem] font-medium text-primary">
       {t.messaging.catalog.badges[badge]}
     </span>
   )
