@@ -233,13 +233,13 @@ export function ProjectDialog() {
           <div className="flex flex-col gap-1.5">
             <span className="text-[0.6875rem] font-medium text-(--ui-text-tertiary)">{p.foldersLabel}</span>
             {folders.length === 0 ? (
-              <span className="text-[0.75rem] text-(--ui-text-quaternary)">{p.noFolders}</span>
+              <span className="text-xs text-(--ui-text-quaternary)">{p.noFolders}</span>
             ) : (
               <ul className="flex flex-col gap-1">
                 {folders.map((folder, index) => (
                   <li
                     className={cn(
-                      'flex items-center gap-2 rounded-md bg-(--ui-control-hover-background) px-2 py-1 text-[0.75rem]'
+                      'flex items-center gap-2 rounded-md bg-(--ui-control-hover-background) px-2 py-1 text-xs'
                     )}
                     key={folder}
                   >
@@ -248,7 +248,7 @@ export function ProjectDialog() {
                       {folder}
                     </span>
                     {index === 0 && (
-                      <span className="shrink-0 text-[0.625rem] uppercase text-(--ui-text-quaternary)">
+                      <span className="shrink-0 text-[0.6875rem] uppercase text-(--ui-text-quaternary)">
                         {p.primaryBadge}
                       </span>
                     )}

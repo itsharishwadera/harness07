@@ -62,7 +62,7 @@ export function SidebarAccountRow() {
         >
           <span
             aria-hidden
-            className="grid size-6 shrink-0 place-items-center rounded-full bg-primary text-[0.75rem] font-medium text-primary-foreground uppercase"
+            className="grid size-6 shrink-0 place-items-center rounded-full bg-primary text-xs font-medium text-primary-foreground uppercase"
           >
             {name.charAt(0)}
           </span>

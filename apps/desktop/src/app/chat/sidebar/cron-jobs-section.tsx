@@ -335,7 +335,7 @@ function CronJobSidebarRow({
                     type="button"
                   >
                     {busy ? (
-                      <GlyphSpinner ariaLabel={c.triggerNow} className="text-[0.75rem]" />
+                      <GlyphSpinner ariaLabel={c.triggerNow} className="text-xs" />
                     ) : (
                       <Codicon name="zap" size="0.75rem" />
                     )}
@@ -457,7 +457,7 @@ function CronJobSidebarRuns({
     <div className="mb-1 ml-[1.375rem] flex flex-col gap-px">
       {runs === null ? (
         <div className="flex items-center gap-1.5 py-1 pl-1 text-[0.6875rem] text-(--ui-text-tertiary)">
-          <GlyphSpinner ariaLabel={c.loading} className="text-[0.75rem]" />
+          <GlyphSpinner ariaLabel={c.loading} className="text-xs" />
         </div>
       ) : runs.length === 0 ? (
         <div className="py-1 pl-1 text-[0.6875rem] text-(--ui-text-tertiary)">{c.noRuns}</div>

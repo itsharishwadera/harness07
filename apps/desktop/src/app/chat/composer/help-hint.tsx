@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 
+import { sectionHeaderClass } from '@/components/ui/design'
 import { KbdCombo } from '@/components/ui/kbd'
 import { useI18n } from '@/i18n'
 
@@ -47,7 +48,7 @@ export function HelpHint() {
 function Section({ children, title }: { children: ReactNode; title: string }) {
   return (
     <div className="grid gap-0.5 pt-0.5">
-      <p className="px-2.5 pb-0.5 pt-1 text-[0.65rem] font-medium uppercase tracking-wide text-muted-foreground/75">
+      <p className={`px-2.5 pt-1 pb-0.5 ${sectionHeaderClass}`}>
         {title}
       </p>
       {children}

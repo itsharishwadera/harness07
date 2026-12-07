@@ -3,6 +3,7 @@ import { Fragment, useEffect, useRef } from 'react'
 
 import { referenceKind, referenceStyle } from '@/components/assistant-ui/reference-kinds'
 import { Codicon } from '@/components/ui/codicon'
+import { sectionHeaderClass } from '@/components/ui/design'
 import { GlyphSpinner } from '@/components/ui/glyph-spinner'
 import { Tip } from '@/components/ui/tooltip'
 import { useI18n } from '@/i18n'
@@ -50,7 +51,7 @@ const ROW_CLASS = [
 ].join(' ')
 
 const GROUP_HEADER_CLASS =
-  'select-none px-2 pb-0.5 text-[0.625rem] font-semibold uppercase tracking-wider text-(--ui-text-tertiary)'
+  `select-none px-2 pb-0.5 ${sectionHeaderClass}`
 
 interface ComposerTriggerPopoverProps {
   activeIndex: number

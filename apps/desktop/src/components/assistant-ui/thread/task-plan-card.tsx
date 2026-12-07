@@ -63,7 +63,7 @@ function StepGlyph({ live, status }: { live: boolean; status: TodoItem['status']
     return (
       <GlyphSpinner
         ariaLabel={t.statusStack.running}
-        className="text-[0.9rem] leading-none text-foreground/80"
+        className="text-[0.875rem] leading-none text-foreground/80"
         spinner="braille"
       />
     )
@@ -95,7 +95,7 @@ export const TaskPlanCard: FC = memo(function TaskPlanCard() {
   return (
     <div
       aria-label={t.statusStack.todos(done, counted.length)}
-      className="my-2 ml-(--message-text-indent) max-w-[46rem] rounded-xl border border-border/70 bg-card/40 px-3.5 py-2.5"
+      className="my-2 ml-(--message-text-indent) max-w-[46rem] rounded-xl border border-(--ui-stroke-secondary) bg-card/40 px-3.5 py-2.5"
       data-slot="aui_task-plan-card"
       role="list"
     >
