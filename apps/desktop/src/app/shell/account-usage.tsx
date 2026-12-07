@@ -254,7 +254,7 @@ export function AccountUsagePanel({ usage }: { usage: AccountUsage }) {
       </div>
 
       {inUse && accounts.length > 1 && (
-        <p className="-mt-2 truncate text-[0.75rem] text-muted-foreground">
+        <p className="-mt-2 truncate text-xs text-muted-foreground">
           {accountName(inUse, accounts.indexOf(inUse), copy.accountN)}
         </p>
       )}

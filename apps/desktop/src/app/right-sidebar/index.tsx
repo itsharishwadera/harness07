@@ -5,6 +5,7 @@ import { TreeSkeleton } from '@/components/chat/skeletons'
 import { ErrorBoundary } from '@/components/error-boundary'
 import { Button } from '@/components/ui/button'
 import { Codicon } from '@/components/ui/codicon'
+import { sectionHeaderClass } from '@/components/ui/design'
 import { Tip } from '@/components/ui/tooltip'
 import { useDelayedTrue } from '@/hooks/use-delayed-true'
 import { useI18n } from '@/i18n'
@@ -304,7 +305,7 @@ function FileTreeBody({
         <EmptyState body={r.unreadableBody(error)} title={r.unreadableTitle} />
         {onRetry && (
           <button
-            className="text-[0.68rem] font-medium text-muted-foreground transition hover:text-foreground"
+            className="text-[0.6875rem] font-medium text-muted-foreground transition hover:text-foreground"
             onClick={onRetry}
             type="button"
           >
@@ -329,7 +330,7 @@ function FileTreeBody({
         <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-2 px-4 text-center">
           <EmptyState body={r.treeErrorBody} title={r.treeErrorTitle} />
           <button
-            className="text-[0.68rem] font-medium text-muted-foreground transition hover:text-foreground"
+            className="text-[0.6875rem] font-medium text-muted-foreground transition hover:text-foreground"
             onClick={reset}
             type="button"
           >
@@ -381,9 +382,9 @@ export function EmptyState({ body, title }: { body: string; title?: string }) {
   return (
     <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-1 px-4 text-center">
       {title && (
-        <div className="text-[0.7rem] font-semibold uppercase tracking-[0.07em] text-muted-foreground/75">{title}</div>
+        <div className={sectionHeaderClass}>{title}</div>
       )}
-      <div className="text-[0.68rem] leading-relaxed text-muted-foreground/65">{body}</div>
+      <div className="text-[0.6875rem] leading-relaxed text-muted-foreground/65">{body}</div>
     </div>
   )
 }

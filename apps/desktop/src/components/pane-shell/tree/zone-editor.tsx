@@ -21,6 +21,7 @@ import { atom } from 'nanostores'
 import { type PointerEvent as ReactPointerEvent, useCallback, useEffect, useRef, useState } from 'react'
 
 import { Button } from '@/components/ui/button'
+import { sectionHeaderClass } from '@/components/ui/design'
 import { Input } from '@/components/ui/input'
 import { registry } from '@/contrib/registry'
 import { useI18n } from '@/i18n'
@@ -469,7 +470,7 @@ export function ZoneEditor() {
             >
               {/* Quiet zone tag — the app's small-caps label voice, not a
                   billboard number. */}
-              <span className="select-none text-[0.64rem] font-semibold uppercase tracking-[0.16em] text-(--ui-text-tertiary)">
+              <span className={`select-none ${sectionHeaderClass}`}>
                 {t.zones.zoneTag(zone.index + 1)}
               </span>
             </div>

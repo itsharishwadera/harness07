@@ -128,7 +128,7 @@ export function PetPalettePage({ search, onGenerate }: PetPalettePageProps) {
                 <span className="flex items-center gap-1.5">
                   <span className="truncate font-medium">{pet.displayName}</span>
                   {pet.generated && (
-                    <span className="shrink-0 rounded-full bg-primary/15 px-1.5 py-px text-[0.625rem] font-medium text-primary">
+                    <span className="shrink-0 rounded-full bg-primary/15 px-1.5 py-px text-[0.6875rem] font-medium text-primary">
                       {copy.generatedTag}
                     </span>
                   )}

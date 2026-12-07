@@ -13,6 +13,7 @@ import { type ReactNode, useState } from 'react'
 
 import { Button } from '@/components/ui/button'
 import { Codicon } from '@/components/ui/codicon'
+import { sectionHeaderClass } from '@/components/ui/design'
 import { Input } from '@/components/ui/input'
 import { useContributions } from '@/contrib/react/use-contributions'
 import type { Contribution } from '@/contrib/types'
@@ -81,7 +82,7 @@ export function TreeThumbnail({ node, resting }: { node: LayoutNode; resting: Re
 /** Small-caps section heading — the app's SidebarPanelLabel voice. */
 function PickerSectionLabel({ children }: { children: ReactNode }) {
   return (
-    <span className="text-[0.6rem] font-semibold uppercase tracking-[0.16em] text-(--ui-text-quaternary)">
+    <span className={sectionHeaderClass}>
       {children}
     </span>
   )
@@ -109,7 +110,7 @@ function PresetCard({ preset }: { preset: Contribution }) {
           <TreeThumbnail node={tree} resting={layoutPresetResting(preset.id)} />
         </div>
         <span
-          className={cn('truncate text-[0.68rem] font-medium', active ? 'text-foreground' : 'text-muted-foreground/80')}
+          className={cn('truncate text-[0.6875rem] font-medium', active ? 'text-foreground' : 'text-muted-foreground/80')}
         >
           {preset.title ?? preset.id}
         </span>
@@ -150,10 +151,10 @@ function ModeCard({ mode }: { mode: InterfaceMode }) {
       onClick={() => setInterfaceMode(mode)}
       type="button"
     >
-      <span className={cn('text-[0.68rem] font-medium', active ? 'text-foreground' : 'text-muted-foreground/80')}>
+      <span className={cn('text-[0.6875rem] font-medium', active ? 'text-foreground' : 'text-muted-foreground/80')}>
         {copy.label}
       </span>
-      <span className="text-[0.62rem] leading-snug text-(--ui-text-tertiary)">{copy.description}</span>
+      <span className="text-[0.6875rem] leading-snug text-(--ui-text-tertiary)">{copy.description}</span>
     </button>
   )
 }
@@ -193,7 +194,7 @@ export function LayoutPicker() {
             <ModeCard key={mode} mode={mode} />
           ))}
         </div>
-        <p className="text-[0.62rem] text-(--ui-text-quaternary)">{t.interfaceMode.hint}</p>
+        <p className="text-[0.6875rem] text-(--ui-text-quaternary)">{t.interfaceMode.hint}</p>
       </section>
 
       <section className="flex flex-col gap-2">

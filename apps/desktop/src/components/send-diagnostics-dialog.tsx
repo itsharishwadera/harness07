@@ -102,7 +102,7 @@ export function SendDiagnosticsHost() {
               <DialogDescription className="text-left">{copy.doneDescription}</DialogDescription>
             </DialogHeader>
             <DiagnosticsLinkRow result={state.result} />
-            <div className="text-[0.8rem] text-(--ui-text-secondary)">{copy.handoffLead}</div>
+            <div className="text-[0.8125rem] text-(--ui-text-secondary)">{copy.handoffLead}</div>
             <div className="flex flex-wrap gap-1.5">
               {SUPPORT_LINKS.map(link => (
                 <Button key={link.key} onClick={() => openExternalLink(link.url)} size="sm" variant="outline">
@@ -135,7 +135,7 @@ export function DiagnosticsLinkRow({ result }: { result?: SendDiagnosticsResult 
 
   return (
     <div
-      className="flex min-w-0 items-center gap-2 rounded-md border border-(--ui-stroke-tertiary) px-3 py-2"
+      className="flex min-w-0 items-center gap-2 rounded-xl border border-(--ui-stroke-secondary) px-3 py-2"
       data-selectable-text="true"
     >
       {result.viewUrl ? (
@@ -145,7 +145,7 @@ export function DiagnosticsLinkRow({ result }: { result?: SendDiagnosticsResult 
         // clips the paint — selection and copy still carry the full URL.
         // `native` because the in-app preview pane would open BEHIND a modal.
         <ExternalLinkAnchor
-          className="min-w-0 flex-1 truncate font-mono text-[0.78rem] text-(--ui-text-secondary)"
+          className="min-w-0 flex-1 truncate font-mono text-[0.8125rem] text-(--ui-text-secondary)"
           href={result.viewUrl}
           native
           title={result.viewUrl}
@@ -153,7 +153,7 @@ export function DiagnosticsLinkRow({ result }: { result?: SendDiagnosticsResult 
           {result.viewUrl}
         </ExternalLinkAnchor>
       ) : (
-        <code className="min-w-0 flex-1 truncate text-[0.78rem] text-(--ui-text-secondary)">
+        <code className="min-w-0 flex-1 truncate text-[0.8125rem] text-(--ui-text-secondary)">
           {copy.uploadIdFallback(result.uploadId ?? '')}
         </code>
       )}
