@@ -14,6 +14,7 @@ import type { Contribution } from '@/contrib/types'
 
 import type { GroupNode, LayoutNode } from '../model'
 import { allPaneIds } from '../model'
+import { panelZoneWidth } from '../panel-menu'
 
 import type { FloatingAnchor } from './floating-rect'
 
@@ -261,7 +262,7 @@ export function fixedTrackSize(node: LayoutNode, axis: 'row' | 'column', ctx: Tr
 
     const declared = (id: string) => {
       const sizing = (ctx.paneFor(id)?.data ?? {}) as PaneSizing
-      const css = (axis === 'row' ? sizing.width : sizing.height) ?? null
+      const css = (axis === 'row' ? (sizing.width && panelWidth) || sizing.width : sizing.height) ?? null
       const override = ctx.overrides[id]?.[overrideKey]
 
       // An override only refines a pane that DECLARES a size along this axis
@@ -284,6 +285,8 @@ export function fixedTrackSize(node: LayoutNode, axis: 'row' | 'column', ctx: Tr
     //    dropping a size-less pane (the terminal has height but no width)
     //    into the 237px files sidebar must not balloon it to a flex track.
     const ids = shownPaneIds(node, ctx)
+    // A tool panel (the Side panel) sizes as the panel, not as its widest sidebar tenant.
+    const panelWidth = axis === 'row' ? panelZoneWidth(ids) : null
     const sizes = ids.map(declared)
     const declaredSizes = sizes.filter((size): size is string => size !== null)
 

@@ -19,6 +19,7 @@ import { $paneStates, type PaneStateSnapshot, setPaneHeightOverride, setPaneWidt
 import { $layoutEditMode, $layoutEditRevealsHidden } from '../../edit-mode'
 import type { LayoutNode, SplitNode } from '../model'
 import { allPaneIds } from '../model'
+import { panelZoneWidth } from '../panel-menu'
 import {
   $collapsedTreeSides,
   $hiddenTreePanes,
@@ -168,8 +169,13 @@ export function TreeSplit({
 
     const shownIds = shownPaneIds(child, trackCtx)
 
+    // A tool panel is wider than any sidebar tenant's cap; it keeps only their floors.
+    const panel = horizontal && panelZoneWidth(shownIds) !== null
+
     if (shownIds.length <= 1) {
-      return (paneFor(shownIds[0])?.data as PaneSizing | undefined) ?? null
+      const data = (paneFor(shownIds[0])?.data as PaneSizing | undefined) ?? null
+
+      return data && panel ? { ...data, maxWidth: undefined } : data
     }
 
     // STACKS aggregate floors with largest-tenant semantics (the zone's track
@@ -187,7 +193,7 @@ export function TreeSplit({
 
     return {
       minWidth: cssMax(all.map(s => s.minWidth)),
-      maxWidth: cap(s => s.maxWidth),
+      maxWidth: panel ? undefined : cap(s => s.maxWidth),
       minHeight: cssMax(all.map(s => s.minHeight)),
       maxHeight: cap(s => s.maxHeight)
     }

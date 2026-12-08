@@ -98,6 +98,8 @@ function shortcutFor(actionId: string): string | undefined {
 export function registerSidePanelMenu() {
   return registerPanelAdd({
     appliesTo: paneIds => paneIds.some(isPanelTenant),
+    // Claude Code opens its side panel at half the window.
+    width: '50vw',
     items: () => [
       {
         id: 'browser',
