@@ -100,7 +100,7 @@ export function OverlayView({
           aria-label={dialogTitle}
           aria-modal
           className={cn(
-            'relative flex h-[min(42rem,100%)] w-[min(64rem,100%)] min-h-0 flex-col overflow-hidden rounded-2xl border border-(--ui-stroke-secondary) bg-(--ui-chat-surface-background) shadow-2xl',
+            'relative flex h-[min(50rem,100%)] w-[min(64rem,100%)] min-h-0 flex-col overflow-hidden rounded-[1rem] border border-(--ui-stroke-secondary) bg-(--ui-chat-surface-background) shadow-2xl',
             rootClassName
           )}
           data-glass-raised=""

@@ -41,7 +41,7 @@ export function UsagePill({ disabled }: { disabled: boolean }) {
           <Button
             aria-label={label}
             className={cn(
-              'size-(--composer-control-size) shrink-0 rounded-md p-0 text-(--ui-text-tertiary)',
+              'size-(--composer-control-size) shrink-0 rounded-[0.5rem] p-0 text-(--ui-text-tertiary)',
               'hover:bg-(--chrome-action-hover) hover:text-foreground'
             )}
             data-testid="usage-pill"

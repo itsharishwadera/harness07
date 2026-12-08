@@ -114,7 +114,7 @@ export function renderActionItem(
       {iconNode ?? (icon ? <Codicon name={icon} size="0.875rem" /> : null)}
       {typeof label === 'string' ? <span>{label}</span> : label}
       {shortcut && (
-        <kbd aria-hidden="true" className="ml-auto pl-4 font-sans text-xs text-(--ui-text-quaternary)">{shortcut}</kbd>
+        <kbd aria-hidden="true" className="ml-auto pl-4 font-sans text-[0.8125rem] text-(--ui-text-tertiary)">{shortcut}</kbd>
       )}
     </kit.Item>
   )

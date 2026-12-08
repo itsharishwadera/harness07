@@ -17,7 +17,7 @@ import { cn } from '@/lib/utils'
 // full-width, square, and compact so the highlight spans the whole surface.
 // Reuse these instead of re-deriving per menu so every searchable/compact menu
 // reads identically.
-export const dropdownMenuRow = 'gap-2.5 rounded-none px-2.5 py-1.5 text-[0.8125rem]'
+export const dropdownMenuRow = 'gap-2.5 rounded-none px-2.5 py-1.5 text-[0.875rem]'
 export const dropdownMenuSectionLabel = menuLabelClass
 
 // Keys that must reach Radix's menu handler (navigation/close). Everything else
@@ -400,7 +400,7 @@ function DropdownMenuSeparator({ className, ...props }: React.ComponentProps<typ
 function DropdownMenuShortcut({ className, ...props }: React.ComponentProps<'span'>) {
   return (
     <span
-      className={cn('ml-auto text-xs tracking-widest text-muted-foreground', className)}
+      className={cn('ml-auto pl-4 text-[0.8125rem] text-(--ui-text-tertiary)', className)}
       data-slot="dropdown-menu-shortcut"
       {...props}
     />

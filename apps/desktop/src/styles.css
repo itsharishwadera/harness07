@@ -1482,8 +1482,6 @@ button {
   border-top: 1px solid var(--ui-stroke-tertiary);
 }
 
-[data-slot='dropdown-menu-content'],
-[data-slot='select-content'],
 [data-slot='dialog-content'],
 [data-slot='thread-timeline-popover'] {
   border-color: var(--ui-stroke-secondary);
@@ -1491,6 +1489,33 @@ button {
   box-shadow: var(--shadow-md);
   backdrop-filter: blur(0.75rem) saturate(1.08);
   -webkit-backdrop-filter: blur(0.75rem) saturate(1.08);
+}
+
+/* Menus, as Claude Code's: an opaque sheet with a soft two-layer drop shadow and no outline;
+   dark themes keep a hairline, where a shadow alone is lost. */
+[data-slot='dropdown-menu-content'],
+[data-slot='dropdown-menu-sub-content'],
+[data-slot='context-menu-content'],
+[data-slot='context-menu-sub-content'],
+[data-slot='select-content'] {
+  border-color: transparent;
+  background: var(--ui-bg-elevated);
+  box-shadow:
+    0 8px 24px rgb(0 0 0 / 0.12),
+    0 2px 6px rgb(0 0 0 / 0.08);
+}
+
+:is(.dark *):is(
+    [data-slot='dropdown-menu-content'],
+    [data-slot='dropdown-menu-sub-content'],
+    [data-slot='context-menu-content'],
+    [data-slot='context-menu-sub-content'],
+    [data-slot='select-content']
+  ) {
+  border-color: var(--ui-stroke-secondary);
+  box-shadow:
+    0 8px 24px rgb(0 0 0 / 0.4),
+    0 2px 6px rgb(0 0 0 / 0.3);
 }
 
 /* Invisible dialog shells (the image lightbox). The rule above paints the
@@ -1507,7 +1532,7 @@ button {
 [data-slot='dropdown-menu-item']:focus,
 [data-slot='dropdown-menu-checkbox-item']:focus,
 [data-slot='dropdown-menu-radio-item']:focus {
-  background: var(--ui-bg-tertiary);
+  background: var(--ui-control-active-background);
   color: var(--ui-text-primary);
 }
 
