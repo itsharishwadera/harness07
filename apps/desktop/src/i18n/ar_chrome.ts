@@ -95,6 +95,7 @@ export const arChrome = {
       'workspace.openFolder': 'فتح مجلد كمشروع',
       'composer.focus': 'التركيز على المحرّر',
       'composer.modelPicker': 'فتح منتقي النموذج',
+      'composer.attachFiles': 'إضافة ملفات أو صور',
       'composer.voice': 'بدء / إيقاف المحادثة الصوتية',
       'composer.dictate': 'بدء / إيقاف الإملاء',
       'composer.reasoningUp': 'رفع مستوى التفكير',

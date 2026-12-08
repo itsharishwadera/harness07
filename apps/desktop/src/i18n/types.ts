@@ -3804,6 +3804,10 @@ export interface Translations extends NoticeTranslations {
         signInAgain: string
         switchNote: string
         switchFailed: string
+        onPace: string
+        nearLimit: string
+        used: (percent: string) => string
+        dismissWarning: string
         windowLabels: Record<string, string>
       }
       systemResources: {

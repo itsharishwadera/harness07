@@ -132,11 +132,12 @@ export function ComposerControls({
       voiceStatus={voiceStatus}
     />
   ) : (
-    // One mic in the row; hovering it fans the other voice toggles out of it.
+    // One mic in the row; hovering it fans the other voice controls out of it.
     <VoiceFan
       autoSpeak={autoSpeak}
       disabled={disabled}
       onDictate={onDictate}
+      onStartConversation={conversation.onStart}
       onToggleAutoSpeak={onToggleAutoSpeak}
       state={state}
       voiceStatus={voiceStatus}
@@ -182,7 +183,11 @@ export function ComposerControls({
         </Tip>
       ) : null}
       {showVoicePrimary ? (
-        <StartVoiceButton disabled={disabled} label={c.startVoice} onStart={conversation.onStart} />
+        // Unfolded, an empty composer shows the mic alone (Claude Code's), its
+        // fan starting a conversation; the folded bar keeps the one-press start.
+        foldedVoice ? (
+          <StartVoiceButton disabled={disabled} label={c.startVoice} onStart={conversation.onStart} />
+        ) : null
       ) : (
         <Tip
           label={

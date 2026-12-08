@@ -614,6 +614,7 @@ export const esOverrides = {
       'workspace.openFolder': 'Abrir carpeta como proyecto',
       'composer.focus': 'Enfocar compositor',
       'composer.modelPicker': 'Abrir selector de modelo',
+      'composer.attachFiles': 'Añadir archivos o fotos',
       'composer.voice': 'Iniciar / detener conversación por voz',
       'composer.reasoningUp': 'Subir nivel de razonamiento',
       'composer.reasoningDown': 'Bajar nivel de razonamiento',

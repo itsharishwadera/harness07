@@ -1,3 +1,4 @@
+import { useStore } from '@nanostores/react'
 import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 
@@ -10,6 +11,7 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
+  DropdownMenuShortcut,
   DropdownMenuSub,
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
@@ -28,7 +30,9 @@ import {
   Plug,
   Slash
 } from '@/lib/icons'
+import { formatCombo } from '@/lib/keybinds/combo'
 import { cn } from '@/lib/utils'
+import { $bindings, bindingsFor } from '@/store/keybinds'
 
 import { useComposerAttachmentProviders } from './contrib'
 import { GHOST_ICON_BTN } from './controls'
@@ -48,6 +52,7 @@ export function ContextMenu({
 }: ContextMenuProps) {
   const { t } = useI18n()
   const c = t.composer
+  const attachCombo = bindingsFor('composer.attachFiles', useStore($bindings))[0]
   // Prompt snippets used to be a Radix submenu. That submenu didn't open
   // reliably when the parent menu was positioned at the bottom of the
   // window (composer "+" anchor), so we promoted it to a real Dialog —
@@ -95,7 +100,12 @@ export function ContextMenu({
           sideOffset={6}
         >
           {/* Claude Code's three: attach, the slash palette, plugins; the rest under More. */}
-          <ContextMenuItem disabled={!onPickFiles} icon={Paperclip} onSelect={onPickFiles}>
+          <ContextMenuItem
+            disabled={!onPickFiles}
+            icon={Paperclip}
+            onSelect={onPickFiles}
+            shortcut={attachCombo && formatCombo(attachCombo)}
+          >
             {c.addFilesOrPhotos}
           </ContextMenuItem>
           <ContextMenuItem icon={Slash} onSelect={() => (slashPending.current = true)}>
@@ -192,11 +202,12 @@ function PromptSnippetsDialog({ onInsertText, onOpenChange, open }: PromptSnippe
   )
 }
 
-export function ContextMenuItem({ children, disabled, icon: Icon, onSelect }: ContextMenuItemProps) {
+export function ContextMenuItem({ children, disabled, icon: Icon, onSelect, shortcut }: ContextMenuItemProps) {
   return (
     <DropdownMenuItem disabled={disabled} onSelect={onSelect}>
       <Icon />
       <span>{children}</span>
+      {shortcut && <DropdownMenuShortcut>{shortcut}</DropdownMenuShortcut>}
     </DropdownMenuItem>
   )
 }
@@ -206,6 +217,7 @@ interface ContextMenuItemProps {
   disabled?: boolean
   icon: IconComponent
   onSelect?: () => void
+  shortcut?: string
 }
 
 interface ContextMenuProps {

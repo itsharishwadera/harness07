@@ -609,6 +609,7 @@ export const en: Translations = {
       'workspace.openFolder': 'Open folder as project',
       'composer.focus': 'Focus composer',
       'composer.modelPicker': 'Open model picker',
+      'composer.attachFiles': 'Add files or photos',
       'composer.voice': 'Start / stop voice conversation',
       'composer.dictate': 'Start / stop dictation',
       'composer.reasoningUp': 'Reasoning level up',
@@ -4336,6 +4337,10 @@ export const en: Translations = {
         signInAgain: 'This account needs a new sign-in.',
         switchNote: 'Switching applies to the next message you send.',
         switchFailed: 'Could not switch accounts. Try again.',
+        onPace: 'On pace to hit your limit early',
+        nearLimit: 'Close to your usage limit',
+        used: (percent: string) => `${percent} used`,
+        dismissWarning: 'Dismiss',
         windowLabels: {
           'Current session': '5-hour limit',
           'Current week': 'Weekly · all models',

@@ -269,6 +269,7 @@ export const ruOverrides = {
       'workspace.openFolder': 'Открыть папку как проект',
       'composer.focus': 'Сфокусировать композер',
       'composer.modelPicker': 'Открыть выбор модели',
+      'composer.attachFiles': 'Добавить файлы или фото',
       'composer.voice': 'Начать / остановить голосовой диалог',
       'composer.dictate': 'Начать / остановить диктовку',
       'composer.reasoningUp': 'Повысить уровень размышлений',

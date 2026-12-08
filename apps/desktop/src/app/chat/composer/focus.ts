@@ -68,6 +68,7 @@ const INSERT_REFS_EVENT = 'hermes:composer-insert-refs'
 const SUBMIT_EVENT = 'hermes:composer-submit'
 const VOICE_TOGGLE_EVENT = 'hermes:composer-voice-toggle'
 const DICTATION_EVENT = 'hermes:composer-dictation'
+const ATTACH_FILES_EVENT = 'hermes:composer-attach-files'
 const MODEL_MENU_EVENT = 'hermes:composer-model-menu'
 
 /** Inline edit composer root — mounted only while a user bubble is being edited. */
@@ -731,6 +732,14 @@ export const requestComposerDictation = (target: ComposerTarget | 'active' = 'ac
 
 export const onComposerDictationRequest = (handler: (target: ComposerTarget) => void) =>
   subscribe<{ target: ComposerTarget }>(DICTATION_EVENT, ({ target }) => handler(target))
+
+/** Open one composer's file picker — the `composer.attachFiles` hotkey, the
+ *  "+" menu's Add files or photos. Targets the active composer. */
+export const requestComposerAttachFiles = (target: ComposerTarget | 'active' = 'active') =>
+  dispatch<{ target: ComposerTarget }>(ATTACH_FILES_EVENT, { target: resolve(target) })
+
+export const onComposerAttachFilesRequest = (handler: (target: ComposerTarget) => void) =>
+  subscribe<{ target: ComposerTarget }>(ATTACH_FILES_EVENT, ({ target }) => handler(target))
 
 /** The chat surface inside the zone the pointer is over, if any. Mirrors the
  *  tab verbs' hover-first targeting (`tabTargetGroupId`, #74447): the model

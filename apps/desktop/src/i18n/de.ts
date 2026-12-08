@@ -611,6 +611,7 @@ export const deOverrides = {
       'workspace.openFolder': 'Ordner als Projekt öffnen',
       'composer.focus': 'Composer fokussieren',
       'composer.modelPicker': 'Modellauswahl öffnen',
+      'composer.attachFiles': 'Dateien oder Fotos hinzufügen',
       'composer.voice': 'Sprachkonversation starten / stoppen',
       'composer.reasoningUp': 'Reasoning-Stufe erhöhen',
       'composer.reasoningDown': 'Reasoning-Stufe senken',

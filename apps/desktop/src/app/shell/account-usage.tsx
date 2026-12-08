@@ -151,7 +151,7 @@ export function UsageRing({ className, percent }: { className?: string; percent:
 }
 
 /** "Resets at 3:40 PM" today, "Resets Sun 7:30 PM" on a later day. */
-function resetText(resetMs: number, copy: { resets: (when: string) => string; resetsAt: (time: string) => string }) {
+export function resetText(resetMs: number, copy: { resets: (when: string) => string; resetsAt: (time: string) => string }) {
   const sameDay = new Date(resetMs).toDateString() === new Date().toDateString()
 
   return sameDay ? copy.resetsAt(fmtTime.format(resetMs)) : copy.resets(fmtDayTime.format(resetMs))

@@ -394,6 +394,7 @@ export const zhOverrides = {
       'workspace.openFolder': '打开文件夹为项目',
       'composer.focus': '聚焦输入框',
       'composer.modelPicker': '打开模型选择器',
+      'composer.attachFiles': '添加文件或照片',
       'composer.voice': '开始 / 停止语音对话',
       'composer.dictate': '开始 / 停止听写',
       'composer.reasoningUp': '提高推理等级',

@@ -63,7 +63,7 @@ import { COMPOSER_AREAS } from './contrib'
 import { ComposerControls } from './controls'
 import { ComposerDirectiveActions } from './directive-actions'
 import { COMPOSER_DROP_ACTIVE_CLASS, COMPOSER_DROP_FADE_CLASS } from './drop-affordance'
-import { markActiveComposer, onComposerAttachImagesRequest } from './focus'
+import { markActiveComposer, onComposerAttachFilesRequest, onComposerAttachImagesRequest } from './focus'
 import { HelpHint } from './help-hint'
 import { useAtCompletions } from './hooks/use-at-completions'
 import { useCardWaitingSubmit } from './hooks/use-card-waiting-submit'
@@ -120,6 +120,7 @@ import {
   resolveExactLinkPaste,
   selectionLinkLabel
 } from './url-refs'
+import { UsageWarningCard } from './usage-warning'
 import { VoiceActivity, VoicePlaybackActivity } from './voice-activity'
 import { ComposerUnderBar } from './workspace-picker'
 
@@ -373,6 +374,11 @@ export function ChatBar({
       }
     })
   }, [onAttachImageBlob, scope.target])
+
+  useEffect(
+    () => onComposerAttachFilesRequest(target => target === scope.target && onPickFiles?.()),
+    [onPickFiles, scope.target]
+  )
 
   // Prior history belongs to the draft that just left — undoing into another
   // conversation's text is worse than having none.
@@ -1338,6 +1344,7 @@ export function ChatBar({
               5px transparent grab margin — so both strips carry the same inset
               and share one left edge with it. */}
           <div className={cn(composerFloatingStrip, 'px-[5px] pb-1.5 empty:hidden')}>
+            {!poppedOut && <UsageWarningCard />}
             <SendTargetHint />
             <ActionBadges sessionId={statusSessionId} />
             <PreparedImageRecovery
