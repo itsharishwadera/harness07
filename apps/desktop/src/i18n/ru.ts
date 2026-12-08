@@ -3248,6 +3248,7 @@ export const ruOverrides = {
       ultrafast: 'Ultrafast',
       useStandardSpeed: 'Использовать стандартную скорость',
       effort: 'Усилия',
+      effortHint: 'Больше усилий — более тщательные ответы, но это дольше и быстрее расходует лимиты.',
       minimal: 'Минимально',
       low: 'Низкое',
       medium: 'Среднее',

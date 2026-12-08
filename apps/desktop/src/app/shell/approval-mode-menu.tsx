@@ -15,8 +15,7 @@ import {
 import {
   DropdownMenuLabel,
   DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuSeparator
+  DropdownMenuRadioItem
 } from '@/components/ui/dropdown-menu'
 import { $registryVersion, registry } from '@/contrib/registry'
 import type { PluginWorkspaceOptions } from '@/contrib/types'
@@ -133,23 +132,30 @@ export function useApprovalModeStatusbarItem(
     id: 'approval-mode',
     label: labels[mode],
     menuAlign: 'end',
-    menuClassName: 'w-72 p-1',
+    menuClassName: 'w-96',
     menuContent: (
       <>
         <DropdownMenuLabel>{copy.title}</DropdownMenuLabel>
-        <DropdownMenuSeparator />
         <DropdownMenuRadioGroup
           onValueChange={value => {
             void setApprovalModeForProfile(requestGateway, profile, value as ApprovalMode).catch(() => undefined)
           }}
           value={mode}
         >
-          {(['manual', 'smart', 'off'] as const).map(value => (
-            <DropdownMenuRadioItem className="items-start gap-2" key={value} value={value}>
-              <span className="flex min-w-0 flex-col gap-0.5">
-                <span className="text-xs text-foreground">{labels[value]}</span>
-                <span className="text-[0.6875rem] leading-snug text-(--ui-text-tertiary)">{descriptions[value]}</span>
+          {(['smart', 'manual', 'off'] as const).map((value, index) => (
+            <DropdownMenuRadioItem
+              className="group/mode items-start py-1 pl-2.5"
+              data-menu-shortcut={String(index + 1)}
+              key={value}
+              value={value}
+            >
+              <span className="flex min-w-0 flex-1 flex-col">
+                <span className="text-[0.875rem] leading-5 text-foreground">{labels[value]}</span>
+                <span className="text-[0.8125rem] leading-[1.0625rem] text-(--ui-text-tertiary)">{descriptions[value]}</span>
               </span>
+              <kbd className="mt-0.5 font-sans text-[0.8125rem] leading-[1.0625rem] text-(--ui-text-tertiary) group-data-[state=checked]/mode:hidden">
+                {index + 1}
+              </kbd>
             </DropdownMenuRadioItem>
           ))}
         </DropdownMenuRadioGroup>

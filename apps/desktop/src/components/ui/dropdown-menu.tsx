@@ -13,11 +13,10 @@ import {
 } from '@/components/ui/menu'
 import { cn } from '@/lib/utils'
 
-// Shared class tokens for edge-to-edge menus (use with `p-0` content): rows go
-// full-width, square, and compact so the highlight spans the whole surface.
-// Reuse these instead of re-deriving per menu so every searchable/compact menu
+// Shared row for searchable and compact menus: Claude Code's 28px row with 8px
+// corners at 14px. Reuse it instead of re-deriving per menu so every such menu
 // reads identically.
-export const dropdownMenuRow = 'gap-2.5 rounded-none px-2.5 py-1.5 text-[0.875rem]'
+export const dropdownMenuRow = 'gap-2.5 rounded-[0.5rem] px-2 py-1 text-[0.875rem] leading-5'
 export const dropdownMenuSectionLabel = menuLabelClass
 
 // Keys that must reach Radix's menu handler (navigation/close). Everything else

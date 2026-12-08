@@ -3678,6 +3678,7 @@ export interface Translations extends NoticeTranslations {
       ultrafast: string
       useStandardSpeed: string
       effort: string
+      effortHint: string
       minimal: string
       low: string
       medium: string

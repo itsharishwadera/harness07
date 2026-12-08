@@ -4590,6 +4590,7 @@ export const frOverrides = {
       ultrafast: 'Ultrafast',
       useStandardSpeed: 'Utiliser la vitesse standard',
       effort: 'Effort',
+      effortHint: 'Plus d’effort donne des réponses plus approfondies, mais prend plus de temps et consomme vos limites plus vite.',
       minimal: 'Minimal',
       low: 'Faible',
       medium: 'Moyen',

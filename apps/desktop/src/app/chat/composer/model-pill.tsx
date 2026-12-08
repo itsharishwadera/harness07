@@ -1,3 +1,4 @@
+import { DEFAULT_REASONING_EFFORT } from '@hermes/shared'
 import { useStore } from '@nanostores/react'
 import { atom } from 'nanostores'
 import { useEffect, useRef, useState } from 'react'
@@ -7,7 +8,14 @@ import { useTourMarker } from '@/app/chat/tour-marker'
 import { ModelMenuCloseContext } from '@/app/shell/model-menu-panel'
 import { isElementInHiddenPane } from '@/components/pane-shell/pane-visibility'
 import { Button } from '@/components/ui/button'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
+  DropdownMenuTrigger
+} from '@/components/ui/dropdown-menu'
 import { GlyphSpinner } from '@/components/ui/glyph-spinner'
 import { releaseTypingFocus } from '@/components/ui/keyboard-first'
 import { Tip } from '@/components/ui/tooltip'
@@ -15,7 +23,7 @@ import { useI18n } from '@/i18n'
 import { ChevronDown } from '@/lib/icons'
 import { formatModelPillLabel, providerDisplayName } from '@/lib/model-status-label'
 import { cn } from '@/lib/utils'
-import { $currentModelSource, setModelPickerOpen } from '@/store/session'
+import { $currentModelSource, $defaultReasoningEffort, setModelPickerOpen } from '@/store/session'
 
 import { useComposerModelPillLabel } from './contrib'
 import { onComposerModelMenuRequest } from './focus'
@@ -33,7 +41,7 @@ const UNKNOWN_TIER = atom('')
 
 const PILL = cn(
   'h-6 min-w-0 shrink gap-1 rounded-[0.375rem] px-2 text-[0.8125rem] font-normal',
-  'text-(--ui-text-tertiary) hover:bg-(--chrome-action-hover) hover:text-foreground'
+  'text-(--ui-text-primary) hover:bg-(--chrome-action-hover) hover:text-foreground'
 )
 
 /**
@@ -53,7 +61,9 @@ export function ModelPill({
   disabled: boolean
   model: ChatBarState['model']
 }) {
-  const copy = useI18n().t.shell.statusbar
+  const { t } = useI18n()
+  const copy = t.shell.statusbar
+  const optionCopy = t.shell.modelOptions
   // Two return branches below, one handle: only ever one of them mounts.
   const tourMarker = useTourMarker('model-pill')
   const view = useSessionView()
@@ -66,6 +76,7 @@ export function ModelPill({
   const fastMode = useStore(view.$fast)
   const serviceTier = useStore(view.$serviceTier ?? UNKNOWN_TIER)
   const reasoningEffort = useStore(view.$reasoningEffort)
+  const defaultEffort = useStore($defaultReasoningEffort)
   const modelSource = useStore($currentModelSource)
   const runtimeId = useStore(view.$runtimeId)
   const [open, setOpen] = useState(false)
@@ -137,6 +148,11 @@ export function ModelPill({
   // A `composer.modelPill` provider may override the LABEL (compact reasoning
   // label, custom naming) — the pill keeps its chrome, pin dot, and menu; only
   // the text changes, and a provider that declines leaves the core label.
+  // The effort, spelled out after the model as Claude Code's chip does ("Opus 5.5 Medium").
+  const effortKey = (reasoningEffort || defaultEffort || DEFAULT_REASONING_EFFORT) as keyof typeof optionCopy
+  const effortName = model.supportsReasoning === false ? '' : optionCopy[effortKey]
+  const effortLabel = typeof effortName === 'string' ? effortName : ''
+
   const pillLabel = useComposerModelPillLabel({ compact, model: currentModel, reasoningEffort: reasoningEffort || '' })
 
   const label = compact ? (
@@ -165,7 +181,7 @@ export function ModelPill({
           role="img"
         />
       )}
-      <ChevronDown className="size-2.5 shrink-0 opacity-50" />
+      {effortLabel && <span className="shrink-0 text-(--ui-text-tertiary)">{effortLabel}</span>}
     </>
   )
 
@@ -247,6 +263,17 @@ export function ModelPill({
       >
         <ModelMenuCloseContext.Provider value={() => setMenuOpen(false)}>
           {model.modelMenuContent}
+          {model.reasoningMenuContent && model.supportsReasoning !== false && (
+            <div className="border-t border-[color-mix(in_srgb,var(--dt-foreground)_10%,transparent)] p-1.5">
+              <DropdownMenuSub>
+                <DropdownMenuSubTrigger>
+                  <span className="min-w-0 flex-1 truncate">{optionCopy.effort}</span>
+                  <span className="shrink-0 text-[0.8125rem] text-(--ui-text-tertiary)">{effortLabel}</span>
+                </DropdownMenuSubTrigger>
+                <DropdownMenuSubContent className="w-80">{model.reasoningMenuContent}</DropdownMenuSubContent>
+              </DropdownMenuSub>
+            </div>
+          )}
         </ModelMenuCloseContext.Provider>
       </DropdownMenuContent>
     </DropdownMenu>

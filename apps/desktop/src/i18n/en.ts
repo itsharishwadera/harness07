@@ -4210,6 +4210,7 @@ export const en: Translations = {
       ultrafast: 'Ultrafast',
       useStandardSpeed: 'Use standard speed',
       effort: 'Effort',
+      effortHint: 'Higher effort means more thorough responses, but takes longer and uses your limits faster.',
       minimal: 'Minimal',
       low: 'Low',
       medium: 'Medium',

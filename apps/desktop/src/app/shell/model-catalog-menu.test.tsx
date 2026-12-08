@@ -240,14 +240,13 @@ describe('usage-window plan sections', () => {
 })
 
 describe('the reasoning-effort badge (#51833)', () => {
-  it('renders the effort as its own Badge chip beside the name, never inside it', async () => {
+  it('renders the effort as its own tag beside the name, never inside it', async () => {
     renderMenu({ effort: 'high', model: 'gemini-2.5-flash', provider: 'google' })
 
-    // The effort chip renders exactly "High" in its own Badge…
+    // The effort tag renders exactly "High" in its own element…
     const badge = await screen.findByText('High')
 
     expect(badge.textContent).toBe('High')
-    expect(badge.getAttribute('data-slot')).toBe('badge')
 
     // …as a SIBLING of the truncating model-name span, so it can never read as
     // part of a differently-named model. The `-flash` variant tag is its own
@@ -680,6 +679,8 @@ describe('in-flight local downloads', () => {
 // fixed model+effort combo unless the row also advertises that the effort is
 // editable behind it. The caret is that advertisement, and ArrowRight is the
 // way in for anyone not driving the menu with a mouse (#86966).
+const EFFORT_HINT = /Higher effort means more thorough responses/
+
 describe('the per-row options submenu is discoverable', () => {
   it('marks each model row as opening a submenu', async () => {
     renderMenu()
@@ -701,7 +702,7 @@ describe('the per-row options submenu is discoverable', () => {
     fireEvent.keyDown(input, { key: 'ArrowDown' })
     fireEvent.keyDown(input, { key: 'ArrowRight' })
 
-    expect(await screen.findByText('Effort')).not.toBeNull()
+    expect(await screen.findByText(EFFORT_HINT)).not.toBeNull()
     expect(screen.getByRole('menuitemradio', { name: 'Extra High' })).not.toBeNull()
   })
 
@@ -713,10 +714,10 @@ describe('the per-row options submenu is discoverable', () => {
 
     fireEvent.keyDown(input, { key: 'ArrowDown' })
     fireEvent.keyDown(input, { key: 'ArrowRight' })
-    await screen.findByText('Effort')
+    await screen.findByText(EFFORT_HINT)
 
     // ArrowLeft, not Escape: inside a sub, Escape dismisses the whole menu.
-    fireEvent.keyDown(screen.getByText('Effort'), { key: 'ArrowLeft' })
+    fireEvent.keyDown(screen.getByText(EFFORT_HINT), { key: 'ArrowLeft' })
 
     await waitFor(() => expect(input.ownerDocument.activeElement).toBe(input))
   })
@@ -733,7 +734,7 @@ describe('the per-row options submenu is discoverable', () => {
 
     fireEvent.keyDown(input, { key: 'ArrowDown' })
     fireEvent.keyDown(input, { key: 'ArrowRight' })
-    await screen.findByText('Effort')
+    await screen.findByText(EFFORT_HINT)
 
     // The row name no longer carries the variant (`-flash` is its own chip,
     // #118083), so target the truncating name span and walk up to the sub
@@ -758,7 +759,7 @@ describe('the per-row options submenu is discoverable', () => {
     fireEvent.keyDown(input, { key: 'ArrowDown' })
     fireEvent.keyDown(input, { key: 'ArrowRight' })
 
-    expect(screen.queryByText('Effort')).toBeNull()
+    expect(screen.queryByText(EFFORT_HINT)).toBeNull()
   })
 })
 

@@ -22,7 +22,6 @@ import { $currentBranch, $sessions } from '@/store/session'
 import { ApprovalPill } from './approval-pill'
 import { EnvironmentGlyph, EnvironmentMenu, useEnvironmentLabel } from './environment-picker'
 import { ModelPill } from './model-pill'
-import { ReasoningPill } from './reasoning-pill'
 import { type BranchMenuProps, useBranchMenu } from './status-stack/coding-row'
 import type { ChatBarState } from './types'
 import { UsagePill } from './usage-pill'
@@ -236,7 +235,7 @@ function FolderMenu({
 }
 
 const UNDER_CHIP =
-  'flex h-6 min-w-0 items-center gap-1.5 rounded-[0.375rem] px-2 text-[0.8125rem] text-(--ui-text-secondary) transition-colors hover:bg-(--ui-control-hover-background) hover:text-foreground disabled:opacity-50 data-[state=open]:bg-(--ui-control-hover-background) data-[state=open]:text-foreground'
+  'flex h-6 min-w-0 items-center gap-1.5 rounded-[0.375rem] px-2 text-[0.8125rem] text-(--ui-text-primary) transition-colors hover:bg-(--ui-control-hover-background) hover:text-foreground disabled:opacity-50 data-[state=open]:bg-(--ui-control-hover-background) data-[state=open]:text-foreground'
 
 interface ComposerUnderBarProps {
   /** The chat's worktree and its branch hand-offs; the chip opens their menu. */
@@ -317,7 +316,6 @@ export function ComposerUnderBar({
       </div>
       <div className="flex shrink-0 items-center gap-0.5">
         <ModelPill compact={compact} disabled={disabled} model={model} />
-        {compact ? null : <ReasoningPill disabled={disabled} model={model} />}
         {compact ? null : <ApprovalPill className={UNDER_CHIP} disabled={disabled} />}
         <UsagePill className="size-6 rounded-[0.375rem]" disabled={disabled} />
       </div>

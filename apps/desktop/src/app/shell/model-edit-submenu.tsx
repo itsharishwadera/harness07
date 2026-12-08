@@ -5,8 +5,6 @@ import {
   DropdownMenuLabel,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
-  dropdownMenuRow,
-  dropdownMenuSectionLabel,
   DropdownMenuSeparator,
   DropdownMenuSubContent
 } from '@/components/ui/dropdown-menu'
@@ -112,7 +110,7 @@ export function ModelEditSubmenu(props: ModelEditSubmenuProps) {
   // the sub actually opens — eagerly running the body's hooks/JSX for every
   // row made opening the menu itself lag on large catalogs.
   return (
-    <DropdownMenuSubContent className="w-52 p-0" sideOffset={4}>
+    <DropdownMenuSubContent className="w-80" sideOffset={4}>
       <ModelOptionsContent {...props} />
     </DropdownMenuSubContent>
   )
@@ -172,13 +170,27 @@ export function ModelOptionsContent({
         ? fastControl.on
         : fastControl.on && serviceTier !== 'ultrafast'
 
+  const hasSwitches = showThinkingToggle || unsupportedSpeed || hasFast || ultrafastSupported || Boolean(daybreak)
+
   return !hasFast && !ultrafastSupported && !daybreak && !reasoning ? (
     <div className="px-2.5 py-3 text-xs text-(--ui-text-tertiary)">{copy.noOptions}</div>
   ) : (
     <>
-      <DropdownMenuLabel className={dropdownMenuSectionLabel}>{copy.options}</DropdownMenuLabel>
+      {reasoning ? (
+        <>
+          <DropdownMenuLabel className="pb-2 font-normal whitespace-normal">{copy.effortHint}</DropdownMenuLabel>
+          <DropdownMenuRadioGroup onValueChange={value => onSetOptions({ effort: value })} value={effortValue}>
+            {REASONING_EFFORTS.map(value => (
+              <DropdownMenuRadioItem key={value} onSelect={event => event.preventDefault()} value={value}>
+                {clamp?.effort === value ? `${copy[value]} (${copy.sendsOnRoute(copy[clamp.wire])})` : copy[value]}
+              </DropdownMenuRadioItem>
+            ))}
+          </DropdownMenuRadioGroup>
+          {hasSwitches ? <DropdownMenuSeparator /> : null}
+        </>
+      ) : null}
       {showThinkingToggle ? (
-        <DropdownMenuItem className={dropdownMenuRow} onSelect={event => event.preventDefault()}>
+        <DropdownMenuItem onSelect={event => event.preventDefault()}>
           {copy.thinking}
           <Switch
             checked={thinkingOn}
@@ -190,7 +202,6 @@ export function ModelOptionsContent({
       ) : null}
       {unsupportedSpeed ? (
         <DropdownMenuItem
-          className={dropdownMenuRow}
           onSelect={event => {
             event.preventDefault()
             onSetOptions({ serviceTier: 'normal' })
@@ -199,13 +210,13 @@ export function ModelOptionsContent({
           {copy.useStandardSpeed}
         </DropdownMenuItem>
       ) : hasFast ? (
-        <DropdownMenuItem className={dropdownMenuRow} onSelect={event => event.preventDefault()}>
+        <DropdownMenuItem onSelect={event => event.preventDefault()}>
           {copy.fast}
           <Switch aria-label={copy.fast} checked={fastOn} className="ml-auto" onCheckedChange={setFast} size="xs" />
         </DropdownMenuItem>
       ) : null}
       {ultrafastSupported ? (
-        <DropdownMenuItem className={dropdownMenuRow} onSelect={event => event.preventDefault()}>
+        <DropdownMenuItem onSelect={event => event.preventDefault()}>
           {copy.ultrafast}
           <Switch
             aria-label={copy.ultrafast}
@@ -217,7 +228,7 @@ export function ModelOptionsContent({
         </DropdownMenuItem>
       ) : null}
       {daybreak ? (
-        <DropdownMenuItem className={dropdownMenuRow} onSelect={event => event.preventDefault()}>
+        <DropdownMenuItem onSelect={event => event.preventDefault()}>
           {copy.daybreak}
           <Switch
             aria-label={copy.daybreak}
@@ -227,24 +238,6 @@ export function ModelOptionsContent({
             size="xs"
           />
         </DropdownMenuItem>
-      ) : null}
-      {reasoning ? (
-        <>
-          <DropdownMenuSeparator className="mx-0" />
-          <DropdownMenuLabel className={dropdownMenuSectionLabel}>{copy.effort}</DropdownMenuLabel>
-          <DropdownMenuRadioGroup onValueChange={value => onSetOptions({ effort: value })} value={effortValue}>
-            {REASONING_EFFORTS.map(value => (
-              <DropdownMenuRadioItem
-                className={dropdownMenuRow}
-                key={value}
-                onSelect={event => event.preventDefault()}
-                value={value}
-              >
-                {clamp?.effort === value ? `${copy[value]} (${copy.sendsOnRoute(copy[clamp.wire])})` : copy[value]}
-              </DropdownMenuRadioItem>
-            ))}
-          </DropdownMenuRadioGroup>
-        </>
       ) : null}
     </>
   )

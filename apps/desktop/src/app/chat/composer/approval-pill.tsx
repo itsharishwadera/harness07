@@ -2,8 +2,8 @@ import { useStore } from '@nanostores/react'
 import { useCallback } from 'react'
 
 import { useApprovalModeStatusbarItem } from '@/app/shell/approval-mode-menu'
+import { selectShortcutItem } from '@/components/ui/actions-menu'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
-import { ChevronDown } from '@/lib/icons'
 import { cn } from '@/lib/utils'
 import { requestGatewayForActiveRoute } from '@/store/active-route-request'
 import type { ApprovalModeRequester } from '@/store/approval-mode'
@@ -37,12 +37,16 @@ export function ApprovalPill({ className, disabled }: { className: string; disab
           data-testid="approval-pill"
           type="button"
         >
-          {item.icon}
           <span className="truncate">{item.label}</span>
-          <ChevronDown className="size-3 shrink-0 opacity-70" />
         </button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className={item.menuClassName} side="top" sideOffset={6}>
+      <DropdownMenuContent
+        align="end"
+        className={item.menuClassName}
+        onKeyDown={selectShortcutItem}
+        side="top"
+        sideOffset={6}
+      >
         {typeof item.menuContent === 'function' ? item.menuContent(() => undefined) : item.menuContent}
       </DropdownMenuContent>
     </DropdownMenu>

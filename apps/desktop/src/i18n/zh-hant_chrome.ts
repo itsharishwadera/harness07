@@ -297,6 +297,7 @@ export const zhHantChrome = {
       ultrafast: '極速',
       useStandardSpeed: '使用標準速度',
       effort: '推理強度',
+      effortHint: '推理強度越高，回答越周全，但耗時更長，也會更快消耗你的額度。',
       minimal: '最小',
       low: '低',
       medium: '中',

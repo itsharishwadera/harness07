@@ -4581,6 +4581,7 @@ export const deOverrides = {
       ultrafast: 'Ultrafast',
       useStandardSpeed: 'Standardgeschwindigkeit verwenden',
       effort: 'Aufwand',
+      effortHint: 'Mehr Aufwand bedeutet gründlichere Antworten, dauert aber länger und verbraucht Ihre Limits schneller.',
       minimal: 'Minimal',
       low: 'Niedrig',
       medium: 'Mittel',

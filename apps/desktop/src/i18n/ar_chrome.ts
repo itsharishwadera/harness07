@@ -396,6 +396,7 @@ export const arChrome = {
       ultrafast: 'فائق السرعة',
       useStandardSpeed: 'استخدام السرعة القياسية',
       effort: 'الجهد',
+      effortHint: 'الجهد الأعلى يعني ردودًا أدق، لكنه يستغرق وقتًا أطول ويستهلك حدودك أسرع.',
       minimal: 'أدنى',
       low: 'منخفض',
       medium: 'متوسط',

@@ -3987,6 +3987,7 @@ export const zhOverrides = {
       ultrafast: 'Ultrafast',
       useStandardSpeed: '使用标准速度',
       effort: '推理强度',
+      effortHint: '推理强度越高，回答越周全，但耗时更长，也会更快消耗你的额度。',
       minimal: '最小',
       low: '低',
       medium: '中',

@@ -4566,6 +4566,7 @@ export const esOverrides = {
       ultrafast: 'Ultrafast',
       useStandardSpeed: 'Usar velocidad estándar',
       effort: 'Esfuerzo',
+      effortHint: 'Más esfuerzo significa respuestas más completas, pero tarda más y consume tus límites más rápido.',
       minimal: 'Mínimo',
       low: 'Bajo',
       medium: 'Medio',

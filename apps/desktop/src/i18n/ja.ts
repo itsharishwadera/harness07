@@ -2985,6 +2985,7 @@ export const jaOverrides = {
       ultrafast: 'Ultrafast',
       useStandardSpeed: '標準速度を使用',
       effort: '努力度',
+      effortHint: '努力度を上げると回答はより丁寧になりますが、時間がかかり、利用上限を早く消費します。',
       minimal: '最小',
       low: '低',
       medium: '中',

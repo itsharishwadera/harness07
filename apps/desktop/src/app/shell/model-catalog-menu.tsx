@@ -1258,7 +1258,7 @@ function caretAtEnd(input: HTMLInputElement): boolean {
 const LOCAL_PROVIDER_SLUG = 'llamacpp'
 
 // Heading for every row group in the list (Favorites, providers, downloads).
-const catalogGroupLabel = 'px-2.5 pt-1 pb-0.5 text-[0.6875rem] font-medium tracking-wide text-muted-foreground uppercase'
+const catalogGroupLabel = 'px-2.5 pt-1.5 pb-1 text-[0.8125rem] leading-4 font-medium text-(--ui-text-tertiary)'
 
 // A provider inside a mixed Favorites section: the group heading's ink, set
 // in normal case and indented to the model names it labels, so it reads as
@@ -1270,9 +1270,14 @@ const favoriteProviderLabel = 'pt-1.5 pb-0 pr-2 pl-7.75 text-[0.6875rem] font-no
  *  different kinds of fact at a glance. */
 function ModelChip({ children, setting = false }: { children: ReactNode; setting?: boolean }): ReactElement {
   return (
-    <Badge className="shrink-0 uppercase tracking-wide" size="xs" variant={setting ? 'outline' : 'muted'}>
+    <span
+      className={cn(
+        'shrink-0 text-[0.6875rem] leading-4 font-medium text-(--ui-text-tertiary)',
+        setting && 'rounded-[0.25rem] border border-(--ui-stroke-secondary) px-1'
+      )}
+    >
       {children}
-    </Badge>
+    </span>
   )
 }
 
