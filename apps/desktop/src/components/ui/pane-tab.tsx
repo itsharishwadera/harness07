@@ -281,6 +281,8 @@ interface PaneTabStripProps extends React.ComponentProps<'div'> {
   trailing?: React.ReactNode
   /** Top-edge panel header shares the native window-control band. */
   titlebar?: boolean
+  /** Icon tabs drawn as one segmented control (a tinted track, a raised thumb). */
+  segmented?: boolean
 }
 
 /**
@@ -293,7 +295,7 @@ interface PaneTabStripProps extends React.ComponentProps<'div'> {
  * `data-zone-tabstrip`, drop carets) ride on the usual div props.
  */
 export const PaneTabStrip = React.forwardRef<HTMLDivElement, PaneTabStripProps>(function PaneTabStrip(
-  { children, className, listRef, trailing, titlebar = false, ...props },
+  { children, className, listRef, segmented = false, trailing, titlebar = false, ...props },
   ref
 ) {
   return (
@@ -311,7 +313,12 @@ export const PaneTabStrip = React.forwardRef<HTMLDivElement, PaneTabStripProps>(
     >
       <div
         aria-orientation="horizontal"
-        className="flex min-w-0 flex-1 overflow-x-auto overflow-y-hidden overscroll-x-contain [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className={cn(
+          'flex min-w-0 overflow-x-auto overflow-y-hidden overscroll-x-contain [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
+          segmented
+            ? 'ml-auto h-7 flex-none self-center rounded-[0.5rem] bg-[color-mix(in_srgb,var(--dt-foreground)_5%,transparent)] p-px'
+            : 'flex-1'
+        )}
         ref={listRef}
         role="tablist"
       >

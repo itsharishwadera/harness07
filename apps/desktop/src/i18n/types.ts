@@ -2945,6 +2945,7 @@ export interface Translations extends NoticeTranslations {
       openInSplit: string
       copyIdFailed: string
       sessionActions: string
+      moreItems: string
       sessionRunning: string
       needsInput: string
       waitingForAnswer: string
@@ -4041,6 +4042,7 @@ export interface Translations extends NoticeTranslations {
     tabCount: (count: number) => string
     /** A phone tab picker row's actions button (names the tab). */
     tabActions: (title: string) => string
+    renameSessionTitle: (title: string) => string
   }
 
   contextMenu: {

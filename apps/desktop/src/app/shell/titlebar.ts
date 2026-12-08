@@ -1,6 +1,7 @@
 import type { HermesConnection } from '@/global'
 
-export const TITLEBAR_HEIGHT = 34
+// Claude Code's 44px header row: 28px controls with 8px above and below.
+export const TITLEBAR_HEIGHT = 44
 /** Browser touch chrome: the band (and the controls flush in it) are 44px
  *  touch targets, not Electron's compact band. */
 export const TOUCH_TITLEBAR_HEIGHT = 44
@@ -8,7 +9,7 @@ export const TOUCH_TITLEBAR_HEIGHT = 44
 export const TITLEBAR_DRAG_HANDLE_WIDTH = 48
 export const MACOS_TRAFFIC_LIGHTS_HEIGHT = 14
 /** Titlebar tool hit target (both axes). */
-export const TITLEBAR_CONTROL_SIZE = 24
+export const TITLEBAR_CONTROL_SIZE = 28
 /** Codicon glyph box in titlebar clusters — optical match to traffic-light row. */
 export const TITLEBAR_ICON_SIZE = 13.9
 export const TITLEBAR_ICON_BADGE_SCALE = 0.65
@@ -77,13 +78,13 @@ export function titlebarToolsRightCss(
 export const titlebarButtonClass =
   'text-muted-foreground/85 hover:bg-(--ui-control-hover-background) hover:text-foreground'
 
-/** Shared flex shell for left/right/pane titlebar tool rows — no gap; 24px buttons abut. */
+/** Shared flex shell for left/right/pane titlebar tool rows: 28px buttons 4px apart. */
 export const titlebarToolClusterClass =
-  'fixed z-70 flex flex-row items-center pointer-events-auto select-none [-webkit-app-region:no-drag]'
+  'fixed z-70 flex flex-row items-center gap-1 pointer-events-auto select-none [-webkit-app-region:no-drag]'
 
-/** Width reserved for N abutting titlebar tool buttons. */
+/** Width reserved for N titlebar tool buttons and the 4px gap after each. */
 export function titlebarToolsWidthCss(toolCount: number): string {
-  return `calc(${toolCount} * var(--titlebar-control-size))`
+  return `calc(${toolCount} * (var(--titlebar-control-size) + 0.25rem))`
 }
 
 export const titlebarHeaderBaseClass =

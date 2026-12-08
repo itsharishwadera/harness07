@@ -2290,6 +2290,7 @@ export const jaOverrides = {
       copyIdFailed: 'セッション ID をコピーできませんでした',
 
       sessionActions: 'セッションアクション',
+      moreItems: 'その他',
       sessionRunning: 'セッション実行中',
       needsInput: '入力が必要です',
       waitingForAnswer: '回答を待っています',
@@ -3309,7 +3310,8 @@ export const jaOverrides = {
     notExpressible: 'この配置は互いに噛み合っています（風車型）— 入れ子の分割では表現できません',
     zoneCount: count => `${count} ゾーン`,
     tabCount: count => `${count} 個のタブ`,
-    tabActions: title => `${title} の操作`
+    tabActions: title => `${title} の操作`,
+    renameSessionTitle: title => `${title} の名前を変更`
   },
 
   contextMenu: {

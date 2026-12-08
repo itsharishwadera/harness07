@@ -3775,6 +3775,7 @@ export const frOverrides = {
       openInSplit: 'Ouvrir en split',
       copyIdFailed: "Impossible de copier l'ID de session",
       sessionActions: 'Actions de session',
+      moreItems: 'Plus',
       sessionRunning: 'Session en cours',
       needsInput: 'Nécessite votre saisie',
       waitingForAnswer: 'En attente de votre réponse',
@@ -4928,7 +4929,8 @@ export const frOverrides = {
     notExpressible: "cet agencement s'entrelace (roue) — pas encore exprimable comme des divisions imbriquées",
     zoneCount: count => `${count} zones`,
     tabCount: count => `${count} onglet${count === 1 ? '' : 's'}`,
-    tabActions: title => `Actions pour ${title}`
+    tabActions: title => `Actions pour ${title}`,
+    renameSessionTitle: title => `Renommer ${title}`
   },
   contextMenu: {
     link: {

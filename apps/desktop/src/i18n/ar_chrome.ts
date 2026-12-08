@@ -317,6 +317,7 @@ export const arChrome = {
       copyIdFailed: 'فشل نسخ المعرف',
 
       sessionActions: 'إجراءات الجلسة',
+      moreItems: 'المزيد',
       sessionRunning: 'الجلسة تعمل',
       needsInput: 'تحتاج إدخالا',
       waitingForAnswer: 'بانتظار إجابة',
@@ -591,7 +592,8 @@ export const arChrome = {
     notExpressible: 'هذا الترتيب متشابك — لا يمكن تمثيله كتقسيمات متداخلة بعد',
     zoneCount: count => `${count} مناطق`,
     tabCount: count => `${count} تبويبات`,
-    tabActions: title => `إجراءات ${title}`
+    tabActions: title => `إجراءات ${title}`,
+    renameSessionTitle: title => `إعادة تسمية ${title}`
   },
   contextMenu: {
     link: {

@@ -818,6 +818,7 @@ export function TreeGroup({
                   }
                 }}
                 ref={stripRef}
+                segmented={iconTabs}
                 style={{ cursor: 'grab', WebkitAppRegion: dragging ? 'no-drag' : undefined } as CSSProperties}
                 titlebar={tabsInTitlebar}
                 trailing={
@@ -857,7 +858,13 @@ export function TreeGroup({
                       // The icon switch sits at the zone's trailing edge, like a
                       // view toggle, not where word tabs start.
                       className={cn(
-                        iconTabs && cn('w-9 min-w-9 flex-none', index === 0 && 'ml-auto'),
+                        // A segment: 34x26 with 6px corners; the chosen one is a raised thumb.
+                        iconTabs &&
+                          cn(
+                            'mx-0 my-0 h-[1.625rem] w-[2.125rem] min-w-[2.125rem] flex-none rounded-[0.375rem]',
+                            isActive &&
+                              '[--tab-bg:var(--ui-bg-elevated)] shadow-[0_0_0_1px_color-mix(in_srgb,var(--dt-foreground)_5%,transparent)]'
+                          ),
                         sidePanel && 'my-1.5 h-[calc(100%-0.75rem)]'
                       )}
                       data-tree-tab={paneId}

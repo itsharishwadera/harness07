@@ -2561,6 +2561,7 @@ export const ruOverrides = {
       openInSplit: 'Открыть в сплит-виде',
       copyIdFailed: 'Не удалось скопировать ID сеанса',
       sessionActions: 'Действия с сеансом',
+      moreItems: 'Ещё',
       sessionRunning: 'Сеанс выполняется',
       needsInput: 'Нужен ваш ввод',
       waitingForAnswer: 'Ждёт вашего ответа',
@@ -3575,7 +3576,8 @@ export const ruOverrides = {
     notExpressible: 'эта расстановка зацеплена (pinwheel) — пока не выразима как вложенные разделения',
     zoneCount: count => `${count} ${RU_NOUN(count, 'зона', 'зоны', 'зон')}`,
     tabCount: count => `${count} ${RU_NOUN(count, 'вкладка', 'вкладки', 'вкладок')}`,
-    tabActions: title => `Действия: ${title}`
+    tabActions: title => `Действия: ${title}`,
+    renameSessionTitle: title => `Переименовать: ${title}`
   },
   contextMenu: {
     link: {

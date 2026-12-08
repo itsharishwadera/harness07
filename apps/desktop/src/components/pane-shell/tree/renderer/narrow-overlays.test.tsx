@@ -1,6 +1,7 @@
 import { act, cleanup, fireEvent, render } from '@testing-library/react'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { TOUCH_TITLEBAR_HEIGHT } from '@/app/shell/titlebar'
 import { PANE_TOGGLE_REVEAL_EVENT } from '@/components/pane-shell'
 import { $narrowOverlayPaneIds } from '@/components/pane-shell/narrow-overlay-state'
 import { registry } from '@/contrib/registry'
@@ -174,8 +175,9 @@ describe('narrow overlay of a stacked zone', () => {
       return inset
     }
 
-    // The touch titlebar is taller than the pointer one; the tabs clear it.
-    expect(overlayInset(true)).toBeGreaterThan(overlayInset(false))
+    // The tabs clear the 44px touch titlebar, never less than the pointer one.
+    expect(overlayInset(true)).toBeGreaterThanOrEqual(TOUCH_TITLEBAR_HEIGHT)
+    expect(overlayInset(true)).toBeGreaterThanOrEqual(overlayInset(false))
   })
   it('mirrors the zone tab strip so every stacked collapsible stays reachable', () => {
     const { getByTestId, queryByTestId } = render(<NarrowOverlays />)

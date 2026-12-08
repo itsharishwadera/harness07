@@ -209,6 +209,7 @@ export const zhHantChrome = {
       copyIdFailed: '無法複製工作階段 ID',
 
       sessionActions: '工作階段動作',
+      moreItems: '更多',
       sessionRunning: '工作階段執行中',
       needsInput: '需要您的輸入',
       waitingForAnswer: '等待您的回答',
@@ -540,7 +541,8 @@ export const zhHantChrome = {
     notExpressible: '此排列互相咬合（風車形）——暫時無法表示為巢狀分割',
     zoneCount: count => `${count} 個區域`,
     tabCount: count => `${count} 個分頁`,
-    tabActions: title => `${title} 的動作`
+    tabActions: title => `${title} 的動作`,
+    renameSessionTitle: title => `重新命名 ${title}`
   },
 
   contextMenu: {

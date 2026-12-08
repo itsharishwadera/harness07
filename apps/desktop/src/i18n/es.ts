@@ -3757,6 +3757,7 @@ export const esOverrides = {
       openInSplit: 'Abrir en vista dividida',
       copyIdFailed: 'No se pudo copiar el ID de sesión',
       sessionActions: 'Acciones de sesión',
+      moreItems: 'Más',
       sessionRunning: 'Sesión en ejecución',
       needsInput: 'Necesita tu respuesta',
       waitingForAnswer: 'Esperando tu respuesta',
@@ -4903,7 +4904,8 @@ export const esOverrides = {
     notExpressible: 'esta disposición se entrelaza (en molinete) y aún no puede expresarse como divisiones anidadas',
     zoneCount: count => `${count} zonas`,
     tabCount: count => `${count} pestañas`,
-    tabActions: title => `Acciones de ${title}`
+    tabActions: title => `Acciones de ${title}`,
+    renameSessionTitle: title => `Cambiar el nombre de ${title}`
   },
   contextMenu: {
     link: {

@@ -940,11 +940,23 @@ export function SessionTabMenu({ children, ...target }: SessionTabMenuTarget & {
 
 /** The same tab menu opened from a button — the phone tab picker, where no
  *  strip exists to right-click (#145774). */
-function SessionTabActionsMenu({ onOpenChange, open, trigger, ...target }: SessionTabMenuTarget & TabActionsMenuProps) {
+function SessionTabActionsMenu({
+  onOpenChange,
+  open,
+  renameTrigger,
+  trigger,
+  ...target
+}: SessionTabMenuTarget & TabActionsMenuProps) {
   const actions = useSessionTabActions(target)
 
   return (
-    <SessionActionsMenu {...actions} align="start" onOpenChange={onOpenChange} open={open}>
+    <SessionActionsMenu
+      {...actions}
+      align="start"
+      onOpenChange={onOpenChange}
+      open={open}
+      renameTrigger={renameTrigger}
+    >
       {trigger}
     </SessionActionsMenu>
   )

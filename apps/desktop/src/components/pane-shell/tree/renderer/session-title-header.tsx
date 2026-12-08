@@ -12,10 +12,14 @@ interface SessionTitleHeaderProps {
   title: string
 }
 
+// Claude Code's header controls: 28px, 8px corners, a grey wash on hover and while open.
+const HEADER_BUTTON =
+  'flex h-7 shrink-0 items-center rounded-[0.5rem] [-webkit-app-region:no-drag] transition-colors hover:bg-(--ui-control-hover-background) data-[state=open]:bg-(--ui-control-hover-background)'
+
 /**
- * The main zone's header while it holds the one chat: its title with a ⌄ that
- * opens the session's menu, in place of a strip with a single tab (Claude
- * Code's session header). A second tab brings the strip back.
+ * The main zone's header while it holds the one chat, as Claude Code's: the
+ * title, which renames the session, then a ⋯ that opens its menu. A second tab
+ * brings the strip back.
  */
 export function SessionTitleHeader({ actions, label, title }: SessionTitleHeaderProps) {
   const { t } = useI18n()
@@ -33,19 +37,27 @@ export function SessionTitleHeader({ actions, label, title }: SessionTitleHeader
         actions({
           onOpenChange: setOpen,
           open,
-          trigger: (
+          renameTrigger: (
             <button
-              aria-label={t.zones.tabActions(title)}
-              className="flex h-7 max-w-full min-w-0 items-center gap-1 rounded-md px-2 [-webkit-app-region:no-drag] transition-colors hover:bg-(--ui-control-hover-background) data-[state=open]:bg-(--ui-control-hover-background)"
+              aria-label={t.zones.renameSessionTitle(title)}
+              className={`${HEADER_BUTTON} max-w-full min-w-0 px-[0.5625rem]`}
               type="button"
             >
               {text}
-              <Codicon className="shrink-0 text-(--ui-text-tertiary)" name="chevron-down" size="0.75rem" />
+            </button>
+          ),
+          trigger: (
+            <button
+              aria-label={t.zones.tabActions(title)}
+              className={`${HEADER_BUTTON} w-7 justify-center text-(--ui-text-secondary) hover:text-foreground`}
+              type="button"
+            >
+              <Codicon name="ellipsis" size="1rem" />
             </button>
           )
         })
       ) : (
-        <span className="flex h-7 min-w-0 items-center px-2">{text}</span>
+        <span className="flex h-7 min-w-0 items-center px-[0.5625rem]">{text}</span>
       )}
     </div>
   )

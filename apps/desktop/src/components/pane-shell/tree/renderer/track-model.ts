@@ -25,6 +25,8 @@ export interface TabActionsMenuProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   trigger: React.ReactElement
+  /** A button beside the trigger that opens Rename directly (the header's title). */
+  renameTrigger?: React.ReactElement<{ onClick?: () => void }>
 }
 
 export type TabActionsMenu = (props: TabActionsMenuProps) => React.ReactNode

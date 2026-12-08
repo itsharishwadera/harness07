@@ -3344,6 +3344,7 @@ export const en: Translations = {
       openInSplit: 'Open in split',
       copyIdFailed: 'Could not copy session ID',
       sessionActions: 'Session actions',
+      moreItems: 'More',
       sessionRunning: 'Session running',
       needsInput: 'Needs your input',
       waitingForAnswer: 'Waiting for your answer',
@@ -4584,7 +4585,8 @@ export const en: Translations = {
     notExpressible: 'this arrangement interlocks (pinwheel) — not expressible as nested splits yet',
     zoneCount: count => `${count} zones`,
     tabCount: count => `${count} tab${count === 1 ? '' : 's'}`,
-    tabActions: title => `Actions for ${title}`
+    tabActions: title => `Actions for ${title}`,
+    renameSessionTitle: title => `${title}, rename session`
   },
 
   contextMenu: {

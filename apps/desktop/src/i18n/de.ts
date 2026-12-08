@@ -3768,6 +3768,7 @@ export const deOverrides = {
       openInSplit: 'Im Split öffnen',
       copyIdFailed: 'Session-ID konnte nicht kopiert werden',
       sessionActions: 'Session-Aktionen',
+      moreItems: 'Mehr',
       sessionRunning: 'Session läuft',
       needsInput: 'Braucht Ihre Eingabe',
       waitingForAnswer: 'Wartet auf Ihre Antwort',
@@ -4916,7 +4917,8 @@ export const deOverrides = {
     notExpressible: 'diese Anordnung greift ineinander (Windrad) — noch nicht als verschachtelte Splits ausdrückbar',
     zoneCount: count => `${count} Zonen`,
     tabCount: count => `${count} Tabs`,
-    tabActions: title => `Aktionen für ${title}`
+    tabActions: title => `Aktionen für ${title}`,
+    renameSessionTitle: title => `${title} umbenennen`
   },
   contextMenu: {
     link: {

@@ -57,6 +57,7 @@ vi.mock('@/i18n', () => ({
           export: 'Export',
           hideTabBar: 'Hide tab bar',
           markRead: 'Mark as read',
+          moreItems: 'More',
           pin: 'Pin',
           rename: 'Rename',
           renameDesc: 'Leave empty to clear.',
@@ -167,6 +168,47 @@ describe('SessionActionsMenu', () => {
     await waitFor(() => expect(document.activeElement).toBe(input))
     // eslint-disable-next-line no-restricted-globals -- asserting real focus requires the live document
     expect(document.activeElement).not.toBe(trigger)
+  })
+
+  it('opens Rename straight from the header title, leaving the menu closed', async () => {
+    render(
+      <SessionActionsMenu
+        renameTrigger={
+          <button type="button">
+            My session
+          </button>
+        }
+        sessionId="s1"
+        title="My session"
+      >
+        <button aria-label="Session actions" type="button">
+          ⋯
+        </button>
+      </SessionActionsMenu>
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: 'My session' }))
+
+    const dialog = await screen.findByRole('dialog')
+
+    expect(within(dialog).getByRole('textbox')).toHaveProperty('value', 'My session')
+    expect(screen.queryByRole('menu')).toBeNull()
+  })
+
+  it('keeps the rarer verbs under More', async () => {
+    renderMenu()
+
+    const trigger = screen.getByRole('button', { name: 'Session actions' })
+
+    fireEvent.pointerDown(trigger, { button: 0, pointerType: 'mouse' })
+    fireEvent.pointerUp(trigger, { button: 0, pointerType: 'mouse' })
+    fireEvent.click(trigger)
+
+    const menu = await screen.findByRole('menu')
+
+    expect(within(menu).queryByRole('menuitem', { name: /export/i })).toBeNull()
+    expect(within(menu).queryByRole('menuitem', { name: /copy id/i })).toBeNull()
+    expect(within(menu).getByRole('menuitem', { name: /more/i })).toBeTruthy()
   })
 
   it('passes profile to renameSession when submitting from RenameSessionDialog', async () => {

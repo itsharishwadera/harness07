@@ -1,6 +1,6 @@
 import { useStore } from '@nanostores/react'
 import type * as React from 'react'
-import { useEffect, useRef, useState } from 'react'
+import { cloneElement, useEffect, useRef, useState } from 'react'
 
 import { openSession } from '@/app/open-session'
 import {
@@ -560,20 +560,10 @@ function useSessionActions({
     }
   ]
 
-  // Claude Code's order: name and mark it, file it, send it somewhere, put it away.
+  // Claude Code's order: name and mark it, file it, send it somewhere (the rarer verbs under More), put it away.
   const renderItems = (kit: MenuKit) => (
     <>
       {identityItems.map(item => renderActionItem(kit, item))}
-      <CopyButton
-        appearance={kit.copyAppearance}
-        disabled={!sessionId}
-        errorMessage={r.copyIdFailed}
-        iconClassName="size-3.5 text-current"
-        key={r.copyId}
-        label={r.copyId}
-        onCopyError={err => notifyError(err, r.copyIdFailed)}
-        text={sessionId}
-      />
       <kit.Separator />
       <kit.Sub>
         <kit.SubTrigger disabled={!sessionId}>
@@ -582,15 +572,6 @@ function useSessionActions({
         </kit.SubTrigger>
         <kit.SubContent>
           <MoveToProjectItems kit={kit} profile={profile} sessionId={sessionId} />
-        </kit.SubContent>
-      </kit.Sub>
-      <kit.Sub>
-        <kit.SubTrigger disabled={!sessionId}>
-          <Codicon name="symbol-color" size="0.875rem" />
-          <span>{t.sidebar.projects.menuAppearance}</span>
-        </kit.SubTrigger>
-        <kit.SubContent className="p-2">
-          <SessionColorSwatches sessionId={sessionId} />
         </kit.SubContent>
       </kit.Sub>
       <kit.Separator />
@@ -603,29 +584,56 @@ function useSessionActions({
           <kit.SubContent>{openItems.map(item => renderActionItem(kit, item))}</kit.SubContent>
         </kit.Sub>
       )}
-      {workItems.map(item => renderActionItem(kit, item))}
-      {tabItems.length > 0 && (
-        <>
-          <kit.Separator />
-          {tabItems.map(item => renderActionItem(kit, item))}
-        </>
-      )}
+      <kit.Sub>
+        <kit.SubTrigger>
+          <Codicon name="ellipsis" size="0.875rem" />
+          <span>{r.moreItems}</span>
+        </kit.SubTrigger>
+        <kit.SubContent>
+          <CopyButton
+            appearance={kit.copyAppearance}
+            disabled={!sessionId}
+            errorMessage={r.copyIdFailed}
+            iconClassName="size-3.5 text-current"
+            key={r.copyId}
+            label={r.copyId}
+            onCopyError={err => notifyError(err, r.copyIdFailed)}
+            text={sessionId}
+          />
+          <kit.Sub>
+            <kit.SubTrigger disabled={!sessionId}>
+              <Codicon name="symbol-color" size="0.875rem" />
+              <span>{t.sidebar.projects.menuAppearance}</span>
+            </kit.SubTrigger>
+            <kit.SubContent className="p-2">
+              <SessionColorSwatches sessionId={sessionId} />
+            </kit.SubContent>
+          </kit.Sub>
+          {workItems.map(item => renderActionItem(kit, item))}
+          {tabItems.length > 0 && (
+            <>
+              <kit.Separator />
+              {tabItems.map(item => renderActionItem(kit, item))}
+            </>
+          )}
+          {onHideTabBar && (
+            <>
+              <kit.Separator />
+              {renderActionItem(kit, {
+                disabled: false,
+                icon: 'eye-closed',
+                label: r.hideTabBar,
+                onSelect: () => {
+                  triggerHaptic('selection')
+                  onHideTabBar()
+                }
+              })}
+            </>
+          )}
+        </kit.SubContent>
+      </kit.Sub>
       <kit.Separator />
       {dangerItems.map(item => renderActionItem(kit, item))}
-      {onHideTabBar && (
-        <>
-          <kit.Separator />
-          {renderActionItem(kit, {
-            disabled: false,
-            icon: 'eye-closed',
-            label: r.hideTabBar,
-            onSelect: () => {
-              triggerHaptic('selection')
-              onHideTabBar()
-            }
-          })}
-        </>
-      )}
     </>
   )
 
@@ -659,7 +667,9 @@ function useSessionActions({
     />
   )
 
-  return { deleteDialog, onCloseAutoFocus, renameDialog, renderItems }
+  const openRename = renameable && sessionId ? () => setRenameOpen(true) : undefined
+
+  return { deleteDialog, onCloseAutoFocus, openRename, renameDialog, renderItems }
 }
 
 interface DeleteSessionDialogProps {
@@ -698,6 +708,8 @@ interface SessionActionsMenuProps
     SessionActions,
     Pick<React.ComponentProps<typeof ActionsMenu>, 'align' | 'onOpenChange' | 'open' | 'sideOffset'> {
   children: React.ReactNode
+  /** A button rendered before the trigger that opens Rename (the header's title). */
+  renameTrigger?: React.ReactElement<{ onClick?: () => void }>
 }
 
 export function SessionActionsMenu({
@@ -705,18 +717,20 @@ export function SessionActionsMenu({
   align = 'end',
   onOpenChange,
   open,
+  renameTrigger,
   sideOffset = 6,
   ...actions
 }: SessionActionsMenuProps) {
   const { t } = useI18n()
-  const { deleteDialog, onCloseAutoFocus, renameDialog, renderItems } = useSessionActions(actions)
+  const { deleteDialog, onCloseAutoFocus, openRename, renameDialog, renderItems } = useSessionActions(actions)
 
   return (
     <>
+      {renameTrigger && cloneElement(renameTrigger, { onClick: openRename })}
       <ActionsMenu
         align={align}
         ariaLabel={t.sidebar.row.sessionActions}
-        contentClassName="w-52"
+        contentClassName="w-56"
         items={renderItems}
         onCloseAutoFocus={onCloseAutoFocus}
         onOpenChange={onOpenChange}
@@ -743,7 +757,7 @@ export function SessionContextMenu({ children, ...actions }: SessionContextMenuP
     <>
       <ActionsContextMenu
         ariaLabel={t.sidebar.row.sessionActions}
-        contentClassName="w-52"
+        contentClassName="w-56"
         items={renderItems}
         onCloseAutoFocus={onCloseAutoFocus}
       >

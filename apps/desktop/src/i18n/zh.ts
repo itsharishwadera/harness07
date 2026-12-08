@@ -3224,6 +3224,7 @@ export const zhOverrides = {
       copyIdFailed: '无法复制会话 ID',
 
       sessionActions: '会话操作',
+      moreItems: '更多',
       sessionRunning: '会话运行中',
       needsInput: '需要你输入',
       waitingForAnswer: '正在等待你的回答',
@@ -4330,7 +4331,8 @@ export const zhOverrides = {
     notExpressible: '此排列互相咬合（风车形）——暂无法表示为嵌套拆分',
     zoneCount: count => `${count} 个区域`,
     tabCount: count => `${count} 个标签页`,
-    tabActions: title => `${title} 的操作`
+    tabActions: title => `${title} 的操作`,
+    renameSessionTitle: title => `重命名 ${title}`
   },
 
   contextMenu: {
