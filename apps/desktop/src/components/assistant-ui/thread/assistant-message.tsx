@@ -1407,16 +1407,9 @@ const AssistantActionBar: FC<MessageActionProps & { durationS?: number }> = ({
   )
 
   return (
-    <div className="relative flex w-full shrink-0 items-center justify-end gap-1.5">
-      {durationS !== undefined && (
-        <span
-          className="mr-auto select-none px-0.5 text-[0.6875rem] leading-5 tabular-nums text-muted-foreground"
-          data-slot="aui_turn-duration"
-          title={t.assistant.thread.turnDuration(formatElapsed(durationS))}
-        >
-          ⏱ {formatElapsed(durationS)}
-        </span>
-      )}
+    // Claude Code's reply actions: a left-aligned row 8px under the reply,
+    // 24px buttons with 16px icons and no gap, the time after them.
+    <div className="relative mt-2 -ml-2 flex w-full shrink-0 items-center justify-start gap-1.5">
       <ActionBarPrimitive.Root
         className={
           // NOTE: intentionally NOT `hideWhenRunning`. That prop unmounts the
@@ -1426,25 +1419,25 @@ const AssistantActionBar: FC<MessageActionProps & { durationS?: number }> = ({
           // invisible by default (opacity-0 + pointer-events-none, reveals on
           // hover), so keeping it mounted reserves stable layout height with
           // no visual change during streaming.
-          'relative flex flex-row items-center justify-end gap-1.5 py-1.5 opacity-0 pointer-events-none group-hover:pointer-events-auto group-hover:opacity-100 focus-within:pointer-events-auto focus-within:opacity-100'
+          'relative flex flex-row items-center justify-start opacity-0 pointer-events-none group-hover:pointer-events-auto group-hover:opacity-100 focus-within:pointer-events-auto focus-within:opacity-100'
         }
         data-slot="aui_msg-actions"
       >
-        <div className="aui-message-actions-desktop flex items-center justify-end gap-1.5">
-          <MessageHoverTime className="mr-1 px-0.5" />
-          {branchInNewChat && (
-            <TooltipIconButton onClick={branchInNewChat} tooltip={copy.branchNewChat}>
-              <GitForkIcon className="size-3.5" />
-            </TooltipIconButton>
-          )}
+        <div className="aui-message-actions-desktop flex items-center justify-start">
           {copyButton}
           {fullResponseAvailable && (
             <CopyButton appearance="icon" buttonSize="icon" label={copy.copyFullResponse} text={getFullResponseText} />
           )}
           <ReadAloudButton action={readAloud} />
+          {branchInNewChat && (
+            <TooltipIconButton onClick={branchInNewChat} tooltip={copy.branchNewChat}>
+              <GitForkIcon />
+            </TooltipIconButton>
+          )}
           <TooltipIconButton disabled={reloadDisabled} onClick={reload} tooltip={copy.refresh}>
-            <RefreshCwIcon className="size-3.5" />
+            <RefreshCwIcon />
           </TooltipIconButton>
+          <MessageHoverTime className="ml-1.5" />
         </div>
         {/* Mounted only on touch: each Radix menu root adds a document key
             listener, and the CSS already hides this cluster everywhere else. */}
@@ -1493,6 +1486,15 @@ const AssistantActionBar: FC<MessageActionProps & { durationS?: number }> = ({
           </div>
         )}
       </ActionBarPrimitive.Root>
+      {durationS !== undefined && (
+        <span
+          className="select-none px-0.5 text-[0.6875rem] leading-5 tabular-nums text-muted-foreground"
+          data-slot="aui_turn-duration"
+          title={t.assistant.thread.turnDuration(formatElapsed(durationS))}
+        >
+          ⏱ {formatElapsed(durationS)}
+        </span>
+      )}
       {/* ONE slot, Slack-style: the picker trigger and the landed reaction are
           the same element, so reacting never shifts layout. Empty → ☺, hidden
           until hover like its action-bar neighbors (state lives in styles.css
