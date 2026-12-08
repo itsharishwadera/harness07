@@ -2195,6 +2195,7 @@ export const jaOverrides = {
       ordering: '並び替え',
       show: '表示',
       filters: 'フィルター',
+      groupAndSort: 'グループ化と並べ替え',
       status: 'ステータス',
       pullRequest: 'プルリクエスト',
       profile: 'プロファイル',

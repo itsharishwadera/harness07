@@ -3651,6 +3651,7 @@ export const esOverrides = {
       ordering: 'Orden',
       show: 'Mostrar',
       filters: 'Filtros',
+      groupAndSort: 'Agrupar y ordenar',
       status: 'Estado',
       pullRequest: 'Pull request',
       profile: 'Perfil',

@@ -3226,6 +3226,7 @@ export const en: Translations = {
       ordering: 'Ordering',
       show: 'Show',
       filters: 'Filters',
+      groupAndSort: 'Group and sort',
       status: 'Status',
       pullRequest: 'Pull request',
       profile: 'Profile',

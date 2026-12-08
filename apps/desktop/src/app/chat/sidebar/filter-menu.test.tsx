@@ -39,12 +39,12 @@ it('translates the live filter menu while preserving selected values and the cur
     </I18nProvider>
   )
   const zh = TRANSLATIONS.zh.sidebar.filter
-  fireEvent.keyDown(screen.getByRole('button', { name: zh.filters }), { key: 'Enter' })
+  fireEvent.keyDown(screen.getByRole('button', { name: zh.groupAndSort }), { key: 'Enter' })
   const group = screen.getByRole('menuitem', { name: new RegExp(zh.grouping) })
   fireEvent.keyDown(group, { key: 'ArrowRight' })
   expect(screen.getByRole('menuitemradio', { name: zh.updated }).getAttribute('aria-checked')).toBe('true')
   fireEvent.keyDown(screen.getByRole('menuitemradio', { name: zh.updated }), { key: 'Escape' })
-  fireEvent.keyDown(screen.getByRole('button', { name: zh.filters }), { key: 'Enter' })
+  fireEvent.keyDown(screen.getByRole('button', { name: zh.groupAndSort }), { key: 'Enter' })
   fireEvent.keyDown(screen.getByRole('menuitem', { name: zh.status }), { key: 'ArrowRight' })
   fireEvent.click(screen.getByRole('menuitemcheckbox', { name: zh.needsInput }))
   expect($sidebarStatusFilter.get()).toContain('needs-input')

@@ -69,6 +69,7 @@ import {
   setSidebarOpen,
   SIDEBAR_DEFAULT_WIDTH,
   SIDEBAR_MAX_WIDTH,
+  SIDEBAR_MIN_WIDTH,
   sidebarSide
 } from '@/store/layout'
 import { $profiles } from '@/store/profile'
@@ -215,7 +216,7 @@ registry.registerMany([
       tabTitleText: () => translateNow('sidebar.sessions'),
       tabIcon: () => <Codicon name="comment-discussion" size="0.9375rem" />,
       width: `${SIDEBAR_DEFAULT_WIDTH}px`,
-      minWidth: `${SIDEBAR_DEFAULT_WIDTH}px`,
+      minWidth: `${SIDEBAR_MIN_WIDTH}px`,
       maxWidth: `${SIDEBAR_MAX_WIDTH}px`
     },
     render: () => <WiredPane part="sidebar" />

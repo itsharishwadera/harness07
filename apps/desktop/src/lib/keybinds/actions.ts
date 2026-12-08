@@ -37,18 +37,24 @@ interface BrowserChords {
 
 // The host and platform are fixed for the page's life; only the window kind
 // moves, so a Windows/Linux browser row reads it on every access.
+/** `aliases`: extra chords bound wherever the page gets the key first (the
+ *  desktop app, an installed app window), never in a browser tab, whose
+ *  browser keeps them (Chrome's Ctrl+Shift+O is its bookmark manager). */
 function hostAction(
   id: string,
   category: KeybindCategory,
-  native: readonly string[],
-  browser: BrowserChords
+  nativeChords: readonly string[],
+  browser: BrowserChords,
+  aliases: readonly string[] = []
 ): KeybindActionMeta {
+  const native = [...nativeChords, ...aliases]
+
   if (!hostHas('browserShortcutDefaults')) {
     return { id, category, defaults: native }
   }
 
   if (isMacPlatform()) {
-    return { id, category, defaults: browser.mac ? [browser.mac] : native }
+    return { id, category, defaults: browser.mac ? [browser.mac] : nativeChords }
   }
 
   const tab = [browser.other]
@@ -173,7 +179,8 @@ export const KEYBIND_ACTIONS: readonly KeybindActionMeta[] = [
   // `shift+n` was dropped from the defaults (#76185): a bare shifted letter
   // hijacked normal typing — pressing uppercase N outside an input (or via an
   // IME) created a new session unexpectedly.
-  hostAction('session.new', 'session', ['mod+n'], { mac: 'mod+ctrl+n', other: 'alt+n' }),
+  // Ctrl/⌘+Shift+O is Claude Code's New session; the old chord stays first.
+  hostAction('session.new', 'session', ['mod+n'], { mac: 'mod+ctrl+n', other: 'alt+n' }, ['mod+shift+o']),
   hostAction('session.newTab', 'session', ['mod+t'], { mac: 'mod+ctrl+t', other: 'alt+t' }),
   hostAction('session.newWindow', 'session', ['mod+shift+n'], { mac: 'mod+ctrl+shift+n', other: 'alt+shift+n' }),
   // ⌃Tab / ⌃⇧Tab — the universal tab-cycle chord. Literally Control, not Cmd

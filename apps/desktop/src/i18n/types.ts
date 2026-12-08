@@ -2834,6 +2834,7 @@ export interface Translations extends NoticeTranslations {
       ordering: string
       show: string
       filters: string
+      groupAndSort: string
       status: string
       pullRequest: string
       profile: string

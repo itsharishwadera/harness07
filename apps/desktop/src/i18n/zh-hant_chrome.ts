@@ -45,6 +45,7 @@ export const zhHantChrome = {
       ordering: '排序',
       show: '顯示',
       filters: '篩選',
+      groupAndSort: '分組與排序',
       status: '狀態',
       pullRequest: '提取請求',
       profile: '設定檔',

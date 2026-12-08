@@ -53,7 +53,7 @@ export function NewSessionMenu({ onNewSessionIn, onSplit }: NewSessionMenuProps)
       <DropdownMenuTrigger asChild>
         <button
           aria-label={s.newSessionMenu.label}
-          className="absolute top-1/2 right-1.5 grid size-6 -translate-y-1/2 place-items-center rounded-md text-(--ui-text-tertiary) opacity-0 transition-opacity [-webkit-app-region:no-drag] group-hover/new-session:opacity-100 hover:bg-(--ui-control-active-background) hover:text-foreground focus-visible:opacity-100 data-[state=open]:bg-(--ui-control-active-background) data-[state=open]:text-foreground data-[state=open]:opacity-100"
+          className="absolute top-1/2 right-1.5 grid size-6 -translate-y-1/2 place-items-center rounded-[0.375rem] text-(--ui-text-tertiary) opacity-0 transition-opacity [-webkit-app-region:no-drag] group-hover/new-session:opacity-100 hover:bg-(--ui-control-active-background) hover:text-foreground focus-visible:opacity-100 data-[state=open]:bg-(--ui-control-active-background) data-[state=open]:text-foreground data-[state=open]:opacity-100"
           data-slot="new-session-menu"
           type="button"
         >

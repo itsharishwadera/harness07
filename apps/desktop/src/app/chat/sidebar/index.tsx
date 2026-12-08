@@ -1609,7 +1609,7 @@ export function ChatSidebar({
           // resolved region has been observed to swallow clicks on the
           // top rows. Same carve-out as USER_BUBBLE_BASE_CLASS in
           // thread.tsx.
-          'flex h-8 w-full justify-start gap-2.5 rounded-[0.5rem] border border-transparent px-2.5 text-left text-[0.875rem] font-normal text-(--ui-text-primary) transition-colors duration-100 ease-out [-webkit-app-region:no-drag] hover:bg-(--ui-control-hover-background) hover:text-foreground hover:transition-none',
+          'flex h-8 w-full justify-start gap-2 rounded-[0.5rem] border border-transparent px-[0.3125rem] text-left text-[0.875rem] font-normal text-(--ui-text-primary) transition-colors duration-100 ease-out [-webkit-app-region:no-drag] hover:bg-(--ui-control-hover-background) hover:text-foreground hover:transition-none',
           active &&
             'bg-(--ui-control-active-background) text-foreground shadow-none',
           !isInteractive &&
@@ -1674,7 +1674,7 @@ export function ChatSidebar({
         }
         type="button"
       >
-        <item.icon className="size-4 shrink-0 text-[color-mix(in_srgb,currentColor_72%,transparent)]" />
+        <item.icon className="size-5 shrink-0 text-[color-mix(in_srgb,currentColor_72%,transparent)]" />
         {/* Shrink-to-fit, not flex-1: the label carries the row's
             `data-tour` handle, and anything anchored to it should
             land at the end of the WORD, not out at the sidebar's

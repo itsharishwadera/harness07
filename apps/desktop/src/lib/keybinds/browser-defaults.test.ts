@@ -36,7 +36,7 @@ const BROWSER_RESERVED = {
 }
 
 const shortcuts = [
-  { id: 'session.new', native: ['mod+n'], mac: 'mod+ctrl+n', other: 'alt+n' },
+  { id: 'session.new', native: ['mod+n', 'mod+shift+o'], mac: 'mod+ctrl+n', other: 'alt+n' },
   { id: 'session.newTab', native: ['mod+t'], mac: 'mod+ctrl+t', other: 'alt+t' },
   { id: 'session.newWindow', native: ['mod+shift+n'], mac: 'mod+ctrl+shift+n', other: 'alt+shift+n' },
   { id: 'session.next', native: ['ctrl+tab', 'ctrl+pagedown'], mac: 'mod+ctrl+]', other: 'alt+]' },

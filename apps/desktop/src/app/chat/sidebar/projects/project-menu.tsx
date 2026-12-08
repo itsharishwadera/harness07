@@ -228,7 +228,7 @@ export function ProjectMenu({
       <button
         aria-label={p.menu}
         className={cn(
-          'grid size-4 shrink-0 place-items-center rounded-sm bg-transparent text-(--ui-text-quaternary) opacity-0 transition-opacity hover:bg-(--ui-control-hover-background) hover:text-foreground focus-visible:opacity-100 data-[state=open]:opacity-100',
+          'grid size-6 shrink-0 place-items-center rounded-[0.375rem] bg-transparent text-(--ui-text-tertiary) opacity-0 transition-opacity hover:bg-(--ui-control-hover-background) hover:text-foreground focus-visible:opacity-100 data-[state=open]:opacity-100',
           SIDEBAR_FOCUS_VISIBLE,
           // In the project header reveal on the whole header hover; in overview
           // rows reveal on the row hover.
@@ -237,7 +237,7 @@ export function ProjectMenu({
         onClick={event => event.stopPropagation()}
         type="button"
       >
-        <Codicon name="ellipsis" size="0.75rem" />
+        <Codicon name="ellipsis" size="0.875rem" />
       </button>
     </DropdownMenuTrigger>
   )

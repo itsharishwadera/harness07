@@ -61,14 +61,14 @@ export function WorkspaceAddButton({
       <button
         aria-label={label}
         className={cn(
-          'grid size-4 shrink-0 place-items-center rounded-sm bg-transparent text-(--ui-text-quaternary) opacity-0 transition-opacity hover:bg-(--ui-control-hover-background) hover:text-foreground group-hover/workspace:opacity-100 focus-visible:opacity-100',
+          'grid size-6 shrink-0 place-items-center rounded-[0.375rem] bg-transparent text-(--ui-text-tertiary) opacity-0 transition-opacity hover:bg-(--ui-control-hover-background) hover:text-foreground group-hover/workspace:opacity-100 focus-visible:opacity-100',
           SIDEBAR_FOCUS_VISIBLE
         )}
         onClick={onClick}
         onPointerDown={onPointerDown}
         type="button"
       >
-        <Codicon name="add" size="0.75rem" />
+        <Codicon name="add" size="0.875rem" />
       </button>
     </Tip>
   )
@@ -186,13 +186,13 @@ export function WorkspaceMenu({ path, onRemove }: { path: null | string; onRemov
       <button
         aria-label={p.menu}
         className={cn(
-          'grid size-4 shrink-0 place-items-center rounded-sm bg-transparent text-(--ui-text-quaternary) opacity-0 transition-opacity hover:bg-(--ui-control-hover-background) hover:text-foreground group-hover/workspace:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100',
+          'grid size-6 shrink-0 place-items-center rounded-[0.375rem] bg-transparent text-(--ui-text-tertiary) opacity-0 transition-opacity hover:bg-(--ui-control-hover-background) hover:text-foreground group-hover/workspace:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100',
           SIDEBAR_FOCUS_VISIBLE
         )}
         onClick={event => event.stopPropagation()}
         type="button"
       >
-        <Codicon name="ellipsis" size="0.75rem" />
+        <Codicon name="ellipsis" size="0.875rem" />
       </button>
     </ActionsMenu>
   )
@@ -238,7 +238,7 @@ export function StartWorkButton({
       <button
         aria-label={p.startWork}
         className={cn(
-          'grid size-4 shrink-0 place-items-center rounded-sm bg-transparent text-(--ui-text-quaternary) opacity-0 transition-opacity hover:bg-(--ui-control-hover-background) hover:text-foreground group-hover/section:opacity-100 focus-visible:opacity-100',
+          'grid size-6 shrink-0 place-items-center rounded-[0.375rem] bg-transparent text-(--ui-text-tertiary) opacity-0 transition-opacity hover:bg-(--ui-control-hover-background) hover:text-foreground group-hover/section:opacity-100 focus-visible:opacity-100',
           SIDEBAR_FOCUS_VISIBLE
         )}
         // Publish the intent. The one WorktreeDialog in the sidebar renders it.
@@ -247,7 +247,7 @@ export function StartWorkButton({
         onClick={() => void openWorktreeDialog({ owner: projectOwnerRoute(project), repoPath: project.path ?? '' })}
         type="button"
       >
-        <Codicon name="git-branch" size="0.75rem" />
+        <Codicon name="git-branch" size="0.875rem" />
       </button>
     </Tip>
   )

@@ -3670,6 +3670,7 @@ export const frOverrides = {
       ordering: 'Tri',
       show: 'Afficher',
       filters: 'Filtres',
+      groupAndSort: 'Regrouper et trier',
       status: 'État',
       pullRequest: 'Pull request',
       profile: 'Profil',

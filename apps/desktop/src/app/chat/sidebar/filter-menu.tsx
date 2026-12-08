@@ -235,9 +235,10 @@ export function SidebarFilterMenu({ className }: { className?: string }) {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button
-          aria-label={f.filters}
+          aria-label={f.groupAndSort}
           className={cn(
             className,
+            'rounded-[0.25rem]',
             'data-[state=open]:bg-(--ui-control-active-background) data-[state=open]:text-foreground data-[state=open]:opacity-100',
             // Active filters read as "this control is engaged", the same way the
             // open menu does — never as an accent, which the sidebar reserves

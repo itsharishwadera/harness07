@@ -4,7 +4,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 // Ctrl chords before the page sees them. A Chrome app window reserves none of
 // them, so off macOS it ships the same Ctrl chords native Desktop does.
 const shortcuts = [
-  { id: 'session.new', native: ['mod+n'], mac: 'mod+ctrl+n', tab: 'alt+n' },
+  { id: 'session.new', native: ['mod+n', 'mod+shift+o'], mac: 'mod+ctrl+n', tab: 'alt+n' },
   { id: 'session.newTab', native: ['mod+t'], mac: 'mod+ctrl+t', tab: 'alt+t' },
   { id: 'session.newWindow', native: ['mod+shift+n'], mac: 'mod+ctrl+shift+n', tab: 'alt+shift+n' },
   { id: 'session.next', native: ['ctrl+tab', 'ctrl+pagedown'], mac: 'mod+ctrl+]', tab: 'alt+]' },
@@ -105,7 +105,7 @@ it('follows a live display-mode change and leaves a user rebind alone', async ()
 
   moveTo('standalone')
 
-  expect(bindingsFor('session.new')).toEqual(['mod+n'])
+  expect(bindingsFor('session.new')).toEqual(['mod+n', 'mod+shift+o'])
   expect($bindings.get()['view.closeTab']).toEqual(['mod+shift+q'])
 })
 
@@ -135,7 +135,7 @@ it('skips a default move onto a chord the user gave another action', async () =>
   moveTo('browser')
 
   expect($comboIndex.get().get('alt+n')).toEqual(['session.focusSearch'])
-  expect(bindingsFor('session.new')).toEqual(['mod+n'])
+  expect(bindingsFor('session.new')).toEqual(['mod+n', 'mod+shift+o'])
   expect(conflictsFor('session.focusSearch', 'alt+n')).toEqual([])
   expect(bindingsFor('session.next')).toEqual(['alt+]'])
 

@@ -44,10 +44,10 @@ import { WorkspaceAddButton, WorkspaceShowMoreRow } from './workspace-header'
 // Every folder — a saved project, a repo found on disk, the Home bucket — wears
 // the same folder glyph: the list is "where each chat ran", and a picked icon
 // still overrides it.
-const SIDEBAR_FOLDER_ICON_SIZE = '1rem'
-// A 1rem cell, and the extra space that puts the folder's name on the same
-// left edge as the chats listed under it.
-const FOLDER_LEAD = 'size-4 mr-1.5'
+const SIDEBAR_FOLDER_ICON_SIZE = '1.25rem'
+// Claude Code's 20px folder glyph, and the extra space that puts the folder's
+// name on the same left edge as the chats listed under it.
+const FOLDER_LEAD = 'size-5 mr-0.5'
 
 /** `open`: the folder's chats are showing — the plain folder glyph opens with it. */
 export function projectIcon({ color, icon }: SidebarProjectTree, open = false) {

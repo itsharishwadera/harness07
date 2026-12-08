@@ -3662,6 +3662,7 @@ export const deOverrides = {
       ordering: 'Sortierung',
       show: 'Anzeigen',
       filters: 'Filter',
+      groupAndSort: 'Gruppieren und sortieren',
       status: 'Status',
       pullRequest: 'Pull Request',
       profile: 'Profil',

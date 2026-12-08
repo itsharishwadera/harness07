@@ -81,7 +81,7 @@ function SidebarSectionHeader({
   )
 
   return (
-    <div className="group/section flex shrink-0 items-center justify-between gap-1 pb-1 pt-1.5">
+    <div className="group/section flex h-8 shrink-0 items-center justify-between gap-1">
       {collapsible ? (
         <button
           aria-expanded={open}

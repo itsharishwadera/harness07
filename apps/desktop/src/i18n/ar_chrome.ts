@@ -154,6 +154,7 @@ export const arChrome = {
       ordering: 'ترتيب',
       show: 'إظهار',
       filters: 'تصفية',
+      groupAndSort: 'التجميع والترتيب',
       status: 'الحالة',
       pullRequest: 'طلب سحب',
       profile: 'الملف الشخصي',

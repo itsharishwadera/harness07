@@ -2486,6 +2486,7 @@ export const ruOverrides = {
       unread: 'Непрочитанные',
       idle: 'Бездействие',
       filters: 'Фильтры',
+      groupAndSort: 'Группировка и сортировка',
       resetToDefaults: 'Сбросить настройки',
       noPR: 'Без PR'
     },

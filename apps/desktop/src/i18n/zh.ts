@@ -3125,6 +3125,7 @@ export const zhOverrides = {
       ordering: '排序',
       show: '显示',
       filters: '筛选',
+      groupAndSort: '分组和排序',
       status: '状态',
       pullRequest: '拉取请求',
       profile: '配置档案',
