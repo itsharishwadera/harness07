@@ -4034,6 +4034,7 @@ export const esOverrides = {
     showStack: 'Mostrar la pila de estado',
     agents: 'Agentes',
     background: count => `${count} en segundo plano`,
+    previews: count => `${count} vista${count === 1 ? '' : 's'} previa${count === 1 ? '' : 's'}`,
     goalActive: 'Objetivo activo',
     goalBlocked: 'Objetivo bloqueado',
     goalDone: 'Objetivo completado',

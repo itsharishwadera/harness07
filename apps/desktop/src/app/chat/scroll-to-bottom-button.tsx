@@ -1,10 +1,8 @@
 import { useStore } from '@nanostores/react'
-import { useReducedMotion } from 'motion/react'
 import { useMemo, useRef } from 'react'
 
 import { useTranscriptWindow } from '@/components/assistant-ui/thread/transcript-window'
 import { Codicon } from '@/components/ui/codicon'
-import { AnimatedInt } from '@/components/ui/diff-count'
 import { useI18n } from '@/i18n'
 import { triggerHaptic } from '@/lib/haptics'
 import { useStoreSelector } from '@/lib/use-session-slice'
@@ -46,7 +44,7 @@ function findSessionApprovalStack(sessionId: string | null): HTMLElement | null 
  * the thread's bottom clearance uses (`--composer-measured-height`, which
  * covers the whole dock), so it never overlaps the queue / subagent
  * / background cards. Visible only while the user has scrolled meaningfully
- * away from the bottom, with an animated count of messages below the viewport.
+ * away from the bottom: a round arrow, with the count of messages below in its label.
  * Clicking re-arms sticky-bottom and pins the viewport.
  *
  * While an approval is pending, relabel this control and, instead of jumping
@@ -74,7 +72,6 @@ export function ScrollToBottomButton({ sessionId }: { sessionId: string | null }
   )
 
   const visible = isHistorical || scrollVisible
-  const reducedMotion = useReducedMotion()
   const request = useStore(useMemo(() => sessionApprovalRequest(sessionId), [sessionId]))
   // Scrolled away while an approval is pending → the inline Run/Reject bar is
   // below the fold. Relabel so the user knows the session needs them, not just
@@ -88,7 +85,6 @@ export function ScrollToBottomButton({ sessionId }: { sessionId: string | null }
 
   const state = visible ? 'in' : hasShownRef.current ? 'out' : 'idle'
   const countLabel = count > 0 ? t.sidebar.messageCount(count) : ''
-  const [beforeCount, afterCount] = countLabel ? countLabel.split(String(count)) : ['', '']
 
   const label = visibleApproval
     ? t.assistant.approval.jumpToApproval
@@ -101,7 +97,9 @@ export function ScrollToBottomButton({ sessionId }: { sessionId: string | null }
       aria-hidden={!visible}
       aria-label={label}
       className={cn(
-        'thread-jump-button absolute left-1/2 z-20 flex h-8 items-center gap-1.5 rounded-full border bg-(--composer-fill) px-3 text-xs font-medium backdrop-blur-[0.75rem] [-webkit-backdrop-filter:blur(0.75rem)]',
+        'thread-jump-button absolute left-1/2 z-20 flex h-8 items-center justify-center gap-1.5 rounded-full border bg-(--composer-fill) text-xs font-medium backdrop-blur-[0.75rem] [-webkit-backdrop-filter:blur(0.75rem)]',
+        // A plain round arrow, as in Claude Code; only a pending approval earns words.
+        visibleApproval ? 'px-3' : 'w-8',
         visibleApproval
           ? 'border-primary/40 text-primary hover:bg-primary/10'
           : 'border-border/65 text-muted-foreground hover:text-foreground',
@@ -128,15 +126,7 @@ export function ScrollToBottomButton({ sessionId }: { sessionId: string | null }
       type="button"
     >
       <Codicon name="arrow-down" size="0.875rem" />
-      {visibleApproval || count <= 0 ? (
-        <span>{label}</span>
-      ) : (
-        <span aria-hidden className="whitespace-nowrap tabular-nums">
-          {beforeCount}
-          {!visible || reducedMotion ? count : <AnimatedInt key={sessionId} value={count} />}
-          {afterCount}
-        </span>
-      )}
+      {visibleApproval && <span>{label}</span>}
     </button>
   )
 }

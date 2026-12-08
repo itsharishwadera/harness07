@@ -2558,6 +2558,7 @@ export const jaOverrides = {
     showStack: 'ステータススタックを表示',
     agents: 'エージェント',
     background: count => `バックグラウンド ${count} 件`,
+    previews: count => `${count} 件のプレビュー`,
     goalActive: '目標進行中',
     goalBlocked: '目標がブロックされています',
     goalDone: '目標達成',

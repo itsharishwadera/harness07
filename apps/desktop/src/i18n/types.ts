@@ -3164,6 +3164,7 @@ export interface Translations extends NoticeTranslations {
     showStack: string
     agents: string
     background: (count: number) => string
+    previews: (count: number) => string
     goalActive: string
     goalBlocked: string
     goalDone: string

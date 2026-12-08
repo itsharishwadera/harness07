@@ -1,4 +1,4 @@
-import { act, cleanup, render, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { afterEach, expect, it } from 'vitest'
 
@@ -55,6 +55,12 @@ it.each([false, true])('keeps artifact links below the queue with background wor
   }
 
   const view = render(stack(true))
+
+  if (background) {
+    // Two previews fold into one closed line; open it to see the rows.
+    fireEvent.click(screen.getByRole('button', { name: '2 previews' }))
+  }
+
   const file = screen.getByText('index.html')
   const header = screen.getByRole('button', { name: /1 Queued/ })
   expectBefore(header, file)
@@ -72,4 +78,23 @@ it.each([false, true])('keeps artifact links below the queue with background wor
   view.rerender(stack(false))
   view.rerender(stack(true))
   expectBefore(screen.getByRole('button', { name: /1 Queued/ }), file)
+})
+
+it('folds several previews into one closed line and keeps a single one open', () => {
+  $previewStatusBySession.set({
+    owner: [
+      { cwd: '/tmp', id: 'a', label: 'a.html', target: '/tmp/a.html' },
+      { cwd: '/tmp', id: 'b', label: 'b.html', target: '/tmp/b.html' }
+    ]
+  })
+
+  render(stack(false))
+  expect(screen.queryByText('a.html')).toBeNull()
+  fireEvent.click(screen.getByRole('button', { name: '2 previews' }))
+  expect(screen.getByText('a.html')).toBeTruthy()
+  expect(screen.getByText('b.html')).toBeTruthy()
+
+  act(() => $previewStatusBySession.set({ owner: [{ cwd: '/tmp', id: 'a', label: 'a.html', target: '/tmp/a.html' }] }))
+  expect(screen.getByText('a.html')).toBeTruthy()
+  expect(screen.queryByRole('button', { name: /previews/ })).toBeNull()
 })

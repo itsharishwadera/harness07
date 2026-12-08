@@ -94,12 +94,12 @@ describe('ScrollToBottomButton', () => {
     expect(screen.queryByRole('button')).toBeNull()
   })
 
-  it('shows the messages below the viewport when scrolled up with no approval', () => {
+  it('is a bare arrow that names the messages below only in its label', () => {
     setThreadAtBottom(false, 'sess-1')
     publishThreadMessagesBelow(12, { paneVisible: true, sessionId: 'sess-1' })
     render(<ScrollToBottomButton sessionId="sess-1" />)
 
-    expect(screen.getByRole('button', { name: 'Scroll to bottom · 12 messages' }).textContent).toBe('12 messages')
+    expect(screen.getByRole('button', { name: 'Scroll to bottom · 12 messages' }).textContent).toBe('')
     expect(screen.queryByText('Approval needed')).toBeNull()
   })
 
@@ -125,13 +125,13 @@ describe('ScrollToBottomButton', () => {
     setThreadAtBottom(false, 'sess-1')
     setThreadAtBottom(false, 'tile-runtime')
     const view = render(<ScrollToBottomButton sessionId="tile-runtime" />)
-    expect(screen.getByRole('button', { name: 'Scroll to bottom' }).textContent).toBe('Scroll to bottom')
+    expect(screen.getByRole('button', { name: 'Scroll to bottom' }).textContent).toBe('')
 
     act(() => setApprovalRequest({ command: 'x', description: 'd', sessionId: 'tile-runtime', requestId: 'r1' }))
     expect(screen.getByRole('button', { name: 'Approval needed' })).toBeTruthy()
     act(() => clearApprovalRequest('tile-runtime', 'r1'))
     expect(screen.queryByText('Approval needed')).toBeNull()
-    expect(screen.getByRole('button').textContent).toBe('Scroll to bottom')
+    expect(screen.getByRole('button', { name: 'Scroll to bottom' }).textContent).toBe('')
 
     view.rerender(<ScrollToBottomButton sessionId="sess-1" />)
     expect(screen.getByRole('button', { name: 'Approval needed' })).toBeTruthy()

@@ -201,6 +201,7 @@ export const arChat = {
     showStack: 'إظهار لوحة الحالة',
     agents: 'الوكلاء',
     background: count => `${count} في الخلفية`,
+    previews: count => `${count} معاينة`,
     goalActive: 'الهدف نشط',
     goalBlocked: 'الهدف متعذر',
     goalDone: 'اكتمل الهدف',

@@ -308,10 +308,23 @@ export function ComposerStatusStack({ onSubmit, queue, sessionId }: ComposerStat
     sections.push({ key: 'queue', node: queue })
   }
 
-  // Artifact links stay visible at the bottom, nearest the composer, even when
-  // the queue or background group expands.
-  if (previewRows.length > 0) {
+  // Previews sit nearest the composer. One stands alone; several fold into a
+  // single closed line, so a session that opened many pages doesn't stack a
+  // tall list over the transcript.
+  if (previewRows.length === 1) {
     sections.push({ key: 'preview', node: <div className="status-artifacts">{previewRows}</div> })
+  } else if (previewRows.length > 1) {
+    sections.push({
+      key: 'preview',
+      node: (
+        <StatusSection
+          icon={<Codicon className="text-muted-foreground/70" name="globe" size="0.8rem" />}
+          label={t.statusStack.previews(previewRows.length)}
+        >
+          <div className="status-artifacts">{previewRows}</div>
+        </StatusSection>
+      )
+    })
   }
 
   // Micro actions are the TOP-MOST thing in the whole overlay lane — above the

@@ -4055,6 +4055,7 @@ export const frOverrides = {
     showStack: 'Afficher la pile d’état',
     agents: 'Agents',
     background: count => `${count} arrière-plan`,
+    previews: count => `${count} aperçu${count === 1 ? '' : 's'}`,
     goalActive: 'Objectif actif',
     goalBlocked: 'Objectif bloqué',
     goalDone: 'Objectif terminé',

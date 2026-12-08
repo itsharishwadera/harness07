@@ -294,8 +294,12 @@ export function createSessionAttemptController(
         if (signal === 'exited') {
           // The shell exited while no tab was attached: close the tab, as an attached exit does.
           removeExitedTerminal(id)
-        } else if (signal === 'expired') {
+        } else if (signal === 'expired' && resumeOnly) {
+          // The saved shell is gone (backend restarted, idle timeout): open a
+          // fresh one at once. resumeOnly is now false, so this runs once.
           resumeOnly = false
+          startSession()
+        } else if (signal === 'expired') {
           armRetry(TERMINAL_EXIT_MESSAGES.expired)
         } else if (hostHas('retryTerminalSpawn') || runsOverSsh(gateway)) {
           // A browser host or an SSH gateway can come back (host offline,

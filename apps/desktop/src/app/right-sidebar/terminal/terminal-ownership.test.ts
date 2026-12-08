@@ -173,3 +173,23 @@ describe('a removed gateway stays removed for its tabs', () => {
     expect(start.mock.calls[0]![0]).toMatchObject({ connectionId: 'nas', profile: 'default' })
   })
 })
+
+describe('a saved shell that is gone', () => {
+  it('opens a fresh shell at once instead of waiting for Enter', async () => {
+    const stores = await loadStores()
+    const id = stores.createTerminal('/repo')
+    stores.markTerminalPersistent(id)
+
+    const expired = Object.assign(new Error('gone'), { signal: 'expired' })
+    const start = vi.fn().mockRejectedValueOnce(expired).mockResolvedValue(session('local'))
+    const { controller, write } = controllerFor(stores, id, start)
+
+    controller.start()
+    await waitFor(() => expect(start).toHaveBeenCalledTimes(2))
+    controller.release()
+
+    expect(start.mock.calls[0]![0].resumeOnly).toBe(true)
+    expect(start.mock.calls[1]![0].resumeOnly).toBe(false)
+    expect(write).not.toHaveBeenCalledWith(expect.stringContaining('Press Enter'))
+  })
+})

@@ -118,8 +118,8 @@ export function PersistentTerminal({ onAddSelectionToChat }: PersistentTerminalP
       }
     }
 
-    const measure = (reason: string): boolean => {
-      if (rendererPaused()) {
+    const measure = (reason: string, force = false): boolean => {
+      if (rendererPaused() && !force) {
         syncHidden()
 
         return false
@@ -243,12 +243,36 @@ export function PersistentTerminal({ onAddSelectionToChat }: PersistentTerminalP
     const unsubscribeLayout = $layoutTree.listen(() => scheduleMeasure('layout-tree'))
     const unsubscribePanes = $paneStates.listen(() => scheduleMeasure('pane-state'))
 
-    const handleResize = () => scheduleMeasure('window-resize')
+    // A window resize or browser zoom moves the slot while the page often has
+    // no focus (Chrome's zoom bubble takes it), which pauses the rect chase.
+    // Skipping it then leaves the opaque overlay at its old spot over the chat,
+    // so these rare events always measure.
+    const handleResize = () => {
+      if (!stopped) {
+        measure('window-resize', true)
+      }
+    }
+
+    let zoomQuery: MediaQueryList | null = null
+
+    const watchZoom = () => {
+      zoomQuery?.removeEventListener('change', handleZoom)
+      zoomQuery =
+        typeof window.matchMedia === 'function' ? window.matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`) : null
+      zoomQuery?.addEventListener('change', handleZoom)
+    }
+
+    function handleZoom() {
+      handleResize()
+      watchZoom()
+    }
 
     window.addEventListener('resize', handleResize)
+    watchZoom()
 
     return () => {
       stopped = true
+      zoomQuery?.removeEventListener('change', handleZoom)
       cancelFrame()
       observer?.disconnect()
       positionObserver?.disconnect()

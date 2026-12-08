@@ -4045,6 +4045,7 @@ export const deOverrides = {
     showStack: 'Statusstapel anzeigen',
     agents: 'Agents',
     background: count => `${count} Hintergrund`,
+    previews: count => `${count} Vorschau${count === 1 ? '' : 'en'}`,
     goalActive: 'Ziel aktiv',
     goalBlocked: 'Ziel blockiert',
     goalDone: 'Ziel erledigt',
