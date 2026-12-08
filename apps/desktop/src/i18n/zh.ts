@@ -3217,6 +3217,7 @@ export const zhOverrides = {
       unarchive: '取消归档',
       newWindow: '新窗口',
       openInTerminal: '在终端中打开',
+      openIn: '打开位置',
       hideTabBar: '隐藏标签栏',
       openInNewTab: '在新标签页中打开',
       openInSplit: '在分屏中打开',

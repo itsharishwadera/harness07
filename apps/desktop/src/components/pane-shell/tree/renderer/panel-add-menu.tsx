@@ -21,12 +21,12 @@ export function PanelAddMenu({ config, groupId }: { config: PanelAddConfig; grou
       <DropdownMenuTrigger asChild>
         <button
           aria-label={t.zones.addToPanel}
-          className="mx-0.5 grid size-6 shrink-0 place-items-center rounded-[5px] text-(--ui-text-tertiary) transition-colors hover:bg-(--ui-control-hover-background) hover:text-foreground data-[state=open]:bg-(--ui-control-hover-background) data-[state=open]:text-foreground [-webkit-app-region:no-drag]"
+          className="mx-0.5 grid size-7 shrink-0 place-items-center self-center rounded-[0.5rem] text-(--ui-text-tertiary) transition-colors hover:bg-(--ui-control-hover-background) hover:text-foreground data-[state=open]:bg-(--ui-control-hover-background) data-[state=open]:text-foreground [-webkit-app-region:no-drag]"
           // New tabs land in THIS zone: make it the focused one before the menu acts.
           onPointerDownCapture={() => noteActiveTreeGroup(groupId)}
           type="button"
         >
-          <Codicon name="add" size="0.8125rem" />
+          <Codicon name="add" size="1rem" />
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-64" sideOffset={6}>
@@ -39,5 +39,34 @@ export function PanelAddMenu({ config, groupId }: { config: PanelAddConfig; grou
         ))}
       </DropdownMenuContent>
     </DropdownMenu>
+  )
+}
+
+/** An empty tool zone's body: the same items as the "+" menu, as a centred list of
+ *  280px rows with their shortcuts (Claude Code's "Open in the side panel"). */
+export function PanelLauncher({ config, groupId }: { config: PanelAddConfig; groupId: string }) {
+  const { t } = useI18n()
+
+  return (
+    <div className="grid h-full place-items-center overflow-auto p-4">
+      <ul aria-label={t.zones.addToPanel} className="flex w-70 max-w-full flex-col gap-1">
+        {config.items().map(item => (
+          <li key={item.id}>
+            <button
+              className="flex h-10 w-full items-center gap-3 rounded-[0.625rem] px-4 text-left text-[0.9375rem] text-(--ui-text-secondary) transition-colors hover:bg-(--ui-control-hover-background) hover:text-foreground"
+              onClick={() => {
+                noteActiveTreeGroup(groupId)
+                item.run(groupId)
+              }}
+              type="button"
+            >
+              <Codicon className="shrink-0" name={item.icon} size="1rem" />
+              <span className="min-w-0 flex-1 truncate">{item.label}</span>
+              {item.shortcut && <kbd className="shrink-0 font-sans text-xs text-(--ui-text-quaternary)">{item.shortcut}</kbd>}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
   )
 }

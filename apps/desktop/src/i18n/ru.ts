@@ -2555,6 +2555,7 @@ export const ruOverrides = {
       unarchive: 'Восстановить',
       newWindow: 'Новое окно',
       openInTerminal: 'Открыть в терминале',
+      openIn: 'Открыть в',
       hideTabBar: 'Скрыть панель вкладок',
       openInNewTab: 'Открыть в новой вкладке',
       openInSplit: 'Открыть в сплит-виде',

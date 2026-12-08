@@ -10,7 +10,7 @@ export function SidebarPanelLabel({ children, className, meta, ...props }: Sideb
   return (
     <span
       className={cn(
-        'flex min-w-0 items-center gap-2 pl-2 text-[0.8125rem] font-medium text-(--ui-text-tertiary)',
+        'flex min-w-0 items-center gap-2 pl-2 text-xs font-normal text-(--ui-text-tertiary)',
         className
       )}
       {...props}

@@ -108,7 +108,7 @@ export function SidebarSectionAddButton({
 
 /** Vertical stack of rows (gap-px, single column). */
 export function SidebarRowStack({ className, ...props }: React.ComponentProps<'div'>) {
-  return <div className={cn('grid grid-cols-[minmax(0,1fr)] gap-px', className)} {...props} />
+  return <div className={cn('grid grid-cols-[minmax(0,1fr)] gap-0.5', className)} {...props} />
 }
 
 /** Nested rows (session previews, worktree bodies). */
@@ -189,7 +189,9 @@ export function SidebarRowShell({
       className={cn(
         SIDEBAR_ROW_MIN_H,
         SIDEBAR_ROW_PAD_TRAIL,
-        'grid grid-cols-[minmax(0,1fr)_auto] items-stretch rounded-md',
+        // A fixed 8px corner, not the theme radius: themes shrink `rounded-md`
+        // to near-square, and the rows are Claude Code's rounded pills.
+        'grid grid-cols-[minmax(0,1fr)_auto] items-stretch rounded-[0.5rem]',
         className
       )}
       {...props}

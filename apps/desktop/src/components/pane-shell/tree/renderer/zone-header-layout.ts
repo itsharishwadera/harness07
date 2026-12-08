@@ -6,6 +6,9 @@ import { isSessionStripPane } from '../store'
 /** The desktop tab strip's row (`h-7`). */
 const TAB_STRIP_HEIGHT = 28
 
+/** The Side panel's toolbar (`h-11`): Claude Code's 44px row of 32px tabs. */
+const SIDE_PANEL_STRIP_HEIGHT = 44
+
 interface ZoneHeaderLayoutInput {
   /** The zone's tabs are a compact icon switch (Sessions | Bots): small enough
    *  to share the titlebar band beside the window controls. */
@@ -16,6 +19,8 @@ interface ZoneHeaderLayoutInput {
   shown: readonly string[]
   /** No workspace or main pane in the zone. */
   sidebarGroup: boolean
+  /** The zone is the Side panel (it carries the "+" tool menu). */
+  sidePanel?: boolean
   topEdge: boolean
 }
 
@@ -39,6 +44,7 @@ export function useZoneHeaderLayout({
   narrow,
   shown,
   sidebarGroup,
+  sidePanel = false,
   topEdge
 }: ZoneHeaderLayoutInput): ZoneHeaderLayout {
   const touchTitlebar = useTouchTitlebar()
@@ -50,7 +56,7 @@ export function useZoneHeaderLayout({
   return {
     compactTabs,
     // The compact tab row is a touch target the same height as the touch band.
-    tabStripHeight: compactTabs ? TOUCH_TITLEBAR_HEIGHT : TAB_STRIP_HEIGHT,
+    tabStripHeight: compactTabs ? TOUCH_TITLEBAR_HEIGHT : sidePanel ? SIDE_PANEL_STRIP_HEIGHT : TAB_STRIP_HEIGHT,
     tabsBelowControls,
     tabsInTitlebar: topEdge && !tabsBelowControls,
     titlebarHeight: touchTitlebar ? TOUCH_TITLEBAR_HEIGHT : TITLEBAR_HEIGHT

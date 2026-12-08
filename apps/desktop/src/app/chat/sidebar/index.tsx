@@ -1609,7 +1609,7 @@ export function ChatSidebar({
           // resolved region has been observed to swallow clicks on the
           // top rows. Same carve-out as USER_BUBBLE_BASE_CLASS in
           // thread.tsx.
-          'flex h-9 w-full justify-start gap-2.5 rounded-lg border border-transparent px-2.5 text-left text-[0.9375rem] font-normal text-(--ui-text-primary) transition-colors duration-100 ease-out [-webkit-app-region:no-drag] hover:bg-(--ui-control-hover-background) hover:text-foreground hover:transition-none',
+          'flex h-8 w-full justify-start gap-2.5 rounded-[0.5rem] border border-transparent px-2.5 text-left text-[0.875rem] font-normal text-(--ui-text-primary) transition-colors duration-100 ease-out [-webkit-app-region:no-drag] hover:bg-(--ui-control-hover-background) hover:text-foreground hover:transition-none',
           active &&
             'bg-(--ui-control-active-background) text-foreground shadow-none',
           !isInteractive &&
@@ -1689,7 +1689,10 @@ export function ChatSidebar({
         </span>
         {isNewSession && (
           <KbdGroup
-            className={cn('mr-6 ml-auto opacity-0', newSessionKbdFlash && 'opacity-100!')}
+            className={cn(
+              'mr-6 ml-auto opacity-0 transition-opacity group-hover/new-session:opacity-100',
+              newSessionKbdFlash && 'opacity-100!'
+            )}
             keys={newSessionKbd}
             size="sm"
           />

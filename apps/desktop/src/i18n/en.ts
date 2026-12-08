@@ -3338,6 +3338,7 @@ export const en: Translations = {
       unarchive: 'Unarchive',
       newWindow: 'New window',
       openInTerminal: 'Open in terminal',
+      openIn: 'Open in',
       hideTabBar: 'Hide tab bar',
       openInNewTab: 'Open in new tab',
       openInSplit: 'Open in split',

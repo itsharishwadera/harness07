@@ -103,7 +103,7 @@ import { CompactTabPicker } from './compact-tab-picker'
 import { startPaneDrag } from './drag-session'
 import { KeepAlivePaneSlot, useStablePaneHosts } from './keep-alive-panes'
 import { PaneBody } from './pane-body'
-import { PanelAddMenu } from './panel-add-menu'
+import { PanelAddMenu, PanelLauncher } from './panel-add-menu'
 import { usePanelTitlebar } from './panel-titlebar'
 import { SessionTitleHeader } from './session-title-header'
 import { tabStripVisibleForZone } from './strip-visibility'
@@ -487,6 +487,7 @@ export function TreeGroup({
     narrow,
     shown,
     sidebarGroup,
+    sidePanel,
     topEdge
   })
 
@@ -800,7 +801,7 @@ export function TreeGroup({
           ) : headerVisible ? (
             <ZoneMenu {...zoneMenu}>
               <PaneTabStrip
-                className={cn('flex-1', tabsBelowControls && 'absolute inset-x-0 bottom-0')}
+                className={cn('flex-1', tabsBelowControls && 'absolute inset-x-0 bottom-0', sidePanel && 'h-11')}
                 // data-zone-tabstrip: a drop over here STACKS (drag-session reads it).
                 data-zone-tabstrip={node.id}
                 listRef={tabsRef}
@@ -824,7 +825,11 @@ export function TreeGroup({
                     {minimizable && (
                       <button
                         aria-label={node.minimized ? t.zones.restore : minimizeLabel}
-                        className="mx-1 grid size-5 shrink-0 place-items-center self-center [-webkit-app-region:no-drag] rounded-md text-(--ui-text-tertiary) opacity-0 transition-opacity hover:bg-(--ui-control-hover-background) hover:text-foreground focus-visible:opacity-100 group-hover/pane-header:opacity-100"
+                        className={cn(
+                          'mx-1 grid size-5 shrink-0 place-items-center self-center [-webkit-app-region:no-drag] rounded-md text-(--ui-text-tertiary) opacity-0 transition-opacity hover:bg-(--ui-control-hover-background) hover:text-foreground focus-visible:opacity-100 group-hover/pane-header:opacity-100',
+                          // The Side panel's Hide sits at rest, a 28px button, as in Claude Code.
+                          sidePanel && 'size-7 rounded-[0.5rem] opacity-100'
+                        )}
                         onClick={toggleCollapse}
                         onPointerDown={e => e.stopPropagation()}
                         type="button"
@@ -851,7 +856,10 @@ export function TreeGroup({
                       aria-selected={paneId === activeId}
                       // The icon switch sits at the zone's trailing edge, like a
                       // view toggle, not where word tabs start.
-                      className={iconTabs ? cn('w-9 min-w-9 flex-none', index === 0 && 'ml-auto') : undefined}
+                      className={cn(
+                        iconTabs && cn('w-9 min-w-9 flex-none', index === 0 && 'ml-auto'),
+                        sidePanel && 'my-1.5 h-[calc(100%-0.75rem)]'
+                      )}
                       data-tree-tab={paneId}
                       key={paneId}
                       onActivate={() => activateTab(paneId)}
@@ -1041,10 +1049,15 @@ export function TreeGroup({
             />
           ))}
           {isEmpty ? (
-            <div className="grid h-full place-items-center">
-              {/* Same decode primitive as the CONNECTING boot overlay. */}
-              <DecodeText className="text-(--ui-text-quaternary)" cursor prefix={1} text="HERMES" />
-            </div>
+            panelAdd ? (
+              // An empty tool zone offers what can open in it, Claude Code's "Open in the side panel" list.
+              <PanelLauncher config={panelAdd} groupId={node.id} />
+            ) : (
+              <div className="grid h-full place-items-center">
+                {/* Same decode primitive as the CONNECTING boot overlay. */}
+                <DecodeText className="text-(--ui-text-quaternary)" cursor prefix={1} text="HERMES" />
+              </div>
+            )
           ) : (
             inlinePanes.map(paneId => {
               const pane = paneFor(paneId)

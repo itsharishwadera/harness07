@@ -15,13 +15,14 @@ export const PANE_TAB_STRIP_LINE_RIGHT = 'shadow-[inset_-1px_0_0_var(--ui-stroke
 // Surface tokens become transparent under glass; the body owns the tint.
 // The close-button fade masks the label, so it needs no second surface fill.
 const TAB =
-  'group/tab relative flex items-center border-transparent bg-(--tab-bg) text-[0.8125rem] font-medium [-webkit-app-region:no-drag] focus-visible:z-10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--ui-accent)'
+  'group/tab relative flex items-center border-transparent bg-(--tab-bg) text-[0.875rem] font-normal [-webkit-app-region:no-drag] focus-visible:z-10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--ui-accent)'
 
 // Horizontal tabs are rounded pills inset in the strip: the active one is a grey
 // fill, the rest are bare text that fills grey on hover. No seams between them.
 // They SHRINK with the panel (labels ellipsize) down to a small floor, and only a
 // strip still too narrow at that floor scrolls — the way Claude Code's tabs give.
-const TAB_HORIZONTAL = 'mx-px my-1 h-[calc(100%-0.5rem)] min-w-10 max-w-48 shrink rounded-lg'
+// A fixed 8px corner: themes shrink `rounded-lg` toward square.
+const TAB_HORIZONTAL = 'mx-px my-1 h-[calc(100%-0.5rem)] min-w-10 max-w-48 shrink rounded-[0.5rem]'
 
 // A closeable tab's floor keeps short labels left of the close button.
 // A floor, not padding — a tab already wider than it pays nothing.
@@ -209,10 +210,11 @@ export const PaneTab = React.forwardRef<HTMLDivElement, PaneTabProps>(function P
       {onClose && !vertical && (
         // Mask the content beneath the close button instead of painting over it.
         // Geometry stays fixed; the same fade works on solid and glass surfaces.
-        <span className="pointer-events-none absolute inset-y-0 right-0 flex items-stretch opacity-0 transition-opacity group-hover/tab:pointer-events-auto group-hover/tab:opacity-100">
+        <span className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-1 opacity-0 transition-opacity group-hover/tab:pointer-events-auto group-hover/tab:opacity-100">
           <button
             aria-label={translateNow('common.close')}
-            className="grid w-(--pane-tab-close-width) cursor-pointer place-items-center bg-transparent text-(--ui-text-tertiary) outline-none hover:text-foreground"
+            // Claude Code's tab close: a 22px square with 6px corners that fills on hover.
+            className="grid size-[1.375rem] cursor-pointer place-items-center rounded-[0.375rem] bg-transparent text-(--ui-text-tertiary) outline-none hover:bg-(--ui-control-hover-background) hover:text-foreground"
             onClick={event => {
               event.preventDefault()
               event.stopPropagation()
@@ -229,7 +231,7 @@ export const PaneTab = React.forwardRef<HTMLDivElement, PaneTabProps>(function P
             tabIndex={-1}
             type="button"
           >
-            <Codicon name="close" size="0.6875rem" />
+            <Codicon name="close" size="0.875rem" />
           </button>
         </span>
       )}

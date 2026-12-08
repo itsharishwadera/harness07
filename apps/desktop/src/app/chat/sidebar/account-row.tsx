@@ -56,7 +56,7 @@ export function SidebarAccountRow() {
       <DropdownMenuTrigger asChild>
         <button
           aria-label={copy.label}
-          className="mb-1 flex h-10 w-full shrink-0 items-center gap-2.5 rounded-lg px-2 text-left text-[0.9375rem] text-(--ui-text-primary) [-webkit-app-region:no-drag] hover:bg-(--ui-control-hover-background) data-[state=open]:bg-(--ui-control-hover-background)"
+          className="mb-1 flex h-10 w-full shrink-0 items-center gap-2.5 rounded-[0.5rem] px-2 text-left text-[0.875rem] text-(--ui-text-primary) [-webkit-app-region:no-drag] hover:bg-(--ui-control-hover-background) data-[state=open]:bg-(--ui-control-hover-background)"
           data-slot="sidebar-account-row"
           type="button"
         >

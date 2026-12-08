@@ -76,17 +76,36 @@ export interface ActionItemSpec {
   key?: string
   label: React.ReactNode
   onSelect: (event: Event) => void
+  /** One letter that picks this item while its menu is open, shown at the row's end. */
+  shortcut?: string
   variant?: 'default' | 'destructive'
+}
+
+/** A menu's letter keys: the item whose `shortcut` matches is chosen, as in Claude Code's menus. */
+export function selectShortcutItem(event: React.KeyboardEvent<HTMLElement>) {
+  if (event.altKey || event.ctrlKey || event.metaKey || event.key.length !== 1) {
+    return
+  }
+
+  const item = event.currentTarget.querySelector<HTMLElement>(
+    `[data-menu-shortcut="${CSS.escape(event.key.toLowerCase())}"]:not([data-disabled])`
+  )
+
+  if (item) {
+    event.preventDefault()
+    item.click()
+  }
 }
 
 /** Render one `ActionItemSpec` with the given kit's Item component. */
 export function renderActionItem(
   kit: MenuKit,
-  { className, disabled, icon, iconNode, key, label, onSelect, variant }: ActionItemSpec
+  { className, disabled, icon, iconNode, key, label, onSelect, shortcut, variant }: ActionItemSpec
 ) {
   return (
     <kit.Item
       className={className}
+      data-menu-shortcut={shortcut?.toLowerCase()}
       disabled={disabled}
       key={key ?? (typeof label === 'string' ? label : undefined)}
       onSelect={onSelect}
@@ -94,6 +113,9 @@ export function renderActionItem(
     >
       {iconNode ?? (icon ? <Codicon name={icon} size="0.875rem" /> : null)}
       {typeof label === 'string' ? <span>{label}</span> : label}
+      {shortcut && (
+        <kbd aria-hidden="true" className="ml-auto pl-4 font-sans text-xs text-(--ui-text-quaternary)">{shortcut}</kbd>
+      )}
     </kit.Item>
   )
 }
@@ -143,6 +165,7 @@ export function ActionsMenu({
         aria-label={ariaLabel}
         className={contentClassName}
         onCloseAutoFocus={onCloseAutoFocus}
+        onKeyDown={selectShortcutItem}
         side={side}
         sideOffset={sideOffset}
       >
@@ -189,7 +212,12 @@ export function ActionsContextMenu({
   return (
     <ContextMenu onOpenChange={next => setOpen(next && (allowOpen?.() ?? true))} open={open}>
       <ContextMenuTrigger asChild>{children}</ContextMenuTrigger>
-      <ContextMenuContent aria-label={ariaLabel} className={contentClassName} onCloseAutoFocus={onCloseAutoFocus}>
+      <ContextMenuContent
+        aria-label={ariaLabel}
+        className={contentClassName}
+        onCloseAutoFocus={onCloseAutoFocus}
+        onKeyDown={selectShortcutItem}
+      >
         <ActionItems items={items} kit={CONTEXT_KIT} />
       </ContextMenuContent>
     </ContextMenu>

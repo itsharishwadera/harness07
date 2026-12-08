@@ -2939,6 +2939,7 @@ export interface Translations extends NoticeTranslations {
       unarchive: string
       newWindow: string
       openInTerminal: string
+      openIn: string
       hideTabBar: string
       openInNewTab: string
       openInSplit: string

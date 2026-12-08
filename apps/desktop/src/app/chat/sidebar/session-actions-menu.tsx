@@ -369,25 +369,11 @@ function useSessionActions({
   // disabled) for a session whose title is not its name — a canonical Bot
   // Chat — so the menu never offers a verb whose result the user cannot see.
   const identityItems: ActionItemSpec[] = [
-    ...(renameable
-      ? [
-          spec({
-            disabled: !sessionId,
-            icon: 'edit',
-            label: r.rename,
-            onSelect: () => {
-              triggerHaptic('selection')
-              // Keep focus off the row trigger so it lands in the dialog input.
-              suppressCloseFocusRef.current = true
-              setRenameOpen(true)
-            }
-          })
-        ]
-      : []),
     spec({
       disabled: !onPin,
       icon: 'pin',
       label: pinned ? r.unpin : r.pin,
+      shortcut: 'P',
       onSelect: () => {
         triggerHaptic('selection')
         onPin?.()
@@ -403,6 +389,7 @@ function useSessionActions({
       // mail-read, but no mail-unread glyph — verified against the font css).
       icon: unread || isUnread ? 'mail-read' : 'mail',
       label: unread || isUnread ? r.markRead : r.markUnread,
+      shortcut: 'U',
       onSelect: () => {
         triggerHaptic('selection')
 
@@ -420,7 +407,23 @@ function useSessionActions({
           onToggleUnread?.()
         }
       }
-    })
+    }),
+    ...(renameable
+      ? [
+          spec({
+            disabled: !sessionId,
+            icon: 'edit',
+            label: r.rename,
+            shortcut: 'R',
+            onSelect: () => {
+              triggerHaptic('selection')
+              // Keep focus off the row trigger so it lands in the dialog input.
+              suppressCloseFocusRef.current = true
+              setRenameOpen(true)
+            }
+          })
+        ]
+      : []),
   ]
 
   // WORK — derive/extract from the session.
@@ -529,6 +532,7 @@ function useSessionActions({
       icon: archived ? undefined : 'archive',
       iconNode: archived ? <ArchiveOff className="size-3.5" /> : undefined,
       label: archived ? r.unarchive : r.archive,
+      shortcut: 'A',
       onSelect: () => {
         triggerHaptic('selection')
         onArchive?.()
@@ -539,6 +543,7 @@ function useSessionActions({
       disabled: !onDelete,
       icon: 'trash',
       label: t.common.delete,
+      shortcut: 'D',
       onSelect: () => {
         triggerHaptic('warning')
 
@@ -555,20 +560,10 @@ function useSessionActions({
     }
   ]
 
+  // Claude Code's order: name and mark it, file it, send it somewhere, put it away.
   const renderItems = (kit: MenuKit) => (
     <>
-      {openItems.map(item => renderActionItem(kit, item))}
-      {openItems.length > 0 && <kit.Separator />}
       {identityItems.map(item => renderActionItem(kit, item))}
-      <kit.Sub>
-        <kit.SubTrigger disabled={!sessionId}>
-          <Codicon name="symbol-color" size="0.875rem" />
-          <span>{t.sidebar.projects.menuAppearance}</span>
-        </kit.SubTrigger>
-        <kit.SubContent className="p-2">
-          <SessionColorSwatches sessionId={sessionId} />
-        </kit.SubContent>
-      </kit.Sub>
       <CopyButton
         appearance={kit.copyAppearance}
         disabled={!sessionId}
@@ -580,7 +575,6 @@ function useSessionActions({
         text={sessionId}
       />
       <kit.Separator />
-      {workItems.map(item => renderActionItem(kit, item))}
       <kit.Sub>
         <kit.SubTrigger disabled={!sessionId}>
           <Codicon name="folder" size="0.875rem" />
@@ -590,6 +584,26 @@ function useSessionActions({
           <MoveToProjectItems kit={kit} profile={profile} sessionId={sessionId} />
         </kit.SubContent>
       </kit.Sub>
+      <kit.Sub>
+        <kit.SubTrigger disabled={!sessionId}>
+          <Codicon name="symbol-color" size="0.875rem" />
+          <span>{t.sidebar.projects.menuAppearance}</span>
+        </kit.SubTrigger>
+        <kit.SubContent className="p-2">
+          <SessionColorSwatches sessionId={sessionId} />
+        </kit.SubContent>
+      </kit.Sub>
+      <kit.Separator />
+      {openItems.length > 0 && (
+        <kit.Sub>
+          <kit.SubTrigger disabled={!sessionId}>
+            <Codicon name="link-external" size="0.875rem" />
+            <span>{r.openIn}</span>
+          </kit.SubTrigger>
+          <kit.SubContent>{openItems.map(item => renderActionItem(kit, item))}</kit.SubContent>
+        </kit.Sub>
+      )}
+      {workItems.map(item => renderActionItem(kit, item))}
       {tabItems.length > 0 && (
         <>
           <kit.Separator />

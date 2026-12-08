@@ -286,6 +286,27 @@ describe('SessionActionsMenu', () => {
     await waitFor(() => expect(onArchive).toHaveBeenCalledTimes(1))
   })
 
+  it('picks an item by its letter while the menu is open, as Claude Code does', async () => {
+    const onArchive = vi.fn()
+    const onPin = vi.fn()
+    render(
+      <SessionActionsMenu onArchive={onArchive} onPin={onPin} sessionId="s1" title="My session">
+        <button aria-label="Session actions" type="button">
+          ⋮
+        </button>
+      </SessionActionsMenu>
+    )
+
+    const trigger = screen.getByRole('button', { name: 'Session actions' })
+    fireEvent.pointerDown(trigger, { button: 0, pointerType: 'mouse' })
+    fireEvent.pointerUp(trigger, { button: 0, pointerType: 'mouse' })
+    fireEvent.click(trigger)
+
+    fireEvent.keyDown(await screen.findByRole('menu'), { key: 'a' })
+    await waitFor(() => expect(onArchive).toHaveBeenCalledTimes(1))
+    expect(onPin).not.toHaveBeenCalled()
+  })
+
   it('confirms with the Enter key and cancels with Escape', async () => {
     const onDelete = vi.fn()
     render(
