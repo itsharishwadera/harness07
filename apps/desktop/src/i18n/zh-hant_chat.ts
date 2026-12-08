@@ -10,15 +10,7 @@ export const zhHantChat = {
     placeholderStarting: '正在啟動 harness07...',
     placeholderReconnecting: '正在重新連線至 harness07…',
     placeholderFollowUp: '傳送後續訊息',
-    newSessionPlaceholders: [
-      '我們要建立什麼？',
-      '給 harness07 一個任務',
-      '您在想什麼？',
-      '描述您需要什麼',
-      '我們該處理什麼？',
-      '盡管問',
-      '從一個目標開始'
-    ],
+    newSessionPlaceholders: ['描述任務或提出問題'],
     followUpPlaceholders: [
       '傳送後續訊息',
       '補充更多脈絡',
@@ -187,6 +179,10 @@ export const zhHantChat = {
     themeTryPre: '試試 ',
     themeTryPost: '。',
     attachLabel: '附加',
+    addFilesOrPhotos: '新增檔案或相片',
+    slashCommands: '斜線指令',
+    pluginsItem: '外掛',
+    moreAttach: '更多',
     files: '檔案…',
     folder: '資料夾…',
     images: '圖片…',

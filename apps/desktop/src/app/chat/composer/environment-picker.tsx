@@ -5,7 +5,6 @@ import { useNavigate } from 'react-router'
 import { ConnectionGlyph } from '@/app/chat/sidebar/connection-glyph'
 import { useLocalDeviceSwitch } from '@/app/chat/sidebar/local-device-switch'
 import { SETTINGS_ROUTE } from '@/app/routes'
-import { PixelMascot } from '@/components/brand/pixel-mascot'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -18,7 +17,7 @@ import type { DesktopRegistryConnection } from '@/global'
 import { useI18n } from '@/i18n'
 import { sortConnectionsForDisplay } from '@/lib/connection-display'
 import { triggerHaptic } from '@/lib/haptics'
-import { Check, ChevronDown, Plus } from '@/lib/icons'
+import { Check, Plus } from '@/lib/icons'
 import { cn } from '@/lib/utils'
 import { $connectionHealth, type ConnectionHealth, probeConnectionHealth } from '@/store/connection-health'
 import { $activeConnectionId, $connectionsRegistry, selectConnection } from '@/store/connections'
@@ -312,54 +311,6 @@ function HealthDot({ labels, state }: { labels: Record<ConnectionHealth, string>
       data-health={state}
       role="img"
     />
-  )
-}
-
-function useMachineLabel(): string {
-  const copy = useI18n().t.composer.environment
-  const env = useEnvironment()
-  const machine = env.activeConnection
-
-  return !machine || machine.kind === 'local' ? copy.thisComputer : machine.label
-}
-
-/**
- * The empty chat's start card: the environment this chat will run in, and a
- * way to choose another before the first message.
- */
-export function NewSessionStart() {
-  const copy = useI18n().t.composer.environment
-  const env = useEnvironment()
-  const name = profileName(env, env.chosenProfile)
-  const machine = useMachineLabel()
-  const kind = env.activeConnection?.kind ?? 'local'
-
-  return (
-    <div className="flex w-80 max-w-[calc(100%-2rem)] flex-col items-center gap-5">
-      <PixelMascot className="h-14 w-auto" />
-    <div
-      className="pointer-events-auto w-full rounded-xl border border-(--ui-stroke-primary) bg-(--ui-chat-surface-background) text-[0.9375rem] shadow-[0_1px_2px_rgba(0,0,0,0.04)]"
-      data-slot="new-session-start"
-    >
-      <div className="flex h-11 items-center gap-2.5 px-3.5 text-foreground">
-        <ConnectionGlyph className="shrink-0 text-(--ui-text-secondary)" connection={{ kind }} />
-        <span className="min-w-0 truncate">{name}</span>
-        <span className="min-w-0 flex-1 truncate text-[0.8125rem] text-(--ui-text-tertiary)">{machine}</span>
-        <Check className="size-4 shrink-0" />
-      </div>
-      <div className="border-t border-(--ui-stroke-primary) p-1">
-        <EnvironmentMenu matchTrigger>
-          <button
-            className="flex h-9 w-full items-center gap-1 rounded-lg px-2.5 text-left text-foreground transition-colors hover:bg-(--ui-control-hover-background) data-[state=open]:bg-(--ui-control-hover-background)"
-            type="button"
-          >
-            {copy.choose}
-            <ChevronDown className="size-3.5 text-(--ui-text-tertiary)" />
-          </button>
-        </EnvironmentMenu>
-      </div>
-    </div>
-    </div>
   )
 }
 

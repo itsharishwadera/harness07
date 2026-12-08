@@ -2608,15 +2608,7 @@ export const ruOverrides = {
     placeholderStarting: 'Запуск harness07...',
     placeholderReconnecting: 'Переподключение к harness07…',
     placeholderFollowUp: 'Отправить продолжение',
-    newSessionPlaceholders: [
-      'Что будем делать?',
-      'Дайте harness07 задачу',
-      'О чём вы думаете?',
-      'Опишите, что нужно',
-      'Что обсудим?',
-      'Спросите о чём угодно',
-      'Начните с цели'
-    ],
+    newSessionPlaceholders: ['Опишите задачу или задайте вопрос'],
     followUpPlaceholders: [
       'Отправьте продолжение',
       'Добавьте контекст',
@@ -2792,6 +2784,10 @@ export const ruOverrides = {
     themeTryPre: 'Попробуйте ',
     themeTryPost: '.',
     attachLabel: 'Прикрепить',
+    addFilesOrPhotos: 'Добавить файлы или фото',
+    slashCommands: 'Слэш-команды',
+    pluginsItem: 'Плагины',
+    moreAttach: 'Ещё',
     files: 'Файлы…',
     folder: 'Папка…',
     images: 'Изображения…',

@@ -1,5 +1,7 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
+import { useNavigate } from 'react-router'
 
+import { SETTINGS_ROUTE } from '@/app/routes'
 import { Button } from '@/components/ui/button'
 import { Codicon } from '@/components/ui/codicon'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
@@ -7,15 +9,25 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuLabel,
   DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
-import { Kbd } from '@/components/ui/kbd'
-import { menuHintClass } from '@/components/ui/menu'
 import { Tip } from '@/components/ui/tooltip'
 import { useI18n } from '@/i18n'
-import { Clipboard, FileText, FolderOpen, type IconComponent, ImageIcon, Link, MessageSquareText } from '@/lib/icons'
+import {
+  Clipboard,
+  FolderOpen,
+  type IconComponent,
+  ImageIcon,
+  Link,
+  MessageSquareText,
+  Paperclip,
+  Plug,
+  Slash
+} from '@/lib/icons'
 import { cn } from '@/lib/utils'
 
 import { useComposerAttachmentProviders } from './contrib'
@@ -31,7 +43,8 @@ export function ContextMenu({
   onPasteClipboardImage,
   onPickFiles,
   onPickFolders,
-  onPickImages
+  onPickImages,
+  onSlashCommands
 }: ContextMenuProps) {
   const { t } = useI18n()
   const c = t.composer
@@ -43,6 +56,10 @@ export function ContextMenu({
   // `composer.attachments` contributions — plugin/core-registered rows that
   // extend this menu through the same registry as every other surface.
   const attachmentProviders = useComposerAttachmentProviders()
+  const navigate = useNavigate()
+  // Slash commands types "/" into the prompt once the menu has closed, the way a typed slash
+  // opens the list; focus goes to the prompt, not back to the "+".
+  const slashPending = useRef(false)
 
   return (
     <>
@@ -64,54 +81,67 @@ export function ContextMenu({
             </Button>
           </DropdownMenuTrigger>
         </Tip>
-        <DropdownMenuContent align="start" className="w-64" side="top" sideOffset={6}>
-          <DropdownMenuLabel>
-            {c.attachLabel}
-          </DropdownMenuLabel>
-          <ContextMenuItem disabled={!onPickFiles} icon={FileText} onSelect={onPickFiles}>
-            {c.files}
+        <DropdownMenuContent
+          align="start"
+          className="w-60"
+          onCloseAutoFocus={event => {
+            if (slashPending.current) {
+              slashPending.current = false
+              event.preventDefault()
+              onSlashCommands()
+            }
+          }}
+          side="top"
+          sideOffset={6}
+        >
+          {/* Claude Code's three: attach, the slash palette, plugins; the rest under More. */}
+          <ContextMenuItem disabled={!onPickFiles} icon={Paperclip} onSelect={onPickFiles}>
+            {c.addFilesOrPhotos}
           </ContextMenuItem>
-          <ContextMenuItem disabled={!onPickFolders} icon={FolderOpen} onSelect={onPickFolders}>
-            {c.folder}
+          <ContextMenuItem icon={Slash} onSelect={() => (slashPending.current = true)}>
+            {c.slashCommands}
           </ContextMenuItem>
-          <ContextMenuItem disabled={!onPickImages} icon={ImageIcon} onSelect={onPickImages}>
-            {c.images}
+          <ContextMenuItem icon={Plug} onSelect={() => navigate(`${SETTINGS_ROUTE}?tab=plugins`)}>
+            {c.pluginsItem}
           </ContextMenuItem>
-          <ContextMenuItem
-            disabled={!onPasteClipboardImage}
-            icon={Clipboard}
-            onSelect={onPasteClipboardImage ? () => void onPasteClipboardImage() : undefined}
-          >
-            {c.pasteImage}
-          </ContextMenuItem>
-          <ContextMenuItem icon={Link} onSelect={onOpenUrlDialog}>
-            {c.url}
-          </ContextMenuItem>
-
           <DropdownMenuSeparator />
-
-          <ContextMenuItem icon={MessageSquareText} onSelect={() => setSnippetsOpen(true)}>
-            {c.promptSnippets}
-          </ContextMenuItem>
-
-          {attachmentProviders.length > 0 && <DropdownMenuSeparator />}
-          {attachmentProviders.map(provider => (
-            <DropdownMenuItem
-              key={provider.key}
-              onSelect={() => void provider.run({ insertText: onInsertText })}
-            >
-              <Codicon name={provider.icon ?? 'plug'} size="0.875rem" />
-              <span>{provider.label}</span>
-            </DropdownMenuItem>
-          ))}
-
-          <DropdownMenuSeparator />
-
-          <div className={menuHintClass}>
-            {c.tipPre}
-            <Kbd size="sm">@</Kbd>
-            {c.tipPost}
-          </div>
+          <DropdownMenuSub>
+            <DropdownMenuSubTrigger>
+              <Codicon name="ellipsis" size="0.875rem" />
+              <span>{c.moreAttach}</span>
+            </DropdownMenuSubTrigger>
+            <DropdownMenuSubContent className="w-56">
+              <ContextMenuItem disabled={!onPickFolders} icon={FolderOpen} onSelect={onPickFolders}>
+                {c.folder}
+              </ContextMenuItem>
+              <ContextMenuItem disabled={!onPickImages} icon={ImageIcon} onSelect={onPickImages}>
+                {c.images}
+              </ContextMenuItem>
+              <ContextMenuItem
+                disabled={!onPasteClipboardImage}
+                icon={Clipboard}
+                onSelect={onPasteClipboardImage ? () => void onPasteClipboardImage() : undefined}
+              >
+                {c.pasteImage}
+              </ContextMenuItem>
+              <ContextMenuItem icon={Link} onSelect={onOpenUrlDialog}>
+                {c.url}
+              </ContextMenuItem>
+              <ContextMenuItem icon={MessageSquareText} onSelect={() => setSnippetsOpen(true)}>
+                {c.promptSnippets}
+              </ContextMenuItem>
+              {attachmentProviders.length > 0 && <DropdownMenuSeparator />}
+              {attachmentProviders.map(provider => (
+                <DropdownMenuItem
+                  key={provider.key}
+                  onSelect={() => void provider.run({ insertText: onInsertText })}
+                >
+                  <Codicon name={provider.icon ?? 'plug'} size="0.875rem" />
+                  <span>{provider.label}</span>
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuSubContent>
+          </DropdownMenuSub>
         </DropdownMenuContent>
       </DropdownMenu>
 
@@ -185,6 +215,8 @@ interface ContextMenuProps {
   onPickFiles?: () => void
   onPickFolders?: () => void
   onPickImages?: () => void
+  /** Type "/" into the prompt and open the command list. */
+  onSlashCommands: () => void
   state: ChatBarState
 }
 

@@ -275,14 +275,16 @@ export function ComposerUnderBar({
   return (
     <div className="flex w-full min-w-0 items-center justify-between gap-2" data-slot="composer-under-bar">
       <div className="flex min-w-0 items-center gap-0.5">
-        <EnvironmentMenu disabled={envLocked || disabled} side="top">
-          <button className={cn(UNDER_CHIP, 'disabled:opacity-100')} type="button">
-            <EnvironmentGlyph className="shrink-0" />
-            <span className="min-w-0 truncate">{envName}</span>
-            {!envLocked && <ChevronDown className="size-3 shrink-0 opacity-70" />}
-          </button>
-        </EnvironmentMenu>
-        {onChangeCwd && (
+        {!envLocked && (
+          <EnvironmentMenu disabled={disabled} side="top">
+            <button className={UNDER_CHIP} type="button">
+              <EnvironmentGlyph className="shrink-0" />
+              <span className="min-w-0 truncate">{envName}</span>
+              <ChevronDown className="size-3 shrink-0 opacity-70" />
+            </button>
+          </EnvironmentMenu>
+        )}
+        {onChangeCwd && !envLocked && (
           <FolderMenu cwd={cwd} disabled={busy || disabled} onChangeCwd={onChangeCwd} side="top">
             <button className={UNDER_CHIP} type="button">
               <FolderOpen className="size-3.5 shrink-0" />
@@ -317,7 +319,7 @@ export function ComposerUnderBar({
         <ModelPill compact={compact} disabled={disabled} model={model} />
         {compact ? null : <ReasoningPill disabled={disabled} model={model} />}
         {compact ? null : <ApprovalPill className={UNDER_CHIP} disabled={disabled} />}
-        <UsagePill disabled={disabled} />
+        <UsagePill className="size-6 rounded-[0.375rem]" disabled={disabled} />
       </div>
     </div>
   )

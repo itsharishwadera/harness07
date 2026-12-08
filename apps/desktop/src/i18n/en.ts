@@ -3447,15 +3447,7 @@ export const en: Translations = {
     placeholderReconnecting: 'Reconnecting to harness07…',
     placeholderQueue: (keys: string) => `${keys} to queue`,
     placeholderFollowUp: 'Send follow-up',
-    newSessionPlaceholders: [
-      'What are we building?',
-      'Give harness07 a task',
-      "What's on your mind?",
-      'Describe what you need',
-      'What should we tackle?',
-      'Ask anything',
-      'Start with a goal'
-    ],
+    newSessionPlaceholders: ['Describe a task or ask a question'],
     followUpPlaceholders: [
       'Send a follow-up',
       'Add more context',
@@ -3644,6 +3636,10 @@ export const en: Translations = {
     themeTryPre: 'Try ',
     themeTryPost: '.',
     attachLabel: 'Attach',
+    addFilesOrPhotos: 'Add files or photos',
+    slashCommands: 'Slash commands',
+    pluginsItem: 'Plugins',
+    moreAttach: 'More',
     files: 'Files…',
     folder: 'Folder…',
     images: 'Images…',

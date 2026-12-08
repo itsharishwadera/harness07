@@ -549,14 +549,14 @@
     /* One readable column in the middle, the message box the same width under it. */
     --composer-width: 48rem;
     --composer-control-size: 1.75rem;
-    --composer-control-primary-size: 2rem;
+    --composer-control-primary-size: 1.75rem;
     --composer-voice-menu-size: 1.25rem;
     --composer-control-gap: 0.25rem;
     --composer-row-gap: 0.5rem;
     --composer-ring-strength: 1;
-    --composer-surface-pad-x: 0.75rem;
-    --composer-surface-pad-y: 0.625rem;
-    --composer-input-min-height: 2.5rem;
+    --composer-surface-pad-x: 0.5rem;
+    --composer-surface-pad-y: 0.4375rem;
+    --composer-input-min-height: 1.75rem;
     --composer-input-max-height: 9.375rem;
     --composer-input-inline-min-width: 8rem;
     --composer-fallback-height: 6.25rem;
@@ -2212,8 +2212,9 @@ body.guest-pointer-lock :is(webview, iframe) {
   ) !important;
 }
 
+/* Claude Code's message box: a 12% hairline. */
 [data-slot='composer-surface'] {
-  border-color: var(--ui-stroke-secondary) !important;
+  border-color: color-mix(in srgb, var(--dt-foreground) 12%, transparent) !important;
 }
 
 /* The editor delegates focus chrome to its existing surface border. Restrict
@@ -2227,9 +2228,10 @@ body.guest-pointer-lock :is(webview, iframe) {
   min-height: 2.375rem;
 }
 
+/* Claude Code's prompt: 15px on a 21px line, scaled with the chat text. */
 [data-slot='composer-rich-input'] {
   color: var(--ui-text-primary);
-  font-size: var(--conversation-text-font-size);
+  font-size: calc(0.9375rem * var(--chat-text-scale, 1));
 }
 
 [data-slot='composer-rich-input']:is(:empty, [data-empty])::before {

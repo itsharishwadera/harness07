@@ -3145,6 +3145,10 @@ export interface Translations extends NoticeTranslations {
     themeTryPre: string
     themeTryPost: string
     attachLabel: string
+    addFilesOrPhotos: string
+    slashCommands: string
+    pluginsItem: string
+    moreAttach: string
     files: string
     folder: string
     images: string

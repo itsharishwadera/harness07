@@ -3815,15 +3815,7 @@ export const deOverrides = {
     placeholderStarting: 'harness07 wird gestartet…',
     placeholderReconnecting: 'Verbindung zu harness07 wird wiederhergestellt…',
     placeholderFollowUp: 'Folge senden',
-    newSessionPlaceholders: [
-      'Was bauen wir?',
-      'Geben Sie harness07 eine Aufgabe',
-      'Was ist Ihnen wichtig?',
-      'Beschreiben Sie, was Sie brauchen',
-      'Was sollen wir angehen?',
-      'Fragen Sie irgendetwas',
-      'Beginnen Sie mit einem Ziel'
-    ],
+    newSessionPlaceholders: ['Beschreiben Sie eine Aufgabe oder stellen Sie eine Frage'],
     followUpPlaceholders: [
       'Folge senden',
       'Mehr Kontext hinzufügen',
@@ -4011,6 +4003,10 @@ export const deOverrides = {
     themeTryPre: 'Versuchen Sie ',
     themeTryPost: '.',
     attachLabel: 'Anhängen',
+    addFilesOrPhotos: 'Dateien oder Fotos hinzufügen',
+    slashCommands: 'Slash-Befehle',
+    pluginsItem: 'Plugins',
+    moreAttach: 'Mehr',
     files: 'Dateien…',
     folder: 'Ordner…',
     images: 'Bilder…',

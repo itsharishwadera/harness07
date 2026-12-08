@@ -2335,15 +2335,7 @@ export const jaOverrides = {
     placeholderStarting: 'harness07 を起動中...',
     placeholderReconnecting: 'harness07 に再接続中…',
     placeholderFollowUp: 'フォローアップを送信',
-    newSessionPlaceholders: [
-      '何を作りますか？',
-      'harness07 にタスクを与える',
-      '何か考えていることはありますか？',
-      '必要なことを説明してください',
-      '何に取り組みますか？',
-      '何でも聞いてください',
-      '目標から始める'
-    ],
+    newSessionPlaceholders: ['タスクを説明するか、質問してください'],
     followUpPlaceholders: [
       'フォローアップを送信',
       'さらにコンテキストを追加',
@@ -2523,6 +2515,10 @@ export const jaOverrides = {
     themeTryPre: '試してみる: ',
     themeTryPost: '。',
     attachLabel: '添付',
+    addFilesOrPhotos: 'ファイルや写真を追加',
+    slashCommands: 'スラッシュコマンド',
+    pluginsItem: 'プラグイン',
+    moreAttach: 'その他',
     files: 'ファイル…',
     folder: 'フォルダー…',
     images: '画像…',

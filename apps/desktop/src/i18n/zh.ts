@@ -3272,15 +3272,7 @@ export const zhOverrides = {
     placeholderStarting: '正在启动 harness07…',
     placeholderReconnecting: '正在重新连接 harness07…',
     placeholderFollowUp: '发送后续消息',
-    newSessionPlaceholders: [
-      '我们要构建什么？',
-      '给 harness07 一个任务',
-      '你在想什么？',
-      '描述你需要什么',
-      '我们该处理什么？',
-      '随便问点什么',
-      '从一个目标开始'
-    ],
+    newSessionPlaceholders: ['描述任务或提出问题'],
     followUpPlaceholders: [
       '发送后续消息',
       '补充更多上下文',
@@ -3463,6 +3455,10 @@ export const zhOverrides = {
     themeTryPre: '试试 ',
     themeTryPost: '。',
     attachLabel: '附加',
+    addFilesOrPhotos: '添加文件或照片',
+    slashCommands: '斜杠命令',
+    pluginsItem: '插件',
+    moreAttach: '更多',
     files: '文件…',
     folder: '文件夹…',
     images: '图片…',

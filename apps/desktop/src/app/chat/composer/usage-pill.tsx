@@ -14,7 +14,7 @@ import { cn } from '@/lib/utils'
  * limit the account in use has spent, opening the per-window breakdown and the
  * account switcher. Absent for a provider that reports no plan usage.
  */
-export function UsagePill({ disabled }: { disabled: boolean }) {
+export function UsagePill({ className, disabled }: { className?: string; disabled: boolean }) {
   const copy = useI18n().t.shell.statusbar.accountUsage
   const usage = useAccountUsage()
   const [open, setOpen] = useState(false)
@@ -42,7 +42,8 @@ export function UsagePill({ disabled }: { disabled: boolean }) {
             aria-label={label}
             className={cn(
               'size-(--composer-control-size) shrink-0 rounded-[0.5rem] p-0 text-(--ui-text-tertiary)',
-              'hover:bg-(--chrome-action-hover) hover:text-foreground'
+              'hover:bg-(--chrome-action-hover) hover:text-foreground',
+              className
             )}
             data-testid="usage-pill"
             disabled={disabled}

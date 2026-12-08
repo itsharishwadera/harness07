@@ -3822,15 +3822,7 @@ export const frOverrides = {
     placeholderStarting: 'Démarrage de harness07…',
     placeholderReconnecting: 'Reconnexion à harness07…',
     placeholderFollowUp: 'Envoyer un suivi',
-    newSessionPlaceholders: [
-      'Sur quoi travaillons-nous ?',
-      'Donnez une tâche à harness07',
-      "Qu'avez-vous en tête ?",
-      'Décrivez ce dont vous avez besoin',
-      "Qu'est-ce qu'on attaque ?",
-      "Posez n'importe quelle question",
-      'Commencez par un objectif'
-    ],
+    newSessionPlaceholders: ['Décrivez une tâche ou posez une question'],
     followUpPlaceholders: [
       'Envoyez un suivi',
       'Ajoutez du contexte',
@@ -4020,6 +4012,10 @@ export const frOverrides = {
     themeTryPre: 'Essayez ',
     themeTryPost: '.',
     attachLabel: 'Attacher',
+    addFilesOrPhotos: 'Ajouter des fichiers ou des photos',
+    slashCommands: 'Commandes slash',
+    pluginsItem: 'Plugins',
+    moreAttach: 'Plus',
     files: 'Fichiers…',
     folder: 'Dossier…',
     images: 'Images…',

@@ -3804,15 +3804,7 @@ export const esOverrides = {
     placeholderStarting: 'Iniciando harness07...',
     placeholderReconnecting: 'Reconectando con harness07…',
     placeholderFollowUp: 'Enviar seguimiento',
-    newSessionPlaceholders: [
-      '¿Qué vamos a construir?',
-      'Dale una tarea a harness07',
-      '¿Qué tienes en mente?',
-      'Describe lo que necesitas',
-      '¿Qué abordamos?',
-      'Pregunta lo que quieras',
-      'Empieza con un objetivo'
-    ],
+    newSessionPlaceholders: ['Describe una tarea o haz una pregunta'],
     followUpPlaceholders: [
       'Enviar seguimiento',
       'Añadir más contexto',
@@ -4000,6 +3992,10 @@ export const esOverrides = {
     themeTryPre: 'Prueba ',
     themeTryPost: '.',
     attachLabel: 'Adjuntar',
+    addFilesOrPhotos: 'Añadir archivos o fotos',
+    slashCommands: 'Comandos de barra',
+    pluginsItem: 'Plugins',
+    moreAttach: 'Más',
     files: 'Archivos…',
     folder: 'Carpeta…',
     images: 'Imágenes…',
