@@ -97,9 +97,9 @@ export function ScrollToBottomButton({ sessionId }: { sessionId: string | null }
       aria-hidden={!visible}
       aria-label={label}
       className={cn(
-        'thread-jump-button absolute left-1/2 z-20 flex h-8 items-center justify-center gap-1.5 rounded-full border bg-(--composer-fill) text-xs font-medium backdrop-blur-[0.75rem] [-webkit-backdrop-filter:blur(0.75rem)]',
+        'thread-jump-button absolute left-1/2 z-20 flex h-9 items-center justify-center gap-1.5 rounded-full border bg-(--composer-fill) text-xs font-medium backdrop-blur-[0.75rem] [-webkit-backdrop-filter:blur(0.75rem)]',
         // A plain round arrow, as in Claude Code; only a pending approval earns words.
-        visibleApproval ? 'px-3' : 'w-8',
+        visibleApproval ? 'px-3' : 'w-9',
         visibleApproval
           ? 'border-primary/40 text-primary hover:bg-primary/10'
           : 'border-border/65 text-muted-foreground hover:text-foreground',
@@ -120,7 +120,7 @@ export function ScrollToBottomButton({ sessionId }: { sessionId: string | null }
         requestScrollToBottom(scrollSessionId)
       }}
       style={{
-        bottom: 'calc(var(--composer-measured-height) + 1rem)'
+        bottom: 'calc(var(--composer-measured-height) + 1.25rem)'
       }}
       tabIndex={visible ? 0 : -1}
       type="button"

@@ -91,7 +91,7 @@ describe('touch user bubble clamp', () => {
 
     const body = layOutPrompt(400)
 
-    expect(body.classList.contains('sticky-human-clamp')).toBe(true)
+    expect(body.classList.contains('human-message-clamp')).toBe(true)
     expect(body.dataset.clamped).toBe('true')
 
     const toggle = screen.getByRole('button', { name: 'Expand message' })
@@ -101,12 +101,12 @@ describe('touch user bubble clamp', () => {
     fireEvent.click(toggle)
 
     expect(toggle.getAttribute('aria-expanded')).toBe('true')
-    expect(body.classList.contains('sticky-human-clamp')).toBe(false)
+    expect(body.classList.contains('human-message-clamp')).toBe(false)
 
     fireEvent.click(toggle)
 
     expect(toggle.getAttribute('aria-expanded')).toBe('false')
-    expect(body.classList.contains('sticky-human-clamp')).toBe(true)
+    expect(body.classList.contains('human-message-clamp')).toBe(true)
   })
 
   it('offers no toggle for a prompt that fits the clamp', async () => {
