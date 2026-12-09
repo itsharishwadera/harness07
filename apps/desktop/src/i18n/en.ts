@@ -3310,7 +3310,18 @@ export const en: Translations = {
       capabilities: 'Capabilities',
       messaging: 'Messaging',
       artifacts: 'Artifacts',
-      cron: 'Scheduled jobs'
+      cron: 'Scheduled jobs',
+      sessions: 'Sessions'
+    },
+    sessionsPage: {
+      title: 'Sessions',
+      active: 'Active',
+      archived: 'Archived',
+      search: 'Search sessions',
+      newSession: 'New session',
+      empty: 'No sessions yet.',
+      noMatches: 'No sessions match your search.',
+      loading: 'Loading…'
     },
     clearSearch: 'Clear search',
     pinned: 'Pinned',

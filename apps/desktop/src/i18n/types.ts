@@ -2899,6 +2899,16 @@ export interface Translations extends NoticeTranslations {
     }
     profileRail: string
     nav: Record<string, string>
+    sessionsPage: {
+      title: string
+      active: string
+      archived: string
+      search: string
+      newSession: string
+      empty: string
+      noMatches: string
+      loading: string
+    }
     clearSearch: string
     pinned: string
     sessions: string

@@ -108,7 +108,18 @@ export const zhHantChrome = {
       capabilities: '技能與工具',
       messaging: '訊息平台',
       artifacts: '成品',
-      cron: '排程工作'
+      cron: '排程工作',
+      sessions: '工作階段'
+    },
+    sessionsPage: {
+      title: '工作階段',
+      active: '使用中',
+      archived: '已封存',
+      search: '搜尋工作階段',
+      newSession: '新工作階段',
+      empty: '尚無工作階段。',
+      noMatches: '沒有符合搜尋的工作階段。',
+      loading: '載入中…'
     },
     clearSearch: '清除搜尋',
     pinned: '已釘選',

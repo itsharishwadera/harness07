@@ -365,14 +365,18 @@ describe('ChatSidebar section labels', () => {
     $sessions.set([])
   })
 
+  // The section heading, not the "Sessions" nav row that opens the Sessions page.
+  const sectionLabel = (text: string) =>
+    screen.queryAllByText(text).filter(element => !element.closest('[data-sidebar="menu-button"]'))
+
   it('labels the section "Projects" when the grouped tree has a real project', () => {
     setSidebarAgentsGrouped(true)
     $projectTree.set([realProject])
 
     renderSidebar('/', 'chat')
 
-    expect(screen.getByText('Projects')).toBeTruthy()
-    expect(screen.queryByText('Sessions')).toBeNull()
+    expect(sectionLabel('Projects')).toHaveLength(1)
+    expect(sectionLabel('Sessions')).toHaveLength(0)
   })
 
   it('keeps the "Sessions" label when grouping is on but no projects exist', () => {
@@ -384,8 +388,8 @@ describe('ChatSidebar section labels', () => {
 
     renderSidebar('/', 'chat')
 
-    expect(screen.getByText('Sessions')).toBeTruthy()
-    expect(screen.queryByText('Projects')).toBeNull()
+    expect(sectionLabel('Sessions')).toHaveLength(1)
+    expect(sectionLabel('Projects')).toHaveLength(0)
   })
 
   it('labels the grouped list "Folders" when the tree is only the synthetic Home bucket', () => {

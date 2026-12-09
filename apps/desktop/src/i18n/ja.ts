@@ -2282,7 +2282,18 @@ export const jaOverrides = {
       capabilities: 'スキルとツール',
       messaging: 'メッセージング',
       artifacts: 'アーティファクト',
-      cron: 'スケジュール済みジョブ'
+      cron: 'スケジュール済みジョブ',
+      sessions: 'セッション'
+    },
+    sessionsPage: {
+      title: 'セッション',
+      active: 'アクティブ',
+      archived: 'アーカイブ済み',
+      search: 'セッションを検索',
+      newSession: '新しいセッション',
+      empty: 'セッションはまだありません。',
+      noMatches: '検索に一致するセッションはありません。',
+      loading: '読み込み中…'
     },
     clearSearch: '検索をクリア',
     pinned: 'ピン留め',

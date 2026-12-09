@@ -3209,7 +3209,18 @@ export const zhOverrides = {
       capabilities: '技能与工具',
       messaging: '消息平台',
       artifacts: '产物',
-      cron: '定时任务'
+      cron: '定时任务',
+      sessions: '会话'
+    },
+    sessionsPage: {
+      title: '会话',
+      active: '活跃',
+      archived: '已归档',
+      search: '搜索会话',
+      newSession: '新建会话',
+      empty: '还没有会话。',
+      noMatches: '没有匹配的会话。',
+      loading: '加载中…'
     },
     clearSearch: '清除搜索',
     pinned: '已置顶',

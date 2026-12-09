@@ -144,6 +144,7 @@ import {
   CAPABILITIES_ROUTE,
   CRON_ROUTE,
   MESSAGING_ROUTE,
+  SESSIONS_ROUTE,
   SIDEBAR_NAV_AREA,
   type SidebarNavContribution
 } from '../../routes'
@@ -217,6 +218,13 @@ const SIDEBAR_NAV: SidebarNavItem[] = [
     action: 'new-session',
     keybindActionId: 'session.new'
   },
+  // Claude Code's Sessions page: every session, Active or Archived, searchable.
+  {
+    id: 'sessions',
+    label: '',
+    icon: props => <Codicon name="history" {...props} />,
+    route: SESSIONS_ROUTE
+  },
   {
     id: 'capabilities',
     label: '',
@@ -250,6 +258,9 @@ const SIDEBAR_NAV: SidebarNavItem[] = [
     tier: 'advanced'
   }
 ]
+
+/** The New session row, for other surfaces (the Sessions page) that start one the same way. */
+export const NEW_SESSION_NAV_ITEM = SIDEBAR_NAV[0]
 
 // Two modes via the `compact` height variant (styles.css):
 //   tall    → each section is shrink-0, capped, its own scroller; Sessions is flex-1.
@@ -1462,6 +1473,7 @@ export function ChatSidebar({
       (item.id === 'capabilities' && currentView === 'capabilities') ||
       (item.id === 'messaging' && currentView === 'messaging') ||
       (item.id === 'artifacts' && currentView === 'artifacts') ||
+      (item.id === 'sessions' && currentView === 'sessions') ||
       (item.id === 'cron' && currentView === 'cron') ||
       // Contributed rows light up at their own route.
       (currentView === 'extension' && Boolean(item.route) && pathname === item.route)

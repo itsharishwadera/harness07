@@ -3735,7 +3735,18 @@ export const esOverrides = {
       capabilities: 'Capacidades',
       messaging: 'Mensajería',
       artifacts: 'Artefactos',
-      cron: 'Tareas programadas'
+      cron: 'Tareas programadas',
+      sessions: 'Sesiones'
+    },
+    sessionsPage: {
+      title: 'Sesiones',
+      active: 'Activas',
+      archived: 'Archivadas',
+      search: 'Buscar sesiones',
+      newSession: 'Nueva sesión',
+      empty: 'Aún no hay sesiones.',
+      noMatches: 'Ninguna sesión coincide con la búsqueda.',
+      loading: 'Cargando…'
     },
     clearSearch: 'Limpiar búsqueda',
     pinned: 'Fijadas',

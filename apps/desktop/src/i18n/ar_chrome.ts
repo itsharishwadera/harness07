@@ -218,7 +218,18 @@ export const arChrome = {
       capabilities: 'المهارات',
       messaging: 'المراسلة',
       artifacts: 'العناصر',
-      cron: 'المهام المجدولة'
+      cron: 'المهام المجدولة',
+      sessions: 'الجلسات'
+    },
+    sessionsPage: {
+      title: 'الجلسات',
+      active: 'النشطة',
+      archived: 'المؤرشفة',
+      search: 'البحث في الجلسات',
+      newSession: 'جلسة جديدة',
+      empty: 'لا توجد جلسات بعد.',
+      noMatches: 'لا توجد جلسات تطابق البحث.',
+      loading: 'جارٍ التحميل…'
     },
     clearSearch: 'مسح البحث',
     pinned: 'المثبتة',

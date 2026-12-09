@@ -3746,7 +3746,18 @@ export const deOverrides = {
       capabilities: 'Fähigkeiten',
       messaging: 'Messaging',
       artifacts: 'Artefakte',
-      cron: 'Geplante Jobs'
+      cron: 'Geplante Jobs',
+      sessions: 'Sessions'
+    },
+    sessionsPage: {
+      title: 'Sessions',
+      active: 'Aktiv',
+      archived: 'Archiviert',
+      search: 'Sessions durchsuchen',
+      newSession: 'Neue Session',
+      empty: 'Noch keine Sessions.',
+      noMatches: 'Keine Sessions passen zur Suche.',
+      loading: 'Wird geladen…'
     },
     clearSearch: 'Suche löschen',
     pinned: 'Angepinnt',

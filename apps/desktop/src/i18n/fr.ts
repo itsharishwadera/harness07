@@ -3754,7 +3754,18 @@ export const frOverrides = {
       capabilities: 'Capacités',
       messaging: 'Messagerie',
       artifacts: 'Artefacts',
-      cron: 'Tâches planifiées'
+      cron: 'Tâches planifiées',
+      sessions: 'Sessions'
+    },
+    sessionsPage: {
+      title: 'Sessions',
+      active: 'Actives',
+      archived: 'Archivées',
+      search: 'Rechercher des sessions',
+      newSession: 'Nouvelle session',
+      empty: 'Aucune session pour le moment.',
+      noMatches: 'Aucune session ne correspond à la recherche.',
+      loading: 'Chargement…'
     },
     clearSearch: 'Effacer la recherche',
     pinned: 'Épinglées',

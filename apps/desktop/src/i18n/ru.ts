@@ -2546,7 +2546,18 @@ export const ruOverrides = {
       capabilities: 'Возможности',
       messaging: 'Сообщения',
       artifacts: 'Артефакты',
-      cron: 'Запланированные задачи'
+      cron: 'Запланированные задачи',
+      sessions: 'Сеансы'
+    },
+    sessionsPage: {
+      title: 'Сеансы',
+      active: 'Активные',
+      archived: 'В архиве',
+      search: 'Поиск сеансов',
+      newSession: 'Новый сеанс',
+      empty: 'Сеансов пока нет.',
+      noMatches: 'Нет сеансов, подходящих под запрос.',
+      loading: 'Загрузка…'
     },
     clearSearch: 'Очистить поиск',
     pinned: 'Закреплённые',

@@ -200,10 +200,14 @@ export interface OverlayNavGroup extends OverlayNavLink {
 // same way instead of stacking its whole sidebar. Drop it in as the first
 // child of an OverlaySplitLayout, before OverlayMain.
 export function OverlayNav({
+  flat,
   footer,
   groups,
   header
 }: {
+  /** One level only, as Claude Code's Settings: a group's sub-pages live in its
+   *  page (Settings shows them as tabs), so the rail has no carets or branches. */
+  flat?: boolean
   footer?: ReactNode
   groups: OverlayNavGroup[]
   /** Pinned above the links (Settings' search field). */
@@ -241,7 +245,7 @@ export function OverlayNav({
       <OverlaySidebar className={RAIL_HIDDEN}>
         {header && <div className="mb-2 shrink-0">{header}</div>}
         {groups.map(group => {
-          const hasChildren = Boolean(group.children?.length)
+          const hasChildren = !flat && Boolean(group.children?.length)
           const expanded = disclosures[group.id] ?? group.active
           const childrenId = `${navId}-${group.id}`
 
@@ -256,7 +260,7 @@ export function OverlayNav({
               <div className="relative">
                 <OverlayNavItem
                   active={group.active}
-                  current={group.active && !group.children?.some(child => child.active)}
+                  current={group.active && (flat || !group.children?.some(child => child.active))}
                   icon={group.icon}
                   id={group.id}
                   label={group.label}
