@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useMemo, useState } from 'react'
 
 import { Codicon } from '@/components/ui/codicon'
+import { Tip } from '@/components/ui/tooltip'
 import { useI18n } from '@/i18n'
 import { fmtDayTime } from '@/lib/time'
 import { notifyError } from '@/store/notifications'
@@ -60,19 +61,20 @@ export function ArtifactsPanel() {
         <ul aria-label={t.zones.panelArtifacts} className="min-h-0 flex-1 overflow-y-auto px-1.5 pb-2">
           {shown.map(item => (
             <li key={item.id}>
-              <button
-                className="flex h-7 w-full items-center gap-2 rounded-[0.5rem] px-2 text-left text-[0.875rem] text-(--ui-text-secondary) transition-colors hover:bg-(--ui-control-hover-background) hover:text-foreground"
-                onClick={() => void openArtifactRecord(item).catch(error => notifyError(error, a.openFailed))}
-                title={item.value}
-                type="button"
-              >
-                <Codicon className="shrink-0 text-(--ui-text-tertiary)" name={KIND_ICON[item.kind]} size="0.875rem" />
-                <span className="min-w-0 flex-1 truncate">{item.label}</span>
-                <span className="shrink-0 text-xs text-(--ui-text-tertiary)">{kindLabel[item.kind]}</span>
-                <span className="w-28 shrink-0 truncate text-right text-xs tabular-nums text-(--ui-text-tertiary)">
-                  {fmtDayTime.format(new Date(item.timestamp))}
-                </span>
-              </button>
+              <Tip label={item.value}>
+                <button
+                  className="flex h-7 w-full items-center gap-2 rounded-[0.5rem] px-2 text-left text-[0.875rem] text-(--ui-text-secondary) transition-colors hover:bg-(--ui-control-hover-background) hover:text-foreground"
+                  onClick={() => void openArtifactRecord(item).catch(error => notifyError(error, a.openFailed))}
+                  type="button"
+                >
+                  <Codicon className="shrink-0 text-(--ui-text-tertiary)" name={KIND_ICON[item.kind]} size="0.875rem" />
+                  <span className="min-w-0 flex-1 truncate">{item.label}</span>
+                  <span className="shrink-0 text-xs text-(--ui-text-tertiary)">{kindLabel[item.kind]}</span>
+                  <span className="w-28 shrink-0 truncate text-right text-xs tabular-nums text-(--ui-text-tertiary)">
+                    {fmtDayTime.format(new Date(item.timestamp))}
+                  </span>
+                </button>
+              </Tip>
             </li>
           ))}
         </ul>

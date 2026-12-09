@@ -943,3 +943,28 @@ describe('row speed chip gating', () => {
     expect(paramRow.textContent).not.toContain('Fast')
   })
 })
+
+// Claude Code's model menu picks its first rows by number.
+describe('digit picks', () => {
+  it('numbers the first rows and picks one on its digit while the search is empty', async () => {
+    const select = renderMenu({ model: 'gemini-2.5-flash', provider: 'google' })
+    const first = (await screen.findByText(/Gemini 3\.1 Pro/i)).closest('[role="menuitem"]')!
+
+    expect(first.getAttribute('data-menu-shortcut')).toBe('1')
+
+    fireEvent.keyDown(screen.getByRole('textbox'), { key: '1' })
+
+    await waitFor(() => expect(select).toHaveBeenCalledWith('gemini-3.1-pro', 'google'))
+  })
+
+  it('leaves digits to a typed query', async () => {
+    const select = renderMenu({ model: 'gemini-2.5-flash', provider: 'google' })
+
+    await screen.findByText(/Gemini 3\.1 Pro/i)
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'gem' } })
+    fireEvent.keyDown(screen.getByRole('textbox'), { key: '1' })
+
+    expect(select).not.toHaveBeenCalled()
+    expect(screen.getAllByRole('menuitem').some(item => item.hasAttribute('data-menu-shortcut'))).toBe(false)
+  })
+})

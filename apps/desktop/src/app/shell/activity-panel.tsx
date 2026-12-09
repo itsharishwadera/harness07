@@ -6,6 +6,7 @@ import { type ReactNode, useMemo, useState } from 'react'
 import { $apiRequestScope } from '@/api/client'
 import { fetchRecentArtifacts, openArtifactRecord } from '@/app/artifacts/artifact-actions'
 import { Codicon } from '@/components/ui/codicon'
+import { Tip } from '@/components/ui/tooltip'
 import { useI18n } from '@/i18n'
 import { cn } from '@/lib/utils'
 import { requestGatewayForAgent } from '@/store/gateway'
@@ -171,16 +172,16 @@ function OutputsSection() {
       ) : (
         <>
           {shown.map(item => (
-            <button
-              className="flex h-8 items-center gap-2 rounded-[0.5rem] px-2 text-left text-[0.8125rem] text-(--ui-text-secondary) transition-colors hover:bg-(--ui-control-hover-background) hover:text-foreground"
-              key={item.id}
-              onClick={() => void openArtifactRecord(item).catch(error => notifyError(error, t.artifacts.openFailed))}
-              title={item.value}
-              type="button"
-            >
-              <Codicon className="shrink-0 text-(--ui-text-tertiary)" name={item.kind === 'image' ? 'file-media' : 'file'} size="0.875rem" />
-              <span className="min-w-0 flex-1 truncate">{item.label}</span>
-            </button>
+            <Tip key={item.id} label={item.value}>
+              <button
+                className="flex h-8 items-center gap-2 rounded-[0.5rem] px-2 text-left text-[0.8125rem] text-(--ui-text-secondary) transition-colors hover:bg-(--ui-control-hover-background) hover:text-foreground"
+                onClick={() => void openArtifactRecord(item).catch(error => notifyError(error, t.artifacts.openFailed))}
+                type="button"
+              >
+                <Codicon className="shrink-0 text-(--ui-text-tertiary)" name={item.kind === 'image' ? 'file-media' : 'file'} size="0.875rem" />
+                <span className="min-w-0 flex-1 truncate">{item.label}</span>
+              </button>
+            </Tip>
           ))}
           {files.length > OUTPUTS_SHOWN && !all && (
             <button

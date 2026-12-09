@@ -190,7 +190,8 @@ export const KEYBIND_ACTIONS: readonly KeybindActionMeta[] = [
   hostAction('session.next', 'session', ['ctrl+tab', 'ctrl+pagedown'], { mac: 'mod+ctrl+]', other: 'alt+]' }),
   hostAction('session.prev', 'session', ['ctrl+shift+tab', 'ctrl+pageup'], { mac: 'mod+ctrl+[', other: 'alt+[' }),
   ...SESSION_SLOT_ACTIONS,
-  { id: 'session.focusSearch', category: 'session', defaults: ['mod+shift+f'] },
+  // ⌘⌥F: ⌘⇧F is Claude Code's Files chord (view.showFiles).
+  { id: 'session.focusSearch', category: 'session', defaults: ['mod+alt+f'] },
   { id: 'session.togglePin', category: 'session', defaults: [] },
   { id: 'conversation.scrollPageUp', category: 'session', defaults: ['pageup'] },
   { id: 'conversation.scrollPageDown', category: 'session', defaults: ['pagedown'] },
@@ -243,7 +244,8 @@ export const KEYBIND_ACTIONS: readonly KeybindActionMeta[] = [
   // ⌘G — "g" for git; the review pane is the source-control view.
   // ⌘⇧D first: Claude Code's Changes shortcut, the one the side panel's menu shows.
   { id: 'view.toggleReview', category: 'view', defaults: ['mod+shift+d', 'mod+g'] },
-  { id: 'view.showFiles', category: 'view', defaults: [] },
+  // ⌘⇧F — Claude Code's Files shortcut, shown in the side panel's menu.
+  { id: 'view.showFiles', category: 'view', defaults: ['mod+shift+f'] },
   // ⌘⇧L — "L" for location, the address-bar chord every browser shares. Plain
   // ⌘L is the terminal's selection shortcut, hence the shift.
   { id: 'view.showBrowser', category: 'view', defaults: ['mod+shift+l'] },

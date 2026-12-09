@@ -83,7 +83,16 @@ export interface ActionItemSpec {
 
 /** A menu's letter keys: the item whose `shortcut` matches is chosen, as in Claude Code's menus. */
 export function selectShortcutItem(event: React.KeyboardEvent<HTMLElement>) {
-  if (event.altKey || event.ctrlKey || event.metaKey || event.key.length !== 1) {
+  // A field inside the menu (a search box) keeps its keystrokes.
+  const target = event.target as HTMLElement
+
+  if (
+    event.altKey ||
+    event.ctrlKey ||
+    event.metaKey ||
+    event.key.length !== 1 ||
+    target.closest('input, textarea, [contenteditable="true"]')
+  ) {
     return
   }
 

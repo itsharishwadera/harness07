@@ -2,6 +2,7 @@ import { useStore } from '@nanostores/react'
 import { type ComponentProps, createContext, memo, type ReactNode, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router'
 
+import { selectShortcutItem } from '@/components/ui/actions-menu'
 import {
   ContextMenu,
   ContextMenuCheckboxItem,
@@ -282,6 +283,8 @@ const StatusbarItemView = memo(function StatusbarItemView({
         <DropdownMenuContent
           align={item.menuAlign ?? 'start'}
           className={cn('w-56', item.menuContent && 'p-0', item.menuClassName)}
+          // Rows marked data-menu-shortcut answer to their key (the approval menu's 1–3).
+          onKeyDown={selectShortcutItem}
           side="top"
           sideOffset={8}
         >

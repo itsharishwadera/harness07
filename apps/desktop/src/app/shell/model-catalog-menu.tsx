@@ -556,9 +556,23 @@ export function ModelCatalogMenu({
     setKbOverride(kbRows[(from + delta + kbRows.length) % kbRows.length].key)
   }
 
-  const commitKbRow = () => {
-    const row = kbIndex >= 0 ? kbRows[kbIndex] : undefined
+  const commitKbRow = () => commitRow(kbIndex >= 0 ? kbRows[kbIndex] : undefined)
 
+  // Claude Code's 1–4: with the search empty a digit picks that row. A typed
+  // query owns its digits ("4o"), so the picks stand down once there is one.
+  const pickDigit = (key: string): boolean => {
+    const index = Number(key) - 1
+
+    if (search || !/^[1-9]$/.test(key) || index >= Math.min(DIGIT_PICKS, kbRows.length)) {
+      return false
+    }
+
+    commitRow(kbRows[index])
+
+    return true
+  }
+
+  function commitRow(row: KbRow | undefined) {
     if (!row) {
       return
     }
@@ -689,12 +703,14 @@ export function ModelCatalogMenu({
     }
   }, [followKb, kbActiveKey])
 
-  const kbRowProps = (key: string) => {
+  const kbRowProps = (key: string): KbRowProps => {
     const active = kbActiveKey === key
+    const digit = search ? -1 : kbRows.findIndex(row => row.key === key)
 
     return {
       className: cn(dropdownMenuRow, active && 'bg-(--ui-control-active-background) text-foreground'),
-      ...(active ? { 'data-kb-active': '' } : {})
+      ...(active ? { 'data-kb-active': '' } : {}),
+      ...(digit >= 0 && digit < DIGIT_PICKS ? { 'data-menu-shortcut': String(digit + 1) } : {})
     }
   }
 
@@ -718,6 +734,9 @@ export function ModelCatalogMenu({
             event.preventDefault()
             event.stopPropagation()
             commitKbRow()
+          } else if (!event.altKey && !event.ctrlKey && !event.metaKey && pickDigit(event.key)) {
+            event.preventDefault()
+            event.stopPropagation()
           } else if (event.key === 'ArrowRight' && caretAtEnd(event.currentTarget)) {
             // Claimed only with the caret parked at the end of the query, where
             // ArrowRight has nothing left to do as a text cursor.
@@ -956,8 +975,13 @@ export { dropdownMenuRow }
  *  active — shared by the Favorites section and the provider groups. */
 interface KbRowProps {
   'data-kb-active'?: string
+  /** 1–4 on the first rows while the search is empty: the digit that picks it. */
+  'data-menu-shortcut'?: string
   className: string
 }
+
+/** How many leading rows answer to a digit, as Claude Code's model menu does. */
+const DIGIT_PICKS = 4
 
 /** One favorite model, resolved against the live catalog. */
 interface FavoriteRow {
@@ -1221,7 +1245,13 @@ function ModelFamilyRow({
             {setting}
           </ModelChip>
         ))}
-        {isCurrent ? <Codicon className="text-foreground" name="check" size="0.75rem" /> : null}
+        {isCurrent ? (
+          <Codicon className="text-foreground" name="check" size="0.75rem" />
+        ) : kbProps['data-menu-shortcut'] ? (
+          <kbd className="w-3 shrink-0 text-center font-sans text-[0.8125rem] text-(--ui-text-tertiary)">
+            {kbProps['data-menu-shortcut']}
+          </kbd>
+        ) : null}
       </DropdownMenuSubTrigger>
       <ModelEditSubmenu
         canDisableReasoning={caps?.can_disable_reasoning ?? undefined}
