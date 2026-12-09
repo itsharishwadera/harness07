@@ -456,7 +456,17 @@ export const arChrome = {
     },
     approvalMode: {
       perProfile: 'حسب الملف الشخصي',
-      perProfileDescription: 'يُضبط وضع الموافقة لكل ملف شخصي على حدة. افتح بوتًا أو ملفًا شخصيًا لتغيير وضعه.'
+      perProfileDescription: 'يُضبط وضع الموافقة لكل ملف شخصي على حدة. افتح بوتًا أو ملفًا شخصيًا لتغيير وضعه.',
+      title: 'وضع الموافقة',
+      manual: 'قبول التعديلات',
+      manualDescription: 'تُنفَّذ تعديلات الملفات؛ والأوامر الخطرة تسأل أولًا',
+      smart: 'تلقائي',
+      smartDescription: 'ينفّذ ما يراه منخفض الخطورة ويحظر الباقي ونادرًا ما يسأل',
+      off: 'تجاوز الموافقات',
+      offDescription: 'ينفّذ كل شيء دون سؤال',
+      plan: 'التخطيط',
+      planDescription: 'يقرأ ويخطط فقط؛ تنتظر التغييرات موافقتك',
+      more: 'المزيد'
     },
     statusbar: {
       accountUsage: {

@@ -8,29 +8,7 @@ import { createClientSessionState } from '@/lib/chat-runtime'
 import { migrateInFlightTurnJournal, persistInFlightTurnState } from '@/lib/inflight-turn-journal'
 import { setMutableRef } from '@/lib/mutable-ref'
 import { adoptPendingRuntimeTabs, rekeyPreviewTabsSession } from '@/store/preview'
-import {
-  $activeSessionId,
-  $currentFastMode,
-  $currentModel,
-  $currentPersonality,
-  $currentProvider,
-  $currentReasoningEffort,
-  $currentReasoningEffortWire,
-  $currentServiceTier,
-  $messages,
-  $yoloActive,
-  setActiveSessionStoredIdRotation,
-  setCurrentFastMode,
-  setCurrentModelTransient,
-  setCurrentPersonality,
-  setCurrentProviderTransient,
-  setCurrentReasoningEffort,
-  setCurrentReasoningEffortWire,
-  setCurrentServiceTier,
-  setSessionStartedAt,
-  setTurnStartedAt,
-  setYoloActive
-} from '@/store/session'
+import { $activeSessionId, $currentFastMode, $currentModel, $currentPersonality, $currentProvider, $currentReasoningEffort, $currentReasoningEffortWire, $currentServiceTier, $messages, $planModeActive, $yoloActive, setActiveSessionStoredIdRotation, setCurrentFastMode, setCurrentModelTransient, setCurrentPersonality, setCurrentProviderTransient, setCurrentReasoningEffort, setCurrentReasoningEffortWire, setCurrentServiceTier, setPlanModeActive, setSessionStartedAt, setTurnStartedAt, setYoloActive } from '@/store/session'
 import {
   $parkedTileStoredIds,
   $sessionStates,
@@ -143,6 +121,12 @@ function syncRuntimeMetadataToView(state: ClientSessionState) {
 
   if ($yoloActive.get() !== yolo) {
     setYoloActive(yolo)
+  }
+
+  const planMode = state.planMode ?? false
+
+  if ($planModeActive.get() !== planMode) {
+    setPlanModeActive(planMode)
   }
 
   const personality = state.personality ?? ''

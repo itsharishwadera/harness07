@@ -10,28 +10,7 @@ import { requestDesktopOnboardingForCredentialWarning } from '@/store/onboarding
 import { pendingSnapshotFence, reconcilePendingSubmissions } from '@/store/pending-submissions'
 import { followActiveSessionCwd } from '@/store/projects'
 import { clearAllPrompts } from '@/store/prompts'
-import {
-  $activeSessionId,
-  $currentCwd,
-  $currentModel,
-  $currentProvider,
-  $selectedStoredSessionId,
-  $sessions,
-  applySessionTitle,
-  sessionMatchesStoredId,
-  setActiveSessionId,
-  setCurrentBranch,
-  setCurrentCwdTransient,
-  setCurrentFastMode,
-  setCurrentPersonality,
-  setCurrentReasoningEffort,
-  setCurrentReasoningEffortWire,
-  setCurrentServiceTier,
-  setCurrentUsage,
-  setTerminalBackend,
-  setWorkspaceCwdOwner,
-  setYoloActive
-} from '@/store/session'
+import { $activeSessionId, $currentCwd, $currentModel, $currentProvider, $selectedStoredSessionId, $sessions, applySessionTitle, sessionMatchesStoredId, setActiveSessionId, setCurrentBranch, setCurrentCwdTransient, setCurrentFastMode, setCurrentPersonality, setCurrentReasoningEffort, setCurrentReasoningEffortWire, setCurrentServiceTier, setCurrentUsage, setPlanModeActive, setTerminalBackend, setWorkspaceCwdOwner, setYoloActive } from '@/store/session'
 import { reportInstallMethodWarning } from '@/store/updates'
 
 import {
@@ -182,6 +161,10 @@ function reconcileSessionInfoPreferences(payload: GatewayEventContext['payload']
 
   if (typeof payload?.yolo === 'boolean') {
     setYoloActive(payload.yolo)
+  }
+
+  if (typeof payload?.plan_mode === 'boolean') {
+    setPlanModeActive(payload.plan_mode)
   }
 }
 

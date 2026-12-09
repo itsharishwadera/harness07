@@ -361,12 +361,15 @@ export const zhHantChrome = {
       perProfileDescription: '核准模式依設定檔分別設定。開啟對應的機器人或設定檔以變更其模式。',
       title: '核准模式',
       ariaLabel: mode => `核准模式：${mode}`,
-      manual: '手動',
-      manualDescription: '執行需要核准的操作前詢問',
-      smart: '智慧',
-      smartDescription: '自動評估操作，並在需要時詢問',
-      off: '關閉',
-      offDescription: '不顯示核准提示，直接執行'
+      manual: '接受編輯',
+      manualDescription: '檔案編輯直接執行；有風險的命令先詢問',
+      smart: '自動',
+      smartDescription: '執行其判斷為低風險的操作，阻擋其餘操作，很少詢問',
+      off: '略過核准',
+      offDescription: '全部執行，不再詢問',
+      plan: '計畫',
+      planDescription: '只讀取和規劃；變更需等待你的核准',
+      more: '更多'
     },
     statusbar: {
       accountUsage: {

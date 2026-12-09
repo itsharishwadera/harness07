@@ -95,8 +95,10 @@ def transfer_session_yolo(old_key: str, new_key: str) -> None:
     The new row records it at creation (``with_session_yolo``), so nothing is written here. Every
     continuation site calls this, so it also moves the chat's MCP spend total: a rotation must not hand a
     chat that spent its limit a fresh budget."""
+    from tools.approval_plan import transfer_session_plan
     from tools.mcp_tool_costs import transfer_session
     transfer_session(old_key, new_key)
+    transfer_session_plan(old_key, new_key)
     if not old_key or not new_key or old_key == new_key or not approval.is_session_yolo_enabled(old_key):
         return
     approval.enable_session_yolo(new_key)
@@ -105,7 +107,10 @@ def transfer_session_yolo(old_key: str, new_key: str) -> None:
 
 def with_session_yolo(model_config: Optional[dict], session_key: str) -> Optional[dict]:
     """``model_config`` for a session row being created, carrying a live bypass. Rows are created lazily on
-    the first turn, so this is where a toggle made before the row existed gets recorded."""
+    the first turn, so this is where a toggle made before the row existed gets recorded. A live Plan mode
+    (``tools.approval_plan``) is recorded the same way."""
+    from tools.approval_plan import with_session_plan
+    model_config = with_session_plan(model_config, session_key)
     if not approval.is_session_yolo_enabled(session_key):
         return model_config
     return {**(model_config or {}), "yolo_mode": True}

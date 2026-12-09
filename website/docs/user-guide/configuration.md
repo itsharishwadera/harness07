@@ -3233,6 +3233,14 @@ Smart mode is particularly useful for reducing approval fatigue — it lets the 
 Setting `approvals.mode: off` disables all safety checks for terminal commands. Only use this in trusted, sandboxed environments.
 :::
 
+### Session Plan mode
+
+Plan mode makes one session read-only until you switch it off. In the desktop app, choose **Plan** in the composer's mode menu (Auto, Accept edits, Plan); a gateway client sends `config.set` with `key: plan`, `value: on|off` and the session's `session_id`. While it is on, only tools that read run: `read_file`, `search_files`, `web_search`, `web_extract`, `vision_analyze`, `skills_list`, `skill_view`, `session_search`, `todo_list`, `clarify`, `kanban_show`, `kanban_list` and `kanban_attachments`. Every other tool, including the terminal, code execution, subagents, the browser, memory writes and MCP or plugin tools, is refused with a message asking the agent to present its plan. Switching the session to another mode is how you approve the plan.
+
+Plan mode belongs to the session, not the profile: `approvals.mode` stays as it is, so the CLI, cron jobs and messaging are unaffected. It is stored with the session (`model_config.plan_mode`), so it survives a resume, and it carries over when compression or `/branch` continues the conversation. It is enforced when a tool is called, never by changing the system prompt or the tool list, so switching it mid-conversation keeps the prompt cache.
+
+In the desktop app, **Accept edits** is `manual` and **Auto** is `smart`: file edits never ask for approval outside editor (ACP) sessions, and risky terminal commands ask first.
+
 ### Denial circuit breaker
 
 `approvals.denial_breaker_threshold` (default `3`) guards against the agent retrying variations of a command the smart-approval reviewer keeps denying — each retry burns another guardian LLM call. After that many consecutive denials in a session, the deny message escalates to a hard-stop instruction telling the agent to stop, report the blocked operation, and ask you to run it manually or `/approve`. Any approval resets the count; set `0` to disable:

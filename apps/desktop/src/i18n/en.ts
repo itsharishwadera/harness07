@@ -4294,12 +4294,15 @@ export const en: Translations = {
       perProfileDescription: 'Approval modes are set per profile. Open a bot or profile to change its mode.',
       title: 'Approval mode',
       ariaLabel: mode => `Approval mode: ${mode}`,
-      manual: 'Manual',
-      manualDescription: 'Ask before actions that require approval',
-      smart: 'Smart',
-      smartDescription: 'Automatically assess actions and ask when needed',
-      off: 'Off',
-      offDescription: 'Run without approval prompts'
+      manual: 'Accept edits',
+      manualDescription: 'File edits go ahead; risky commands ask first',
+      smart: 'Auto',
+      smartDescription: 'Runs what it judges lower-risk, blocks the rest, rarely asks',
+      off: 'Bypass approvals',
+      offDescription: 'Runs everything without asking',
+      plan: 'Plan',
+      planDescription: 'Reads and plans only; changes wait for your go-ahead',
+      more: 'More'
     },
     statusbar: {
       unknown: 'unknown',

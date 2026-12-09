@@ -3753,6 +3753,9 @@ export interface Translations extends NoticeTranslations {
       smartDescription: string
       off: string
       offDescription: string
+      plan: string
+      planDescription: string
+      more: string
     }
     statusbar: {
       unknown: string

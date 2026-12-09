@@ -901,6 +901,7 @@ export interface SessionRuntimeInfo {
   usage?: Partial<UsageStats>
   version?: string
   yolo?: boolean
+  plan_mode?: boolean
 }
 
 export interface UsageStats {

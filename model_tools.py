@@ -809,6 +809,12 @@ def _pre_dispatch_guards(function_name: str, function_args: dict[str, Any], skip
     ``(args, None)`` to proceed (args possibly plugin-modified), or
     ``(args, (result, error_type, error_message))`` when blocked.
     """
+    # Session Plan mode refuses every tool off its read-only list, before any hook can run it.
+    from tools.approval_context import get_current_session_key
+    from tools.approval_plan import plan_mode_refusal
+    if (plan_block := plan_mode_refusal(function_name, get_current_session_key(""))) is not None:
+        return function_args, (tool_error(plan_block), "plan_mode", plan_block)
+
     # pre_tool_call fires exactly once per execution: one invoke_hook pass yields
     # both the block message and modified args. skip=True: caller already fired it.
     if not skip_pre_tool_call_hook:

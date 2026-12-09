@@ -14,6 +14,7 @@ from persistence.conversation.sessions import (
     END_REASON_COMPRESSION,
     RECOVERABLE_END_REASONS,
     RUNTIME_LOCK_KEY,
+    PLAN_MODE_KEY,
     YOLO_KEY,
     ArchiveChange,
     CanonicalTitleLocked,
@@ -339,6 +340,12 @@ class SessionTitlesConfigMixin:
         row = self._table(scope).get(session_id) if session_id else None
         if row is not None:
             self._set_config(row, {**row["model_config"], YOLO_KEY: bool(enabled)})
+
+    def set_plan_mode(self, session_id: SessionId, enabled: bool) -> None:
+        scope = self._backend.scope
+        row = self._table(scope).get(session_id) if session_id else None
+        if row is not None:
+            self._set_config(row, {**row["model_config"], PLAN_MODE_KEY: bool(enabled)})
 
     def update_system_prompt(self, session_id: SessionId, system_prompt: Optional[str]) -> None:
         scope = self._backend.scope

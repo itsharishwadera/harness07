@@ -7,6 +7,7 @@ import { group, split } from '@/components/pane-shell/tree/model'
 import { $activeTreeGroup, $hiddenTreePanes, $layoutTree } from '@/components/pane-shell/tree/store'
 import { registry } from '@/contrib/registry'
 import { $approvalModes } from '@/store/approval-mode'
+import { $planModeActive } from '@/store/session'
 import { $focusedTreePaneId } from '@/store/session-focus'
 import { stubMenuDomApis, stubResizeObserver } from '@/test/jsdom'
 
@@ -20,6 +21,7 @@ beforeAll(() => {
 afterEach(() => {
   cleanup()
   $approvalModes.set({})
+  $planModeActive.set(false)
 })
 
 function Harness({
@@ -87,11 +89,11 @@ describe('approval mode statusbar item', () => {
       })
       expect(screen.getByRole('button', { name: 'Per profile' })).toBeTruthy()
       act(() => $hiddenTreePanes.set(new Set([room])))
-      await waitFor(() => expect(screen.getByRole('button', { name: /^off$/i })).toBeTruthy())
+      await waitFor(() => expect(screen.getByRole('button', { name: /^bypass approvals$/i })).toBeTruthy())
       act(() => $hiddenTreePanes.set(new Set()))
 
       act(() => $activeTreeGroup.set('chat'))
-      await waitFor(() => expect(screen.getByRole('button', { name: /^off$/i })).toBeTruthy())
+      await waitFor(() => expect(screen.getByRole('button', { name: /^bypass approvals$/i })).toBeTruthy())
 
       act(() => {
         $layoutTree.set(layout(room))
@@ -99,7 +101,7 @@ describe('approval mode statusbar item', () => {
       })
       expect(screen.getByRole('button', { name: 'Per profile' })).toBeTruthy()
       act(() => $hiddenTreePanes.set(new Set([room])))
-      expect(screen.getByRole('button', { name: /^off$/i })).toBeTruthy()
+      expect(screen.getByRole('button', { name: /^bypass approvals$/i })).toBeTruthy()
       act(() => $hiddenTreePanes.set(new Set()))
 
       // A workspace that declares no approval scope keeps the profile's menu.
@@ -107,7 +109,7 @@ describe('approval mode statusbar item', () => {
         $layoutTree.set(layout(room, true))
         $activeTreeGroup.set('plugin')
       })
-      expect(screen.getByRole('button', { name: /^off$/i })).toBeTruthy()
+      expect(screen.getByRole('button', { name: /^bypass approvals$/i })).toBeTruthy()
 
       // A preview covering the remembered chat keeps the chat's menu while a room is visible beside it.
       const chatBehindPreview = (active: string) =>
@@ -118,7 +120,7 @@ describe('approval mode statusbar item', () => {
         $activeTreeGroup.set('chat')
       })
       act(() => $layoutTree.set(chatBehindPreview('preview')))
-      expect(screen.getByRole('button', { name: /^off$/i })).toBeTruthy()
+      expect(screen.getByRole('button', { name: /^bypass approvals$/i })).toBeTruthy()
       expect(configReads()).toBe(1)
     } finally {
       cleanup()
@@ -133,8 +135,8 @@ describe('approval mode statusbar item', () => {
     const requestGateway = vi.fn(async (_method, params) => ({ value: params?.value ?? 'smart' }))
     render(<Harness profile="work" requestGateway={requestGateway} />)
 
-    fireEvent.pointerDown(screen.getByRole('button', { name: /smart/i }), { button: 0 })
-    fireEvent.click(await screen.findByRole('menuitemradio', { name: /manual/i }))
+    fireEvent.pointerDown(screen.getByRole('button', { name: /auto/i }), { button: 0 })
+    fireEvent.click(await screen.findByRole('menuitemradio', { name: /accept edits/i }))
 
     await waitFor(() => {
       // The menu shows the "work" profile, so the write must name it (#125969); an unscoped
@@ -144,7 +146,7 @@ describe('approval mode statusbar item', () => {
         value: 'manual',
         profile: 'work'
       })
-      expect(screen.getByRole('button', { name: /manual/i })).toBeTruthy()
+      expect(screen.getByRole('button', { name: /accept edits/i })).toBeTruthy()
     })
   })
 
@@ -160,13 +162,30 @@ describe('approval mode statusbar item', () => {
     const { rerender } = render(<Harness gatewayState="connecting" profile="boot" requestGateway={requestGateway} />)
 
     expect(requestGateway).not.toHaveBeenCalled()
-    expect(screen.getByRole('button', { name: /smart/i })).toBeTruthy()
+    expect(screen.getByRole('button', { name: /auto/i })).toBeTruthy()
 
     rerender(<Harness gatewayState="open" profile="boot" requestGateway={requestGateway} />)
 
     await waitFor(() => {
       expect(requestGateway).toHaveBeenCalledWith('config.get', { key: 'approvals.mode', profile: 'boot' })
-      expect(screen.getByRole('button', { name: /off/i })).toBeTruthy()
+      expect(screen.getByRole('button', { name: /bypass approvals/i })).toBeTruthy()
     })
+  })
+
+  it('offers Plan as the third choice and leaves it for another mode', async () => {
+    const requestGateway = vi.fn(async (_method, params) => ({ value: params?.value ?? 'smart' }))
+    render(<Harness requestGateway={requestGateway} />)
+
+    // A fresh draft has no session yet: Plan is armed here and applied when the session is created.
+    fireEvent.pointerDown(screen.getByRole('button', { name: /auto/i }), { button: 0 })
+    fireEvent.click(await screen.findByRole('menuitemradio', { name: /plan/i }))
+    await waitFor(() => expect(screen.getByRole('button', { name: /plan/i })).toBeTruthy())
+    expect($planModeActive.get()).toBe(true)
+
+    // Choosing another mode is how the plan is approved: Plan switches off and the mode is written.
+    fireEvent.pointerDown(screen.getByRole('button', { name: /plan/i }), { button: 0 })
+    fireEvent.click(await screen.findByRole('menuitemradio', { name: /accept edits/i }))
+    await waitFor(() => expect($planModeActive.get()).toBe(false))
+    expect(requestGateway).toHaveBeenCalledWith('config.set', { key: 'approvals.mode', value: 'manual', profile: 'default' })
   })
 })

@@ -32,6 +32,7 @@ import {
 import { markReasoningEffortPending } from '@/lib/chat-runtime'
 import { isMissingRpcMethod } from '@/lib/gateway-rpc'
 import { purgeInFlightTurnJournals, recoverInFlightTurnJournal } from '@/lib/inflight-turn-journal'
+import { setSessionPlan } from '@/lib/plan-session'
 import { latestSessionTodoSnapshot } from '@/lib/todos'
 import { setSessionYolo } from '@/lib/yolo-session'
 import { $clarifyRequests, clearClarifyRequest } from '@/store/clarify'
@@ -63,43 +64,7 @@ import { $projectScope } from '@/store/project-scope'
 import { projectProfile, resolveNewSessionCwd } from '@/store/projects'
 import { clearAllPrompts } from '@/store/prompts'
 import { clearStoredTranscriptReadOnly, markStoredTranscriptReadOnly } from '@/store/read-only-transcript'
-import {
-  $activeSessionStoredIdRotation,
-  $connection,
-  $currentCwd,
-  $messages,
-  $newChatWorkspaceTarget,
-  $sessions,
-  $yoloActive,
-  idsShareLineage,
-  type NewChatWorkspaceTarget,
-  ownerLookupSessionRows,
-  resolveComposerSessionKey,
-  restoreComposerModelSelection,
-  rotateFreshDraftKey,
-  sessionPinId,
-  setActiveSessionId,
-  setActiveSessionStoredIdRotation,
-  setAwaitingResponse,
-  setBusy,
-  setCurrentBranch,
-  setCurrentCwd,
-  setCurrentCwdExplicit,
-  setCurrentCwdTransient,
-  setCurrentUsage,
-  setFreshDraftReady,
-  setIntroSeed,
-  setMessages,
-  setNewChatWorkspaceTarget,
-  setResumeFailedSessionId,
-  setResumeReattachSessionId,
-  setSelectedStoredSessionId,
-  setSessionOwnerHint,
-  setSessionStartedAt,
-  setTurnStartedAt,
-  setWorkspaceCwdOwner,
-  setYoloActive
-} from '@/store/session'
+import { $activeSessionStoredIdRotation, $connection, $currentCwd, $messages, $newChatWorkspaceTarget, $planModeActive, $sessions, $yoloActive, idsShareLineage, type NewChatWorkspaceTarget, ownerLookupSessionRows, resolveComposerSessionKey, restoreComposerModelSelection, rotateFreshDraftKey, sessionPinId, setActiveSessionId, setActiveSessionStoredIdRotation, setAwaitingResponse, setBusy, setCurrentBranch, setCurrentCwd, setCurrentCwdExplicit, setCurrentCwdTransient, setCurrentUsage, setFreshDraftReady, setIntroSeed, setMessages, setNewChatWorkspaceTarget, setResumeFailedSessionId, setResumeReattachSessionId, setSelectedStoredSessionId, setSessionOwnerHint, setSessionStartedAt, setTurnStartedAt, setWorkspaceCwdOwner, setYoloActive } from '@/store/session'
 import { clearSessionControl } from '@/store/session-control'
 import { $focusedStoredSessionId } from '@/store/session-focus'
 import { isSessionOwnerResolutionError } from '@/store/session-owner-resolution'
@@ -758,6 +723,7 @@ export function useSessionActions({
         const runtimeStartedAt = Date.now()
         setSessionStartedAt(runtimeStartedAt)
         const yoloArmed = $yoloActive.get()
+        const planArmed = $planModeActive.get()
         const runtimeInfo = applyRuntimeInfo(created.info, { owner: runtimeOwner(capturedRoute, capturedProfile) })
 
         updateSessionState(
@@ -770,6 +736,11 @@ export function useSessionActions({
         // session existed — apply it to the freshly created session.
         if (yoloArmed) {
           await setSessionYolo(requestGateway, created.session_id, true).catch(() => undefined)
+        }
+
+        // Plan mode armed on the draft applies the same way, before the first turn runs.
+        if (planArmed) {
+          await setSessionPlan(requestGateway, created.session_id, true).catch(() => undefined)
         }
 
         return created.session_id

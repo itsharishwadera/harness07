@@ -154,6 +154,7 @@ export type GatewayEventPayload = {
   fast?: boolean
   approval_mode?: string
   yolo?: boolean
+  plan_mode?: boolean
   running?: boolean
   turn_started_at?: number | null
   /** message.start / delta / interim: the prompt turn's wire identity (segment-identity.ts). */

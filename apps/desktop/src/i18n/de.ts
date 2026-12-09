@@ -4665,12 +4665,15 @@ export const deOverrides = {
       perProfileDescription: 'Genehmigungsmodi werden pro Profil festgelegt. Öffne einen Bot oder ein Profil, um den Modus zu ändern.',
       title: 'Genehmigungsmodus',
       ariaLabel: mode => `Genehmigungsmodus: ${mode}`,
-      manual: 'Manuell',
-      manualDescription: 'Nachfragen bei Aktionen, die eine Genehmigung erfordern',
-      smart: 'Smart',
-      smartDescription: 'Aktionen automatisch beurteilen und bei Bedarf nachfragen',
-      off: 'Aus',
-      offDescription: 'Ohne Genehmigungs-Abfragen ausführen'
+      manual: 'Änderungen annehmen',
+      manualDescription: 'Dateiänderungen laufen; riskante Befehle fragen zuerst',
+      smart: 'Auto',
+      smartDescription: 'Führt aus, was es als risikoarm einschätzt, blockiert den Rest, fragt selten',
+      off: 'Genehmigungen umgehen',
+      offDescription: 'Führt alles ohne Nachfrage aus',
+      plan: 'Planen',
+      planDescription: 'Liest und plant nur; Änderungen warten auf deine Freigabe',
+      more: 'Mehr'
     },
     statusbar: {
       accountUsage: {

@@ -168,6 +168,8 @@ export interface ClientSessionState {
   serviceTier: string
   fast: boolean
   yolo: boolean
+  /** Plan mode: only read-only tools run (tools/approval_plan.py). */
+  planMode?: boolean
   personality: string
   busy: boolean
   awaitingResponse: boolean

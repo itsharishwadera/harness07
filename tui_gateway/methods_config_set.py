@@ -376,6 +376,26 @@ def _set_yolo(rid, params, key, value, session):
     return _kv(rid, key, "1" if enable else "0", scope=scope if scope == "global" else "session")
 
 
+@_cfgset_guarded
+def _set_plan(rid, params, key, value, session):
+    # Session Plan mode (tools.approval_plan): this session only, read-only tools until switched off.
+    if not session:
+        return _err(rid, 4001, "plan mode needs a live session")
+    from tools.approval_plan import toggle_session_plan
+    enable = _BOOL_WORDS.get(_word(value))
+    if enable is None:
+        return _err(rid, 4002, "plan expects on or off")
+    row_id = getattr(session.get("agent"), "session_id", None) or session["session_key"]
+
+    def persist(on):
+        with _session_db(session) as db, _persistence_for(db) as persistence:
+            if persistence is not None:
+                persistence.sessions.set_plan_mode(row_id, on)
+    toggle_session_plan(session["session_key"], enable, persist=persist)
+    _emit_session_info(params.get("session_id", ""), session)
+    return _kv(rid, key, "1" if enable else "0", scope="session")
+
+
 # /reasoning display words: (accepted inputs, reported value, display field, sections.thinking,
 # session show_reasoning or None). full/clamp mirror the CLI's reasoning_full toggle.
 _REASONING_DISPLAY_WORDS = (
@@ -572,7 +592,7 @@ def _set_daybreak(rid, params, key, value, session):
 
 _CONFIG_SETTERS = {
     "model": _set_model, "fast": _set_fast, "busy": _set_busy, "verbose": _set_verbose, "focus": _set_focus,
-    "approval_mode": _set_approval_mode, "approvals.mode": _set_word, "yolo": _set_yolo,
+    "approval_mode": _set_approval_mode, "approvals.mode": _set_word, "yolo": _set_yolo, "plan": _set_plan,
     "reasoning": _set_reasoning, "details_mode": _set_word, "thinking_mode": _set_word,
     "density": _set_toggle, "battery": _set_toggle, "timestamps": _set_toggle, "theme": _set_word,
     "statusbar": _set_toggle, "mouse": _set_toggle, "indicator": _set_word, "voice.voice_chat_mode": _set_word,

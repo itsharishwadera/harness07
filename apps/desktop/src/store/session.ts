@@ -1424,6 +1424,8 @@ export const $currentFastMode = atom(storedBoolean(COMPOSER_FAST_KEY, false))
 // Persistence lives in the backend config (approvals.mode), so this is a plain
 // reflection of the truth the gateway reports rather than its own store.
 export const $yoloActive = atom(false)
+// The session's Plan mode (read-only tools until switched off), as the gateway reports it.
+export const $planModeActive = atom(false)
 export const $currentCwd = atom(getRememberedWorkspaceCwd())
 
 // Which conversation the live `$currentCwd` is known to describe. Three
@@ -1855,6 +1857,7 @@ export const setCurrentFastMode = (next: Updater<boolean>) => {
 }
 
 export const setYoloActive = (next: Updater<boolean>) => updateAtom($yoloActive, next)
+export const setPlanModeActive = (next: Updater<boolean>) => updateAtom($planModeActive, next)
 
 /** Move the live workspace AND remember it as this backend's workspace.
  *

@@ -3073,12 +3073,15 @@ export const jaOverrides = {
       perProfileDescription: '承認モードはプロファイルごとに設定されます。変更するには、対象のボットまたはプロファイルを開いてください。',
       title: '承認モード',
       ariaLabel: mode => `承認モード: ${mode}`,
-      manual: '手動',
-      manualDescription: '承認が必要な操作の前に確認します',
-      smart: 'スマート',
-      smartDescription: '必要な場合にのみ確認します',
-      off: 'オフ',
-      offDescription: '承認プロンプトなしで実行します'
+      manual: '編集を許可',
+      manualDescription: 'ファイル編集はそのまま実行し、危険なコマンドは事前に確認します',
+      smart: '自動',
+      smartDescription: '低リスクと判断したものを実行し、それ以外はブロックします。確認はほとんどしません',
+      off: '承認をスキップ',
+      offDescription: '確認せずにすべて実行します',
+      plan: 'プラン',
+      planDescription: '読み取りと計画のみ。変更はあなたの承認を待ちます',
+      more: 'その他'
     },
     statusbar: {
       accountUsage: {

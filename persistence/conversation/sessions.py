@@ -169,6 +169,9 @@ COMPACT_EXCLUDED_COLUMNS: frozenset[str] = frozenset({"system_prompt", "system_p
 #: The ``model_config`` key of the YOLO flag.
 YOLO_KEY = "yolo_mode"
 
+#: The ``model_config`` key of the session Plan mode flag (``tools.approval_plan``).
+PLAN_MODE_KEY = "plan_mode"
+
 #: The ``model_config`` key holding a chat's first-run onboarding run (``session_rules.onboarding_flow``'s record).
 ONBOARDING_RUN_KEY = "onboarding_run"
 
@@ -250,6 +253,11 @@ def is_corrupt_model_config(raw: Any) -> bool:
 def session_yolo_enabled(model_config: Any) -> bool:
     """The persisted YOLO flag of a session's ``model_config``; ``False`` on any parse failure."""
     return bool(parse_model_config(model_config).get(YOLO_KEY))
+
+
+def session_plan_mode_enabled(model_config: Any) -> bool:
+    """The persisted Plan mode flag of a session's ``model_config``; ``False`` on any parse failure."""
+    return bool(parse_model_config(model_config).get(PLAN_MODE_KEY))
 
 
 _TITLE_SURROGATE_RE = re.compile(r"[\ud800-\udfff]")
@@ -970,6 +978,10 @@ class SessionRepository(Protocol):
 
     def set_yolo(self, session_id: SessionId, enabled: bool) -> None:
         """Store the YOLO flag in ``model_config``."""
+        ...
+
+    def set_plan_mode(self, session_id: SessionId, enabled: bool) -> None:
+        """Store the Plan mode flag in ``model_config``."""
         ...
 
     def update_system_prompt(self, session_id: SessionId, system_prompt: Optional[str]) -> None:

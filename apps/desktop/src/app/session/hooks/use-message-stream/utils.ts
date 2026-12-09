@@ -12,6 +12,7 @@ type SessionRuntimeStatePatch = Partial<
     | 'cwd'
     | 'fast'
     | 'model'
+    | 'planMode'
     | 'personality'
     | 'provider'
     | 'reasoningEffort'
@@ -66,6 +67,10 @@ export function sessionInfoStatePatch(payload: GatewayEventPayload | undefined):
     patch.yolo = payload.yolo
   }
 
+  if (typeof payload?.plan_mode === 'boolean') {
+    patch.planMode = payload.plan_mode
+  }
+
   return patch
 }
 
@@ -94,7 +99,8 @@ export function applySessionInfoStatePatch(
     (patch.reasoningEffortPending === undefined ||
       patch.reasoningEffortPending === Boolean(state.reasoningEffortPending)) &&
     (patch.serviceTier === undefined || patch.serviceTier === state.serviceTier) &&
-    (patch.yolo === undefined || patch.yolo === state.yolo)
+    (patch.yolo === undefined || patch.yolo === state.yolo) &&
+    (patch.planMode === undefined || patch.planMode === Boolean(state.planMode))
   ) {
     return state
   }

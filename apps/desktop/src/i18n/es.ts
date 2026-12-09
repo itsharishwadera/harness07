@@ -4650,12 +4650,15 @@ export const esOverrides = {
       perProfileDescription: 'El modo de aprobación se configura por perfil. Abre un bot o perfil para cambiar su modo.',
       title: 'Modo de aprobación',
       ariaLabel: mode => `Modo de aprobación: ${mode}`,
-      manual: 'Manual',
-      manualDescription: 'Preguntar antes de acciones que requieran aprobación',
-      smart: 'Inteligente',
-      smartDescription: 'Evaluar automáticamente las acciones y preguntar cuando sea necesario',
-      off: 'Desactivado',
-      offDescription: 'Ejecutar sin solicitudes de aprobación'
+      manual: 'Aceptar ediciones',
+      manualDescription: 'Las ediciones de archivos se aplican; los comandos arriesgados preguntan antes',
+      smart: 'Auto',
+      smartDescription: 'Ejecuta lo que considera de bajo riesgo, bloquea el resto y casi nunca pregunta',
+      off: 'Omitir aprobaciones',
+      offDescription: 'Lo ejecuta todo sin preguntar',
+      plan: 'Planificar',
+      planDescription: 'Solo lee y planifica; los cambios esperan tu visto bueno',
+      more: 'Más'
     },
     statusbar: {
       accountUsage: {

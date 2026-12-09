@@ -19,35 +19,7 @@ import { requestDesktopOnboardingForCredentialWarning } from '@/store/onboarding
 import { pendingSnapshotFence, reconcilePendingSubmissions } from '@/store/pending-submissions'
 import { $activeGatewayProfile, $profiles, normalizeProfileKey } from '@/store/profile'
 import { $projectTree } from '@/store/projects'
-import {
-  $cronSessions,
-  $currentCwd,
-  $messagingSessions,
-  $sessions,
-  commitWorkspaceCwdForSelectedSession,
-  getSessionOwnerHint,
-  knownSessionOwner,
-  ownerLookupSessionRows,
-  releaseWorkspaceCwdOwner,
-  sessionMatchesStoredId,
-  setCronSessions,
-  setCurrentBranch,
-  setCurrentCwdTransient,
-  setCurrentFastMode,
-  setCurrentModelTransient,
-  setCurrentPersonality,
-  setCurrentProviderTransient,
-  setCurrentReasoningEffort,
-  setCurrentReasoningEffortWire,
-  setCurrentServiceTier,
-  setCurrentUsage,
-  setMessagingSessions,
-  setSessionOwnerHint,
-  setSessions,
-  setUnlistedSessionOwnerRows,
-  setWorkspaceCwdOwner,
-  setYoloActive
-} from '@/store/session'
+import { $cronSessions, $currentCwd, $messagingSessions, $sessions, commitWorkspaceCwdForSelectedSession, getSessionOwnerHint, knownSessionOwner, ownerLookupSessionRows, releaseWorkspaceCwdOwner, sessionMatchesStoredId, setCronSessions, setCurrentBranch, setCurrentCwdTransient, setCurrentFastMode, setCurrentModelTransient, setCurrentPersonality, setCurrentProviderTransient, setCurrentReasoningEffort, setCurrentReasoningEffortWire, setCurrentServiceTier, setCurrentUsage, setMessagingSessions, setPlanModeActive, setSessionOwnerHint, setSessions, setUnlistedSessionOwnerRows, setWorkspaceCwdOwner, setYoloActive } from '@/store/session'
 import {
   $removedSessionIds,
   captureSessionTombstoneGenerations,
@@ -2105,6 +2077,7 @@ type SessionRuntimeStatePatch = Partial<
     | 'fast'
     | 'model'
     | 'personality'
+    | 'planMode'
     | 'provider'
     | 'reasoningEffort'
     | 'reasoningEffortPending'
@@ -2183,6 +2156,10 @@ function publishRuntimeToComposer(state: SessionRuntimeStatePatch): void {
 
   if (state.yolo !== undefined) {
     setYoloActive(state.yolo)
+  }
+
+  if (state.planMode !== undefined) {
+    setPlanModeActive(state.planMode)
   }
 }
 
@@ -2263,6 +2240,10 @@ export function applyRuntimeInfo(
 
   if (typeof info.yolo === 'boolean') {
     sessionState.yolo = info.yolo
+  }
+
+  if (typeof info.plan_mode === 'boolean') {
+    sessionState.planMode = info.plan_mode
   }
 
   if (info.usage) {

@@ -353,9 +353,11 @@ def disable_session_yolo(session_key: str) -> None:
 
 
 def clear_session(session_key: str) -> None:
-    """Remove all approval and yolo state for a given session."""
+    """Remove all approval, yolo and Plan mode state for a given session."""
     if not session_key:
         return
+    from tools.approval_plan import set_session_plan
+    set_session_plan(session_key, False)
     with _lock:
         # A child routed to another profile keeps its grants in that profile's
         # namespace; retire those grants with the same conversation session.

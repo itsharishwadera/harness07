@@ -791,6 +791,13 @@ def set_session_yolo(holder: StoreHolder, session_id: str, enabled: bool) -> Non
     _write_model_config_patch(holder, session_id, {"yolo_mode": bool(enabled)})
 
 
+def set_session_plan_mode(holder: StoreHolder, session_id: str, enabled: bool) -> None:
+    """Persist the per-session Plan mode flag so it survives a resume; no-op without a row."""
+    if not session_id:
+        return
+    _write_model_config_patch(holder, session_id, {"plan_mode": bool(enabled)})
+
+
 def session_yolo_enabled(session_meta: Optional[dict[str, Any]]) -> bool:
     """Persisted YOLO flag; False on any parse failure (resume must never enable the bypass)."""
     return bool(_parse_model_config((session_meta or {}).get("model_config")).get("yolo_mode"))

@@ -4071,12 +4071,15 @@ export const zhOverrides = {
       perProfileDescription: '审批模式按配置档案单独设置。打开对应的机器人或配置档案以更改其模式。',
       title: '审批模式',
       ariaLabel: mode => `审批模式：${mode}`,
-      manual: '手动',
-      manualDescription: '执行需要审批的操作前询问',
-      smart: '智能',
-      smartDescription: '自动评估操作，并在需要时询问',
-      off: '关闭',
-      offDescription: '不显示审批提示，直接运行'
+      manual: '接受编辑',
+      manualDescription: '文件编辑直接执行；有风险的命令先询问',
+      smart: '自动',
+      smartDescription: '执行其判断为低风险的操作，阻止其余操作，很少询问',
+      off: '跳过审批',
+      offDescription: '全部执行，不再询问',
+      plan: '计划',
+      planDescription: '只读取和规划；更改需等待你的批准',
+      more: '更多'
     },
     statusbar: {
       accountUsage: {

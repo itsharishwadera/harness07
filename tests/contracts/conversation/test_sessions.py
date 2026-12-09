@@ -23,6 +23,7 @@ from persistence.conversation.sessions import (
     BOUNDARY_END_REASONS,
     END_REASON_COMPRESSION,
     MAX_TITLE_LENGTH,
+    PLAN_MODE_KEY,
     RUNTIME_LOCK_KEY,
     SKILL_SCAFFOLD_PREFIX,
     YOLO_KEY,
@@ -37,6 +38,7 @@ from persistence.conversation.sessions import (
     SessionWindow,
     is_explicit_close_reason,
     sanitize_title,
+    session_plan_mode_enabled,
     session_yolo_enabled,
 )
 from persistence.conversation.usage import TokenCounts, UsageDelta
@@ -334,6 +336,21 @@ def test_yolo_round_trip_and_false_on_absence(backend, scope_a):
     store_a.sessions.set_yolo(SessionId("sf-ghost"), True)
     assert store_a.sessions.get(SessionId("sf-ghost")) is None
     assert _yolo(backend, scope_a, "sf-ghost") is False
+
+
+def test_plan_mode_round_trip_beside_other_config(backend, scope_a):
+    store_a = backend.open(scope_a)
+    store_a.sessions.create(_new("sf-p1", model_config={"keep": 1}))
+    store_a.sessions.set_plan_mode(SessionId("sf-p1"), True)
+    row = store_a.sessions.get(SessionId("sf-p1"))
+    # CONTRACT: rides model_config under PLAN_MODE_KEY; other keys survive.
+    assert row is not None and row.model_config[PLAN_MODE_KEY] is True and row.model_config["keep"] == 1
+    assert session_plan_mode_enabled(row.model_config) is True
+    store_a.sessions.set_plan_mode(SessionId("sf-p1"), False)
+    assert session_plan_mode_enabled(store_a.sessions.get(SessionId("sf-p1")).model_config) is False
+    # CONTRACT: a set on an unknown id creates nothing.
+    store_a.sessions.set_plan_mode(SessionId("sf-p-ghost"), True)
+    assert store_a.sessions.get(SessionId("sf-p-ghost")) is None
 
 
 # ── lifecycle statuses ────────────────────────────────────────────────────────

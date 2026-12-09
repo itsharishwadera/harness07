@@ -4674,12 +4674,15 @@ export const frOverrides = {
       perProfileDescription: 'Le mode d’approbation est défini par profil. Ouvrez un bot ou un profil pour modifier son mode.',
       title: "Mode d'approbation",
       ariaLabel: mode => `Mode d'approbation : ${mode}`,
-      manual: 'Manuel',
-      manualDescription: 'Demander avant les actions nécessitant une approbation',
-      smart: 'Intelligent',
-      smartDescription: 'Évaluer automatiquement les actions et demander quand nécessaire',
-      off: 'Désactivé',
-      offDescription: "Exécuter sans invites d'approbation"
+      manual: 'Accepter les modifications',
+      manualDescription: 'Les modifications de fichiers passent ; les commandes risquées demandent d’abord',
+      smart: 'Auto',
+      smartDescription: 'Exécute ce qu’il juge peu risqué, bloque le reste, demande rarement',
+      off: 'Contourner les approbations',
+      offDescription: 'Exécute tout sans demander',
+      plan: 'Planifier',
+      planDescription: 'Lit et planifie seulement ; les changements attendent ton feu vert',
+      more: 'Plus'
     },
     statusbar: {
       accountUsage: {
