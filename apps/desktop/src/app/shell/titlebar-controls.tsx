@@ -19,6 +19,7 @@ import { triggerHaptic } from '@/lib/haptics'
 import { hostHas } from '@/lib/host-capabilities'
 import { formatModifierToken } from '@/lib/keybinds/combo'
 import { cn } from '@/lib/utils'
+import { $activityOpen, toggleActivity } from '@/store/activity-panel'
 import { recordAction } from '@/store/desktop-metrics'
 import { canUseHud, toggleHud } from '@/store/hud'
 import { $interfaceMode, shownInMode, type Tiered } from '@/store/interface-mode'
@@ -192,6 +193,7 @@ export function TitlebarControls({ leftTools = [], tools = [], onOpenSettings }:
   const unreadCount = useStore($unreadSessionCount)
   const appActionsSide = useStore($titlebarAppActionsSide)
   const interfaceMode = useStore($interfaceMode)
+  const activityOpen = useStore($activityOpen)
   const unreadBadge = unreadCount > 0 ? unreadCount : undefined
   const unreadHint = unreadBadge ? ` · ${t.titlebar.unreadSessions(unreadBadge)}` : ''
   // One filter for every cluster: a tool's own `hidden`, then the mode's tier.
@@ -274,6 +276,19 @@ export function TitlebarControls({ leftTools = [], tools = [], onOpenSettings }:
       rightEdge.toggle()
     },
     tour: 'right-pane-toggle'
+  }
+
+  // Claude Code's Activity panel: takes turns with the right side.
+  const activityTool: TitlebarTool = {
+    ...TITLEBAR_FIXED_TOOLS.activity,
+    expanded: activityOpen,
+    icon: <TitlebarIcon name="pulse" />,
+    id: 'activity',
+    label: activityOpen ? t.titlebar.activity.hide : t.titlebar.activity.show,
+    onSelect: () => {
+      triggerHaptic('tap')
+      toggleActivity()
+    }
   }
 
   // Static system tools — always pinned to the screen's right edge so the
@@ -384,7 +399,7 @@ export function TitlebarControls({ leftTools = [], tools = [], onOpenSettings }:
 
   const visibleSystemTools = appActionsSide === 'right' ? systemTools.filter(visibleTool) : []
   const visiblePaneTools = tools.filter(visibleTool)
-  const visibleRightFixedTools = [flipTool, rightSidebarTool].filter(visibleTool)
+  const visibleRightFixedTools = [flipTool, rightSidebarTool, activityTool].filter(visibleTool)
 
   return (
     <>

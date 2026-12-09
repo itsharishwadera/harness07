@@ -204,6 +204,26 @@ export const ruOverrides = {
     searchTitle: 'Поиск сеансов, видов и действий',
     swapSidebarSides: 'Поменять панели местами',
     hideRightSidebar: 'Скрыть правую панель',
+    activity: {
+      title: 'Активность',
+      show: 'Показать активность',
+      hide: 'Скрыть активность',
+      environment: 'Окружение',
+      context: 'Контекст',
+      connectors: 'Коннекторы',
+      outputs: 'Результаты',
+      statusConnected: 'Подключено',
+      statusConnecting: 'Подключение…',
+      statusOffline: 'Нет связи',
+      noProject: 'Нет проекта',
+      noBranch: 'Нет ветки',
+      contextEmpty: 'Отправьте сообщение, чтобы увидеть использование контекста.',
+      contextUsed: (used, max, percent) => `${used} из ${max} токенов · ${percent}%`,
+      connected: count => `Подключено: ${count}`,
+      noConnectors: 'Нет коннекторов',
+      noOutputs: 'Файлов пока нет',
+      showEarlier: 'Показать более ранние файлы'
+    },
     showRightSidebar: 'Показать правую панель',
     unreadSessions: count =>
       count === 1

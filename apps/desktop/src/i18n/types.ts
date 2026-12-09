@@ -570,6 +570,26 @@ export interface Translations extends NoticeTranslations {
     searchTitle: string
     swapSidebarSides: string
     hideRightSidebar: string
+    activity: {
+      title: string
+      show: string
+      hide: string
+      environment: string
+      context: string
+      connectors: string
+      outputs: string
+      statusConnected: string
+      statusConnecting: string
+      statusOffline: string
+      noProject: string
+      noBranch: string
+      contextEmpty: string
+      contextUsed: (used: string, max: string, percent: number) => string
+      connected: (count: number) => string
+      noConnectors: string
+      noOutputs: string
+      showEarlier: string
+    }
     showRightSidebar: string
     unreadSessions: (count: number) => string
     muteHaptics: string
