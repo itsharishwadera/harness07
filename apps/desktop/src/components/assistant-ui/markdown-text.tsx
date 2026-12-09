@@ -803,7 +803,10 @@ function MarkdownTextSurface({
 
           return (
             <blockquote
-              className={cn('border-s-2 border-(--ui-stroke-tertiary) ps-3 text-muted-foreground italic', className)}
+              className={cn(
+                'border-s-2 border-(--ui-stroke-tertiary) ps-3 text-[color-mix(in_srgb,var(--dt-foreground)_60%,transparent)] italic',
+                className
+              )}
               dir={boxDir}
               {...props}
             >

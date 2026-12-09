@@ -44,7 +44,7 @@ import { isApprovalActivity, isCurrentTurnMessage } from '@/components/assistant
 import { TooltipIconButton } from '@/components/assistant-ui/tooltip-icon-button'
 import { formatElapsed } from '@/components/chat/activity-timer'
 import { PreviewAttachment } from '@/components/chat/preview-attachment'
-import { ActionsMenu, renderActionItem } from '@/components/ui/actions-menu'
+import { ActionsMenu, type MenuKit, renderActionItem } from '@/components/ui/actions-menu'
 import { Button } from '@/components/ui/button'
 import { Codicon } from '@/components/ui/codicon'
 import { CopyButton } from '@/components/ui/copy-button'
@@ -1407,8 +1407,9 @@ const AssistantActionBar: FC<MessageActionProps & { durationS?: number }> = ({
   )
 
   return (
-    // Claude Code's reply actions: a left-aligned row 8px under the reply,
-    // 24px buttons with 16px icons and no gap, the time after them.
+    // Claude Code's reply actions: a left-aligned row 8px under the reply —
+    // Copy, Read aloud, then a "⋯" holding Branch and Refresh — 28px buttons
+    // with 16px icons and no gap, the relative time after them.
     <div className="relative mt-2 -ml-2 flex w-full shrink-0 items-center justify-start gap-1.5">
       <ActionBarPrimitive.Root
         className={
@@ -1429,14 +1430,27 @@ const AssistantActionBar: FC<MessageActionProps & { durationS?: number }> = ({
             <CopyButton appearance="icon" buttonSize="icon" label={copy.copyFullResponse} text={getFullResponseText} />
           )}
           <ReadAloudButton action={readAloud} />
-          {branchInNewChat && (
-            <TooltipIconButton onClick={branchInNewChat} tooltip={copy.branchNewChat}>
-              <GitForkIcon />
-            </TooltipIconButton>
-          )}
-          <TooltipIconButton disabled={reloadDisabled} onClick={reload} tooltip={copy.refresh}>
-            <RefreshCwIcon />
-          </TooltipIconButton>
+          <ReplyMoreMenu
+            items={kit => (
+              <>
+                {branchInNewChat &&
+                  renderActionItem(kit, {
+                    iconNode: <GitForkIcon className="size-3.5" />,
+                    key: 'branch',
+                    label: copy.branchNewChat,
+                    onSelect: branchInNewChat
+                  })}
+                {renderActionItem(kit, {
+                  iconNode: <RefreshCwIcon className="size-3.5" />,
+                  key: 'refresh',
+                  label: copy.refresh,
+                  disabled: reloadDisabled,
+                  onSelect: reload
+                })}
+              </>
+            )}
+            label={copy.moreActions}
+          />
           <MessageHoverTime className="ml-1.5" />
         </div>
         {/* Mounted only on touch: each Radix menu root adds a document key
@@ -1532,6 +1546,29 @@ const AssistantActionBar: FC<MessageActionProps & { durationS?: number }> = ({
         </ReactionPicker>
       )}
     </div>
+  )
+}
+
+/**
+ * A reply's "⋯": a plain button until it is first pressed. A transcript holds
+ * many replies, and each mounted Radix menu root adds a document key listener,
+ * so the menu mounts (already open) on the press and unmounts when it closes.
+ */
+const ReplyMoreMenu: FC<{ items: (kit: MenuKit) => ReactNode; label: string }> = ({ items, label }) => {
+  const [open, setOpen] = useState(false)
+
+  const trigger = (
+    <Button aria-label={label} onClick={open ? undefined : () => setOpen(true)} size="icon" type="button" variant="ghost">
+      <MoreHorizontal />
+    </Button>
+  )
+
+  return open ? (
+    <ActionsMenu ariaLabel={label} items={items} onOpenChange={setOpen} open>
+      {trigger}
+    </ActionsMenu>
+  ) : (
+    trigger
   )
 }
 

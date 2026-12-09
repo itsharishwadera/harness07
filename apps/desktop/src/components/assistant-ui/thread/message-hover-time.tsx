@@ -3,12 +3,10 @@ import { useStore } from '@nanostores/react'
 import type { FC } from 'react'
 
 import { Tip } from '@/components/ui/tooltip'
-import { useI18n } from '@/i18n'
-import { DAY, fmtFullDateTime, relativeTime } from '@/lib/time'
+import { fmtFullDateTime, relativeTime } from '@/lib/time'
 import { cn } from '@/lib/utils'
 import { $displayTimestamps } from '@/store/display-timestamps'
-
-import { formatMessageTimestamp } from './timestamp'
+import { $minuteClock } from '@/store/minute-clock'
 
 /** When the message landed, in seconds: a reply counts from its completion.
  *  `createdAt` already carries the row's own timestamp (see
@@ -23,28 +21,16 @@ const useMessageTime = (): number | undefined =>
     return Number.isFinite(at) && at > 0 ? at : undefined
   })
 
-/** Rendered only while the tip is open, so "5 min ago" is as of the hover.
- *  The age is only worth saying within the day; past that the label already
- *  names the day, and an hour-rounded "2 days ago" would contradict a
- *  calendar "Yesterday". */
-const HoverTimeDetail: FC<{ ms: number }> = ({ ms }) => {
-  const full = fmtFullDateTime.format(new Date(ms))
-
-  return <span className="tabular-nums">{Date.now() - ms < DAY ? `${relativeTime(ms)} · ${full}` : full}</span>
-}
-
-const clockOnly = (time: string) => time
-
 /**
- * The time a message landed, revealed with the message's hover actions
- * ("3:27 PM"; "Yesterday, 3:27 PM"; "Sep 28, 3:27 PM"), with the age and full
+ * When a message landed, revealed with its hover actions as Claude Code does:
+ * its age ("2 hours ago"), kept current by the minute clock, with the full
  * date in its tip. Visibility belongs to the host's hover group: this paints
  * the label only. Stands down while `display.timestamps` is on, because the
  * transcript already prints every stamp.
  */
 export const MessageHoverTime: FC<{ className?: string }> = ({ className }) => {
-  const { t } = useI18n()
   const timelineStamps = useStore($displayTimestamps)
+  const now = useStore($minuteClock)
   const seconds = useMessageTime()
 
   if (timelineStamps || seconds === undefined) {
@@ -54,7 +40,7 @@ export const MessageHoverTime: FC<{ className?: string }> = ({ className }) => {
   const date = new Date(seconds * 1000)
 
   return (
-    <Tip label={<HoverTimeDetail ms={date.getTime()} />} side="top">
+    <Tip label={<span className="tabular-nums">{fmtFullDateTime.format(date)}</span>} side="top">
       <time
         className={cn(
           'pointer-events-auto cursor-default select-none whitespace-nowrap text-[0.6875rem] leading-5 tabular-nums text-(--ui-text-tertiary)',
@@ -62,7 +48,7 @@ export const MessageHoverTime: FC<{ className?: string }> = ({ className }) => {
         )}
         dateTime={date.toISOString()}
       >
-        {formatMessageTimestamp(date, { today: clockOnly, yesterday: t.assistant.thread.yesterday })}
+        {relativeTime(date.getTime(), Math.max(now, date.getTime()), undefined, 'long')}
       </time>
     </Tip>
   )

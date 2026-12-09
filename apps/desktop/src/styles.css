@@ -1876,6 +1876,11 @@ body.guest-pointer-lock :is(webview, iframe) {
   width: 100%;
 }
 
+/* Claude Code's reading column: replies wrap at 676px even when the thread is wider. */
+[data-slot='aui_assistant-message-content'] .aui-md {
+  max-width: 42.25rem;
+}
+
 /* Remove label pixels under the hover close button; translucent paint would
    stack the glass tint and still let the label bleed through. */
 [data-slot='pane-tab'][data-closeable] {
@@ -2544,7 +2549,7 @@ body.guest-pointer-lock :is(webview, iframe) {
   margin-top: calc(var(--scaffold-block-gap) - var(--conversation-turn-gap));
 }
 
-/* Message action bars, as in Claude Code: 24px square hits with 6px corners
+/* Message action bars: 24px square hits with 6px corners
    and a 16px glyph in the muted text color; the hovered control gets a faint
    fill and full-strength text. The reaction slot lives OUTSIDE the bar (a
    landed emoji must not ride the bar's hover fade) but is still one of these
@@ -2635,6 +2640,13 @@ button[data-slot='aui_msg-reactions']:focus-visible {
 button[data-slot='aui_msg-reactions'] svg {
   width: 1rem;
   height: 1rem;
+}
+
+/* A reply's own row runs a size up: Claude Code's reply actions are 28px. */
+[data-slot='aui_assistant-message-root'] [data-slot='aui_msg-actions'] button,
+[data-slot='aui_assistant-message-root'] button[data-slot='aui_msg-reactions'] {
+  height: 1.75rem;
+  width: 1.75rem;
 }
 
 /* Hover reveals are useful on desktop, but a coarse pointer needs a stable

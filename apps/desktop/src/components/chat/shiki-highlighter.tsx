@@ -188,16 +188,19 @@ export const SyntaxHighlighter: FC<HermesSyntaxHighlighterProps> = ({
   const plain = defer || exceedsHighlightBudget(content)
 
   return (
-    <CodeCard data-streaming={defer ? 'true' : undefined}>
+    <CodeCard
+      className="border border-(--ui-stroke-tertiary) bg-(--ui-bg-elevated) [--expandable-fade-from:var(--ui-bg-elevated)]"
+      data-streaming={defer ? 'true' : undefined}
+    >
       <CopyButton
         appearance="inline"
-        className="absolute right-4 top-1.5 z-10 h-5 gap-0 rounded-md px-1 opacity-0 transition-opacity group-hover/code:opacity-100 focus-visible:opacity-100"
-        iconClassName="size-3"
+        className="absolute right-1.5 top-1.5 z-10 size-7 justify-center gap-0 rounded-[0.375rem] px-0 opacity-0 transition-opacity group-hover/code:opacity-100 focus-visible:opacity-100"
+        iconClassName="size-3.5"
         label={t.assistant.tool.copyCode}
         showLabel={false}
         text={() => copyableCodeText(content)}
       />
-      <CodeCardBody className="[&_pre]:px-3 [&_pre]:py-2.5">
+      <CodeCardBody className="text-[length:calc(0.8125rem*var(--conversation-text-scale,1))] leading-[calc(1.1875rem*var(--conversation-text-scale,1))] [&_pre]:px-3 [&_pre]:py-2.5 [&_pre]:leading-[inherit]">
         <ExpandableBlock>
           {/* In the browser host the fence is sized to its longest line, so
               ExpandableBlock scrolls it sideways in place and draws its fade.

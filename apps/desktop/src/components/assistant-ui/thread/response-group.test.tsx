@@ -1,5 +1,5 @@
 import type { ThreadMessage } from '@assistant-ui/react'
-import { cleanup, fireEvent, render, waitFor, within } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
 import { toChatMessages } from '@/lib/chat-messages'
@@ -67,7 +67,8 @@ it('keeps background continuations in one response with one action bar and the o
     await waitFor(() =>
       expect(clipboard.writeText).toHaveBeenLastCalledWith('Checking the deployment.\n\nThe deployment is verified.')
     )
-    fireEvent.click(within(actions).getByRole('button', { name: /branch/i }))
+    fireEvent.click(within(actions).getAllByRole('button', { name: /more actions/i })[0]!)
+    fireEvent.click(await screen.findByRole('menuitem', { name: /branch/i }))
     expect(branch).toHaveBeenLastCalledWith(messages[3]!.id)
 
     const pending: ThreadMessage[] = [

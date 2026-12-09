@@ -34,14 +34,15 @@ export const fmtMonth = new Intl.DateTimeFormat(undefined, { month: 'long' })
 export const fmtMonthYear = new Intl.DateTimeFormat(undefined, { month: 'long', year: 'numeric' })
 
 // ── Relative time ──────────────────────────────────────────────────────────
-const relativeFormats = new Map<string | undefined, Intl.RelativeTimeFormat>()
+const relativeFormats = new Map<string, Intl.RelativeTimeFormat>()
 
-function relativeFormat(locale?: string): Intl.RelativeTimeFormat {
-  let format = relativeFormats.get(locale)
+function relativeFormat(locale: string | undefined, style: Intl.RelativeTimeFormatStyle): Intl.RelativeTimeFormat {
+  const key = `${locale ?? ''}|${style}`
+  let format = relativeFormats.get(key)
 
   if (!format) {
-    format = new Intl.RelativeTimeFormat(locale, { numeric: 'auto', style: 'short' })
-    relativeFormats.set(locale, format)
+    format = new Intl.RelativeTimeFormat(locale, { numeric: 'auto', style })
+    relativeFormats.set(key, format)
   }
 
   return format
@@ -49,8 +50,14 @@ function relativeFormat(locale?: string): Intl.RelativeTimeFormat {
 
 // Localized bidirectional "in 5 min" / "2 hr ago" — coarsest sensible unit so a
 // daily job reads "in 14 hr", not "in 840 min".
-export function relativeTime(targetMs: number, nowMs = Date.now(), locale?: string): string {
-  const rtf = relativeFormat(locale)
+/** "5 min. ago" (`short`, the default) or "5 minutes ago" (`long`). */
+export function relativeTime(
+  targetMs: number,
+  nowMs = Date.now(),
+  locale?: string,
+  style: Intl.RelativeTimeFormatStyle = 'short'
+): string {
+  const rtf = relativeFormat(locale, style)
   const diff = targetMs - nowMs
   const abs = Math.abs(diff)
   const sign = diff < 0 ? -1 : 1
