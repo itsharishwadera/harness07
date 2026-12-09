@@ -19,7 +19,6 @@ import {
 } from '@/components/ui/pagination'
 import { RowButton } from '@/components/ui/row-button'
 import { Tip } from '@/components/ui/tooltip'
-import { getSessionMessages, listAllProfileSessions } from '@/hermes'
 import { type Translations, useI18n } from '@/i18n'
 import { resolveBrandIcon } from '@/lib/brand-icon'
 import {
@@ -31,7 +30,6 @@ import {
   useLinkTitle
 } from '@/lib/external-link'
 import { FileImage, FileText, FolderOpen, Link2 } from '@/lib/icons'
-import { downloadGatewayMediaFile, isArtifactFilePath, isRemoteGateway } from '@/lib/media'
 import { normalize } from '@/lib/text'
 import { fmtDayTime } from '@/lib/time'
 import { cn } from '@/lib/utils'
@@ -43,12 +41,12 @@ import { openSessionFromPicker } from '../open-session'
 import { PageSearchShell } from '../page-search-shell'
 import type { SetStatusbarItemGroup } from '../shell/statusbar-controls'
 
+import { fetchRecentArtifacts, openArtifactRecord } from './artifact-actions'
 import {
   ARTIFACT_FILTERS,
   type ArtifactFilter,
   artifactImageSrc,
-  type ArtifactRecord,
-  loadArtifactsForSessions
+  type ArtifactRecord
 } from './artifact-utils'
 
 function formatArtifactTime(timestamp: number): string {
@@ -137,15 +135,7 @@ export function ArtifactsView({ setStatusbarItemGroup: _setStatusbarItemGroup, .
     setRefreshing(true)
 
     try {
-      const sessions = (await listAllProfileSessions(30, 1)).sessions
-
-      const { artifacts: nextArtifacts, failures } = await loadArtifactsForSessions(sessions, (session, page) =>
-        getSessionMessages(session.id, session.profile, {
-          ...page,
-          includeCompacted: true,
-          order: 'oldest'
-        })
-      )
+      const { artifacts: nextArtifacts, failures, sessionCount } = await fetchRecentArtifacts()
 
       if (failures.length > 0) {
         const safeLimitFailures = failures.filter(({ error }) =>
@@ -165,13 +155,13 @@ export function ArtifactsView({ setStatusbarItemGroup: _setStatusbarItemGroup, .
           id: 'artifacts-partial-load',
           kind: 'warning',
           title: a.failedLoad,
-          message: `Skipped ${failures.length} of ${sessions.length} recent sessions while indexing artifacts.`,
+          message: `Skipped ${failures.length} of ${sessionCount} recent sessions while indexing artifacts.`,
           detail,
           durationMs: 10_000
         })
       }
 
-      setArtifacts(nextArtifacts.sort((left, right) => right.timestamp - left.timestamp))
+      setArtifacts(nextArtifacts)
     } catch (err) {
       notifyError(err, a.failedLoad)
       setArtifacts([])
@@ -275,26 +265,8 @@ export function ArtifactsView({ setStatusbarItemGroup: _setStatusbarItemGroup, .
 
   const openArtifact = useCallback(
     async (artifact: ArtifactRecord) => {
-      const { href } = artifact
-
       try {
-        // A gateway-local file resolves to file:// in remote mode (the file
-        // lives on the gateway, not this disk). Opening that locally fails —
-        // and an OAuth remote connection has no query token to build a download
-        // URL. Fetch the bytes over the authenticated fs bridge instead.
-        // Tilde/relative hrefs have no file URL form. Keep them gateway-owned:
-        // expanding them on the client would target the wrong home or cwd.
-        if (isRemoteGateway() && isArtifactFilePath(artifact.value)) {
-          await downloadGatewayMediaFile(artifact.value, { sessionId: artifact.sessionId, profile: artifact.profile })
-
-          return
-        }
-
-        if (window.hermesDesktop?.openExternal) {
-          await window.hermesDesktop.openExternal(href)
-        } else {
-          window.open(href, '_blank', 'noopener,noreferrer')
-        }
+        await openArtifactRecord(artifact)
       } catch (err) {
         notifyError(err, a.openFailed)
       }

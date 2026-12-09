@@ -1647,6 +1647,25 @@ export const ruOverrides = {
   commandCenter: {
     close: 'Закрыть командный центр',
     paletteTitle: 'Палитра команд',
+    paletteClose: 'Закрыть',
+    recents: 'Недавние',
+    loadingArtifacts: 'Поиск артефактов в недавних сеансах…',
+    paletteTypes: {
+      label: 'Тип',
+      all: 'Все',
+      sessions: 'Сеансы',
+      artifacts: 'Артефакты',
+      projects: 'Проекты',
+      scheduled: 'Запланированные',
+      commands: 'Команды'
+    },
+    paletteHints: {
+      back: 'Назад',
+      changeType: 'Сменить тип',
+      close: 'Закрыть',
+      newTab: 'Новая вкладка',
+      open: 'Открыть'
+    },
     back: 'Назад',
     searchPlaceholder: 'Поиск сеансов, представлений и действий',
     goTo: 'Перейти',
@@ -2509,11 +2528,7 @@ export const ruOverrides = {
       artifacts: 'Артефакты',
       cron: 'Запланированные задачи'
     },
-    searchAria: 'Поиск сеансов',
-    searchPlaceholder: 'Поиск сеансов…',
     clearSearch: 'Очистить поиск',
-    noMatch: query => `Нет сеансов по запросу «${query}».`,
-    results: 'Результаты',
     pinned: 'Закреплённые',
     sessions: 'Сеансы',
     terminal: 'Терминал',
@@ -3294,6 +3309,12 @@ export const ruOverrides = {
       offDescription: 'Выполнять без запросов подтверждения'
     },
     statusbar: {
+      accountUsage: {
+        onPace: 'При таком темпе лимит закончится раньше',
+        nearLimit: 'Лимит использования почти исчерпан',
+        used: (percent: string) => `Использовано ${percent}`,
+        dismissWarning: 'Скрыть'
+      },
       unknown: 'неизвестно',
       restart: 'перезапуск',
       update: 'обновление',

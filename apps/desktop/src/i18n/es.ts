@@ -2707,6 +2707,25 @@ export const esOverrides = {
   commandCenter: {
     close: 'Cerrar Centro de comandos',
     paletteTitle: 'Paleta de comandos',
+    paletteClose: 'Cerrar',
+    recents: 'Recientes',
+    loadingArtifacts: 'Buscando artefactos en sesiones recientes…',
+    paletteTypes: {
+      label: 'Tipo',
+      all: 'Todo',
+      sessions: 'Sesiones',
+      artifacts: 'Artefactos',
+      projects: 'Proyectos',
+      scheduled: 'Programadas',
+      commands: 'Comandos'
+    },
+    paletteHints: {
+      back: 'Atrás',
+      changeType: 'Cambiar tipo',
+      close: 'Cerrar',
+      newTab: 'Nueva pestaña',
+      open: 'Abrir'
+    },
     back: 'Atrás',
     searchPlaceholder: 'Buscar sesiones, vistas y acciones',
     goTo: 'Ir a',
@@ -3698,11 +3717,7 @@ export const esOverrides = {
       artifacts: 'Artefactos',
       cron: 'Tareas programadas'
     },
-    searchAria: 'Buscar sesiones',
-    searchPlaceholder: 'Buscar sesiones…',
     clearSearch: 'Limpiar búsqueda',
-    noMatch: query => `Ninguna sesión coincide con “${query}”.`,
-    results: 'Resultados',
     pinned: 'Fijadas',
     sessions: 'Sesiones',
     terminal: 'Terminal',
@@ -4612,6 +4627,12 @@ export const esOverrides = {
       offDescription: 'Ejecutar sin solicitudes de aprobación'
     },
     statusbar: {
+      accountUsage: {
+        onPace: 'Al ritmo actual alcanzarás tu límite antes',
+        nearLimit: 'Cerca de tu límite de uso',
+        used: (percent: string) => `${percent} usado`,
+        dismissWarning: 'Descartar'
+      },
       unknown: 'desconocido',
       restart: 'reiniciar',
       update: 'actualizar',

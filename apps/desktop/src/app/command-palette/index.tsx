@@ -4,22 +4,14 @@ import { Dialog as DialogPrimitive } from 'radix-ui'
 import { memo, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 
-import {
-  HUD_HEADING,
-  HUD_ITEM,
-  HUD_NOTE,
-  HUD_NOTE_VARIANT,
-  HUD_POSITION,
-  HUD_SURFACE,
-  HUD_TEXT
-} from '@/app/floating-hud'
+import { HUD_NOTE, HUD_NOTE_VARIANT } from '@/app/floating-hud'
 import { SESSION_IMPORT_ROUTE } from '@/app/routes'
 import { leaveIntro } from '@/components/onboarding/first-run/intro'
 import { codiconIcon } from '@/components/ui/codicon'
 import { Command, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command'
 import { HighlightMatches } from '@/components/ui/highlight-matches'
 import { KbdCombo } from '@/components/ui/kbd'
-import { getHermesConfigRecord, listAllProfileSessions } from '@/hermes'
+import { getHermesConfigRecord, listAllProfileSessions, type SessionInfo } from '@/hermes'
 import { useMediaQuery } from '@/hooks/use-media-query'
 import { useI18n } from '@/i18n'
 import { sessionTitle } from '@/lib/chat-runtime'
@@ -59,6 +51,7 @@ import {
   Wrench,
   Zap
 } from '@/lib/icons'
+import { formatCombo } from '@/lib/keybinds/combo'
 import { getServers } from '@/lib/mcp-servers'
 import { normalize } from '@/lib/text'
 import { cn } from '@/lib/utils'
@@ -67,7 +60,9 @@ import {
   $commandPaletteOpen,
   $commandPalettePage,
   $commandPaletteSeed,
+  $commandPaletteType,
   closeCommandPalette,
+  type PaletteType,
   setCommandPaletteOpen
 } from '@/store/command-palette'
 import { completeFlow, recordAction } from '@/store/desktop-metrics'
@@ -75,6 +70,7 @@ import { $bindings, bindingsFor } from '@/store/keybinds'
 import { $dismissedAutoProjectIds, $pinnedSessionIds, filterVisibleProjects } from '@/store/layout'
 import { openPetGenerate } from '@/store/pet-generate'
 import { toggleBrowserTab } from '@/store/preview'
+import { ALL_PROFILES } from '@/store/profile'
 import { $projectTree, goToProject, openFolderAsProject, requestStartWorkSession } from '@/store/projects'
 import { $cronSessions, $messagingSessions, $sessions } from '@/store/session'
 import { $unconfirmedPinWrites } from '@/store/session-pin-sync'
@@ -111,7 +107,20 @@ import { useSettingsSearchCatalog } from '../settings/use-settings-search'
 import { usePaletteContributions } from './contrib'
 import { HighlightWatcher } from './highlight-watcher'
 import { MarketplaceThemePage } from './marketplace-theme-page'
+import {
+  PALETTE_HEADING,
+  PALETTE_POSITION,
+  PALETTE_ROW,
+  PALETTE_SURFACE,
+  PaletteCloseButton,
+  PaletteFooter,
+  PaletteTypeTabs,
+  stepPaletteType
+} from './palette-chrome'
+import { useArtifactItems, useScheduledItems } from './palette-sources'
 import { PetInlineToggle, PetPalettePage } from './pet-palette-page'
+import { mergeSearchResults } from './session-search'
+import { useServerSessionSearch } from './use-server-session-search'
 import { useUpdateRowLabel } from './use-update-row-label'
 
 interface PaletteItem {
@@ -155,7 +164,14 @@ interface PaletteGroup {
    *  "Install theme…" entry pinned atop the theme picker). */
   heading?: string
   items: PaletteItem[]
+  /** Already matched and ordered by the server (full-text session hits): kept as is. */
+  preRanked?: boolean
+  /** The type tab it belongs to; untyped groups are commands. */
+  type?: PaletteType
 }
+
+/** How many recent sessions the All type leads with on an empty search. */
+const RECENTS_COUNT = 5
 
 // Nested page → its parent, so Back / Esc step up one level instead of closing
 // the palette. Pages absent here go straight back to the root list.
@@ -241,6 +257,10 @@ const rankGroups = (groups: PaletteGroup[], search: string): PaletteGroup[] => {
 
   return groups
     .map(group => {
+      if (group.preRanked) {
+        return { group, max: group.items.length > 0 ? 0.5 : 0 }
+      }
+
       const scored = group.items
         .map(item => ({ item, score: scoreItem(item, needle) }))
         .filter(entry => entry.score > 0)
@@ -303,7 +323,7 @@ const PaletteGroups = memo(function PaletteGroups({
         <div className="py-6 text-center text-sm text-muted-foreground">{noResultsLabel}</div>
       )}
       {deferred.map((group, index) => (
-        <CommandGroup className={HUD_HEADING} heading={group.heading} key={group.heading ?? `palette-group-${index}`}>
+        <CommandGroup className={PALETTE_HEADING} heading={group.heading} key={group.heading ?? `palette-group-${index}`}>
           {group.items.map(item => (
             <PaletteRow
               bindings={bindings}
@@ -348,13 +368,13 @@ const PaletteRow = memo(function PaletteRow({
 
   return (
     <CommandItem
-      className={cn(HUD_ITEM, HUD_TEXT)}
+      className={PALETTE_ROW}
       keywords={item.keywords}
       onMouseDown={onSelectMods}
       onSelect={() => onSelectItem(item)}
       value={paletteValue(item)}
     >
-      <Icon className="size-3.5 shrink-0 text-muted-foreground" />
+      <Icon className="size-4 shrink-0 text-muted-foreground" />
       <span className={cn('truncate', modPreview && 'text-muted-foreground/80')}>
         {modPreview ? (
           item.modLabel
@@ -386,9 +406,7 @@ const SESSION_ID_RE = /^\d{8}_\d{6}_[a-f0-9]{6}$/
 // home path would always miss and double-create.
 const FOLDER_PATH_RE = /^(\/|[A-Za-z]:[/\\]).+/
 
-type SessionRow = Awaited<ReturnType<typeof listAllProfileSessions>>['sessions'][number]
-
-const toSessionEntry = (session: SessionRow): SessionEntry => ({
+const toSessionEntry = (session: SessionInfo): SessionEntry => ({
   git_branch: session.git_branch ?? null,
   id: session.id,
   preview: session.preview ?? undefined,
@@ -581,6 +599,7 @@ function CommandPaletteBody({ onExited }: { onExited: () => void }) {
 
   const [search, setSearch] = useState('')
   const [page, setPage] = useState<string | null>(null)
+  const [type, setType] = useState<PaletteType>(() => $commandPaletteType.get())
   const inputRef = useRef<HTMLInputElement>(null)
 
   const updateVersionLabel = useUpdateRowLabel()
@@ -678,11 +697,12 @@ function CommandPaletteBody({ onExited }: { onExited: () => void }) {
 
   // Same resolution as the sidebar's Pinned section: local pin order first,
   // then server-flagged pins, minus our own in-flight unpins.
-  const pinnedSessions = useMemo(() => {
-    const byAnyId = buildSessionByAnyId(liveRows, [], [])
+  const sessionByAnyId = useMemo(() => buildSessionByAnyId(liveRows, [], []), [liveRows])
 
-    return resolvePinnedSessions(pinnedSessionIds, byAnyId, liveRows, unconfirmedPinWrites).map(toSessionEntry)
-  }, [liveRows, pinnedSessionIds, unconfirmedPinWrites])
+  const pinnedSessions = useMemo(
+    () => resolvePinnedSessions(pinnedSessionIds, sessionByAnyId, liveRows, unconfirmedPinWrites).map(toSessionEntry),
+    [liveRows, pinnedSessionIds, sessionByAnyId, unconfirmedPinWrites]
+  )
 
   const sessions = useMemo(() => {
     const pinned = new Set(pinnedSessions.map(session => session.id))
@@ -763,6 +783,7 @@ function CommandPaletteBody({ onExited }: { onExited: () => void }) {
         ? [
             {
               heading: t.commandCenter.branches,
+              type: 'projects' as const,
               items: worktrees.map(wt => {
                 const name = wt.branch?.trim() || wt.path.split('/').pop() || wt.path
 
@@ -792,6 +813,7 @@ function CommandPaletteBody({ onExited }: { onExited: () => void }) {
     // matching the sidebar. The pinned "Open folder…" row is the ⌘O upsert.
     const projectGroup: PaletteGroup = {
       heading: cc.projects,
+      type: 'projects',
       items: [
         {
           action: 'workspace.openFolder',
@@ -1089,6 +1111,7 @@ function CommandPaletteBody({ onExited }: { onExited: () => void }) {
 
     if (SESSION_ID_RE.test(directId)) {
       result.push({
+        type: 'sessions',
         items: [
           {
             icon: MessageCircle,
@@ -1106,6 +1129,7 @@ function CommandPaletteBody({ onExited }: { onExited: () => void }) {
     // row above.
     if (FOLDER_PATH_RE.test(directId)) {
       result.push({
+        type: 'projects',
         items: [
           {
             icon: codiconIcon('folder-opened'),
@@ -1206,34 +1230,6 @@ function CommandPaletteBody({ onExited }: { onExited: () => void }) {
       }))
     })
 
-    // Pinned before Sessions: rankGroups' stable sort keeps source order on
-    // equal scores, so a pin wins a tie with an unpinned row of the same name.
-    if (pinnedSessions.length > 0) {
-      result.push({
-        heading: t.sidebar.pinned,
-        items: pinnedSessions.map(session => ({
-          icon: Pin,
-          id: `pinned-${session.id}`,
-          keywords: sessionKeywords(session, 'pinned'),
-          label: session.title,
-          runWithEvent: goSession(session.id)
-        }))
-      })
-    }
-
-    if (sessions.length > 0) {
-      result.push({
-        heading: t.commandCenter.sections.sessions,
-        items: sessions.map(session => ({
-          icon: MessageCircle,
-          id: `session-${session.id}`,
-          keywords: sessionKeywords(session),
-          label: session.title,
-          runWithEvent: goSession(session.id)
-        }))
-      })
-    }
-
     const fieldItems = [
       ...settingsCatalog.subpageEntries,
       ...settingsCatalog.settingEntries,
@@ -1281,6 +1277,7 @@ function CommandPaletteBody({ onExited }: { onExited: () => void }) {
     if (archivedSessions.length > 0) {
       result.push({
         heading: t.commandCenter.archivedChats,
+        type: 'sessions',
         items: archivedSessions.map(session => ({
           icon: Archive,
           id: `archived-${session.id}`,
@@ -1299,12 +1296,10 @@ function CommandPaletteBody({ onExited }: { onExited: () => void }) {
     goSession,
     mcpServers,
     mode,
-    pinnedSessions,
     previewTheme,
     resolvedMode,
     resolveThemeMode,
     search,
-    sessions,
     setMode,
     setTheme,
     settingsCatalog,
@@ -1317,10 +1312,81 @@ function CommandPaletteBody({ onExited }: { onExited: () => void }) {
   // scale with whatever worktrees happen to exist, so on a tie they're the least
   // likely thing meant. Everything above is either always-present chrome or a
   // list the search itself asked for.
-  const groups = useMemo(
-    () => [...baseGroups, ...searchGroups, ...branchGroup],
-    [baseGroups, branchGroup, searchGroups]
+  const trimmedSearch = search.trim()
+  const searchesSessions = type === 'all' || type === 'sessions'
+
+  // Full-text search across every session, not only the recent page above:
+  // what the sidebar's own search field did before Search opened this palette.
+  const { searchPending, serverMatches } = useServerSessionSearch(
+    searchesSessions ? trimmedSearch : '',
+    ALL_PROFILES
   )
+
+  const sessionGroups = useMemo<PaletteGroup[]>(() => {
+    const pinned = new Set(pinnedSessions.map(session => session.id))
+
+    const sessionItem = (session: SessionEntry): PaletteItem => ({
+      icon: pinned.has(session.id) ? Pin : MessageCircle,
+      id: `session-${session.id}`,
+      keywords: sessionKeywords(session, ...(pinned.has(session.id) ? ['pinned'] : [])),
+      label: session.title,
+      runWithEvent: goSession(session.id)
+    })
+
+    if (trimmedSearch) {
+      const hits = mergeSearchResults(liveRows, trimmedSearch, serverMatches, sessionByAnyId, searchPending)
+
+      return hits.length > 0
+        ? [
+            {
+              heading: t.commandCenter.sections.sessions,
+              items: hits.map(hit => sessionItem(toSessionEntry(hit))),
+              preRanked: true,
+              type: 'sessions'
+            }
+          ]
+        : []
+    }
+
+    if (type === 'all') {
+      const recents = [...pinnedSessions, ...sessions].slice(0, RECENTS_COUNT)
+
+      return recents.length > 0 ? [{ heading: t.commandCenter.recents, items: recents.map(sessionItem), type: 'sessions' }] : []
+    }
+
+    return [
+      ...(pinnedSessions.length > 0
+        ? [{ heading: t.sidebar.pinned, items: pinnedSessions.map(sessionItem), type: 'sessions' as const }]
+        : []),
+      ...(sessions.length > 0
+        ? [{ heading: t.commandCenter.sections.sessions, items: sessions.map(sessionItem), type: 'sessions' as const }]
+        : [])
+    ]
+  }, [goSession, liveRows, pinnedSessions, searchPending, serverMatches, sessionByAnyId, sessions, t, trimmedSearch, type])
+
+  const scheduledItems = useScheduledItems(navigate)
+  const artifacts = useArtifactItems(type === 'artifacts')
+
+  // Long per-kind lists join the All type only once something is typed, like
+  // the other granular lists; their own type always lists them.
+  const kindGroups = useMemo<PaletteGroup[]>(() => {
+    const listed = (kind: PaletteType) => type === kind || (type === 'all' && trimmedSearch !== '')
+
+    return [
+      ...(listed('scheduled') && scheduledItems.length > 0
+        ? [{ heading: t.commandCenter.paletteTypes.scheduled, items: scheduledItems, type: 'scheduled' as const }]
+        : []),
+      ...(type === 'artifacts' && artifacts.items.length > 0
+        ? [{ heading: t.commandCenter.paletteTypes.artifacts, items: artifacts.items, type: 'artifacts' as const }]
+        : [])
+    ]
+  }, [artifacts.items, scheduledItems, t, trimmedSearch, type])
+
+  const groups = useMemo(() => {
+    const all = [...sessionGroups, ...baseGroups, ...searchGroups, ...kindGroups, ...branchGroup]
+
+    return type === 'all' ? all : all.filter(group => (group.type ?? 'commands') === type)
+  }, [baseGroups, branchGroup, kindGroups, searchGroups, sessionGroups, type])
 
   // Settings-scoped page (⌘K on the Settings overlay, or its search pill):
   // the same catalog as root, minus everything that isn't settings. Pages
@@ -1498,6 +1564,17 @@ function CommandPaletteBody({ onExited }: { onExited: () => void }) {
   const activePage = page ? subPages[page] : null
   const unrankedGroups = activePage ? activePage.groups : groups
   const visibleGroups = useMemo(() => rankGroups(unrankedGroups, search), [unrankedGroups, search])
+
+  // cmdk picks the first row only when the search text changes. Rows that land
+  // later (recent sessions on open, server-ranked hits a moment after typing)
+  // would leave Enter on whatever row it picked first, so the highlight follows
+  // the top row each time a different row takes the top. Arrowing within the
+  // same results keeps its own place.
+  const firstItem = visibleGroups.find(group => group.items.length > 0)?.items[0]
+  const firstValue = firstItem ? paletteValue(firstItem) : ''
+  const [highlighted, setHighlighted] = useState(firstValue)
+
+  useEffect(() => setHighlighted(firstValue), [firstValue])
   const placeholder = activePage ? activePage.placeholder : t.commandCenter.searchPlaceholder
 
   // The HighlightWatcher inside <Command> reports the highlighted row (arrows
@@ -1589,9 +1666,9 @@ function CommandPaletteBody({ onExited }: { onExited: () => void }) {
       <DialogPrimitive.Content
         aria-describedby={undefined}
         className={cn(
-          HUD_POSITION,
-          HUD_SURFACE,
-          'z-(--z-over-modal-content) w-[min(34rem,calc(100vw-2rem))] overflow-hidden duration-150 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:slide-in-from-top-2 data-[state=open]:zoom-in-95'
+          PALETTE_POSITION,
+          PALETTE_SURFACE,
+          'z-(--z-over-modal-content) overflow-hidden duration-150 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:slide-in-from-top-2 data-[state=open]:zoom-in-95'
         )}
         // The close animation finishing is what retires this whole subtree —
         // the CSS owns the duration, not a hardcoded timer. Guarded on the
@@ -1604,7 +1681,13 @@ function CommandPaletteBody({ onExited }: { onExited: () => void }) {
         }}
       >
         <DialogPrimitive.Title className="sr-only">{t.commandCenter.paletteTitle}</DialogPrimitive.Title>
-        <Command className="bg-transparent" loop shouldFilter={false}>
+        <Command
+          className="min-h-0 flex-1 rounded-none bg-transparent"
+          loop
+          onValueChange={setHighlighted}
+          shouldFilter={false}
+          value={highlighted}
+        >
           <HighlightWatcher onValue={handleHighlight} />
           {activePage && (
             <button
@@ -1619,13 +1702,23 @@ function CommandPaletteBody({ onExited }: { onExited: () => void }) {
             </button>
           )}
           <CommandInput
-            className={HUD_TEXT}
+            className="text-[0.9375rem]"
             onKeyDown={event => {
               // Capture modifiers before cmdk's Enter fires onSelect (which
               // swipes the inviting MouseEvent and hands us nothing).
               noteSelectMods(event)
 
               if (!activePage) {
+                // ←/→ change type once the caret has nowhere further to go.
+                const input = event.currentTarget
+                const caret = input.selectionStart === input.selectionEnd ? input.selectionStart : null
+                const step = event.key === 'ArrowLeft' && caret === 0 ? -1 : event.key === 'ArrowRight' && caret === input.value.length ? 1 : 0
+
+                if (step !== 0 && !event.shiftKey && !event.altKey && !event.metaKey && !event.ctrlKey) {
+                  event.preventDefault()
+                  setType(current => stepPaletteType(current, step))
+                }
+
                 return
               }
 
@@ -1642,10 +1735,12 @@ function CommandPaletteBody({ onExited }: { onExited: () => void }) {
             onValueChange={setSearch}
             placeholder={placeholder}
             ref={inputRef}
-            right={page === 'pets' ? <PetInlineToggle /> : undefined}
+            right={page === 'pets' ? <PetInlineToggle /> : <PaletteCloseButton />}
             value={search}
+            wrapperClassName="h-14 shrink-0 gap-3 border-b-0 pr-3 pl-4"
           />
-          <CommandList className="dt-portal-scrollbar max-h-[min(20rem,56vh)]">
+          {!activePage && <PaletteTypeTabs onChange={setType} value={type} />}
+          <CommandList className="dt-portal-scrollbar max-h-none min-h-0 flex-1 px-2 pb-2">
             {/* Server-driven pages render their own list; the rest show groups. */}
             {page === 'pets' ? (
               <PetPalettePage
@@ -1662,13 +1757,21 @@ function CommandPaletteBody({ onExited }: { onExited: () => void }) {
                 bindings={bindings}
                 groups={visibleGroups}
                 modHeld={modHeld}
-                noResultsLabel={t.commandCenter.noResults}
+                noResultsLabel={artifacts.loading ? t.commandCenter.loadingArtifacts : t.commandCenter.noResults}
                 onSelectItem={handleSelect}
                 onSelectMods={noteSelectMods}
                 search={search}
               />
             )}
           </CommandList>
+          <PaletteFooter
+            hints={[
+              { keys: ['Esc'], label: activePage ? t.commandCenter.paletteHints.back : t.commandCenter.paletteHints.close },
+              ...(activePage ? [] : [{ keys: ['←', '→'], label: t.commandCenter.paletteHints.changeType }]),
+              { keys: ['↵'], label: t.commandCenter.paletteHints.open },
+              { keys: [formatCombo('mod+enter')], label: t.commandCenter.paletteHints.newTab }
+            ]}
+          />
         </Command>
       </DialogPrimitive.Content>
     </DialogPrimitive.Portal>

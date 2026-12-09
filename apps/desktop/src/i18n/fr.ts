@@ -2725,6 +2725,25 @@ export const frOverrides = {
   commandCenter: {
     close: 'Fermer le centre de commandes',
     paletteTitle: 'Palette de commandes',
+    paletteClose: 'Fermer',
+    recents: 'Récents',
+    loadingArtifacts: 'Recherche des artéfacts dans les sessions récentes…',
+    paletteTypes: {
+      label: 'Type',
+      all: 'Tout',
+      sessions: 'Sessions',
+      artifacts: 'Artéfacts',
+      projects: 'Projets',
+      scheduled: 'Planifiés',
+      commands: 'Commandes'
+    },
+    paletteHints: {
+      back: 'Retour',
+      changeType: 'Changer de type',
+      close: 'Fermer',
+      newTab: 'Nouvel onglet',
+      open: 'Ouvrir'
+    },
     back: 'Retour',
     searchPlaceholder: 'Rechercher des sessions, vues et actions',
     goTo: 'Aller à',
@@ -3717,11 +3736,7 @@ export const frOverrides = {
       artifacts: 'Artefacts',
       cron: 'Tâches planifiées'
     },
-    searchAria: 'Rechercher des sessions',
-    searchPlaceholder: 'Rechercher des sessions…',
     clearSearch: 'Effacer la recherche',
-    noMatch: query => `Aucune session ne correspond à « ${query} ».`,
-    results: 'Résultats',
     pinned: 'Épinglées',
     sessions: 'Sessions',
     terminal: 'Terminal',
@@ -4636,6 +4651,12 @@ export const frOverrides = {
       offDescription: "Exécuter sans invites d'approbation"
     },
     statusbar: {
+      accountUsage: {
+        onPace: 'À ce rythme, vous atteindrez votre limite plus tôt',
+        nearLimit: 'Proche de votre limite d’utilisation',
+        used: (percent: string) => `${percent} utilisé`,
+        dismissWarning: 'Ignorer'
+      },
       unknown: 'inconnu',
       restart: 'redémarrage',
       update: 'mise à jour',

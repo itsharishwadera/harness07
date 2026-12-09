@@ -5,6 +5,25 @@ export const zhHantCommandCenter = {
   commandCenter: {
     close: '關閉命令中心',
     paletteTitle: '命令面板',
+    paletteClose: '關閉',
+    recents: '最近',
+    loadingArtifacts: '正在最近的工作階段中尋找成品…',
+    paletteTypes: {
+      label: '類型',
+      all: '全部',
+      sessions: '工作階段',
+      artifacts: '成品',
+      projects: '專案',
+      scheduled: '排程',
+      commands: '命令'
+    },
+    paletteHints: {
+      back: '返回',
+      changeType: '切換類型',
+      close: '關閉',
+      newTab: '新分頁',
+      open: '開啟'
+    },
     back: '返回',
     searchPlaceholder: '搜尋工作階段、檢視和動作',
     goTo: '前往',

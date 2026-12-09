@@ -1472,9 +1472,33 @@ export const jaOverrides = {
     tokens: value => `${value} トーク`
   },
 
+  keybinds: {
+    actions: {
+      'composer.attachFiles': 'ファイルや写真を追加'
+    }
+  },
   commandCenter: {
     close: 'コマンドセンターを閉じる',
     paletteTitle: 'コマンドパレット',
+    paletteClose: '閉じる',
+    recents: '最近',
+    loadingArtifacts: '最近のセッションからアーティファクトを探しています…',
+    paletteTypes: {
+      label: '種類',
+      all: 'すべて',
+      sessions: 'セッション',
+      artifacts: 'アーティファクト',
+      projects: 'プロジェクト',
+      scheduled: 'スケジュール',
+      commands: 'コマンド'
+    },
+    paletteHints: {
+      back: '戻る',
+      changeType: '種類を切り替え',
+      close: '閉じる',
+      newTab: '新しいタブ',
+      open: '開く'
+    },
     back: '戻る',
     searchPlaceholder: 'セッション、ビュー、アクションを検索',
     goTo: '移動',
@@ -2240,11 +2264,7 @@ export const jaOverrides = {
       artifacts: 'アーティファクト',
       cron: 'スケジュール済みジョブ'
     },
-    searchAria: 'セッションを検索',
-    searchPlaceholder: 'セッションを検索…',
     clearSearch: '検索をクリア',
-    noMatch: query => `"${query}" に一致するセッションがありません。`,
-    results: '結果',
     pinned: 'ピン留め',
     sessions: 'セッション',
     terminal: 'ターミナル',
@@ -3030,6 +3050,12 @@ export const jaOverrides = {
       offDescription: '承認プロンプトなしで実行します'
     },
     statusbar: {
+      accountUsage: {
+        onPace: 'このペースだと早めに上限に達します',
+        nearLimit: '使用上限に近づいています',
+        used: (percent: string) => `${percent} 使用済み`,
+        dismissWarning: '閉じる'
+      },
       unknown: '不明',
       restart: '再起動',
       update: '更新',

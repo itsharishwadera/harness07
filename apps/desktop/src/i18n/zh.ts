@@ -2281,6 +2281,25 @@ export const zhOverrides = {
   commandCenter: {
     close: '关闭命令中心',
     paletteTitle: '命令面板',
+    paletteClose: '关闭',
+    recents: '最近',
+    loadingArtifacts: '正在最近的会话中查找产物…',
+    paletteTypes: {
+      label: '类型',
+      all: '全部',
+      sessions: '会话',
+      artifacts: '产物',
+      projects: '项目',
+      scheduled: '定时',
+      commands: '命令'
+    },
+    paletteHints: {
+      back: '返回',
+      changeType: '切换类型',
+      close: '关闭',
+      newTab: '新标签页',
+      open: '打开'
+    },
     back: '返回',
     searchPlaceholder: '搜索会话、视图与操作',
     goTo: '前往',
@@ -3172,11 +3191,7 @@ export const zhOverrides = {
       artifacts: '产物',
       cron: '定时任务'
     },
-    searchAria: '搜索会话',
-    searchPlaceholder: '搜索会话…',
     clearSearch: '清除搜索',
-    noMatch: query => `没有会话匹配"${query}"。`,
-    results: '结果',
     pinned: '已置顶',
     sessions: '会话',
     terminal: '终端',
@@ -4033,6 +4048,12 @@ export const zhOverrides = {
       offDescription: '不显示审批提示，直接运行'
     },
     statusbar: {
+      accountUsage: {
+        onPace: '按当前速度会提前用完额度',
+        nearLimit: '接近使用上限',
+        used: (percent: string) => `已用 ${percent}`,
+        dismissWarning: '关闭'
+      },
       unknown: '未知',
       restart: '重启',
       update: '更新',

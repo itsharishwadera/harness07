@@ -37,9 +37,11 @@ function Command({
 interface CommandInputProps extends React.ComponentProps<typeof CommandPrimitive.Input> {
   /** Inline trailing slot, rendered on the right of the search row. */
   right?: React.ReactNode
+  /** Classes for the search row around the input (the default variant). */
+  wrapperClassName?: string
 }
 
-function CommandInput({ className, right, ...props }: CommandInputProps) {
+function CommandInput({ className, right, wrapperClassName, ...props }: CommandInputProps) {
   const variant = React.useContext(CommandVariantContext)
 
   if (variant === 'menu') {
@@ -65,7 +67,10 @@ function CommandInput({ className, right, ...props }: CommandInputProps) {
 
   return (
     <div
-      className="flex h-11 items-center gap-2 border-b border-border px-3 has-[>input:focus]:border-ring"
+      className={cn(
+        'flex h-11 items-center gap-2 border-b border-border px-3 has-[>input:focus]:border-ring',
+        wrapperClassName
+      )}
       data-slot="command-input-wrapper"
     >
       <SearchIcon className="size-4 shrink-0 text-muted-foreground" />

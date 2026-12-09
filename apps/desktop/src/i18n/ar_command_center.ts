@@ -5,6 +5,25 @@ export const arCommandCenter = {
   commandCenter: {
     close: 'إغلاق',
     paletteTitle: 'لوحة الأوامر',
+    paletteClose: 'إغلاق',
+    recents: 'الأخيرة',
+    loadingArtifacts: 'جارٍ البحث عن العناصر في الجلسات الأخيرة…',
+    paletteTypes: {
+      label: 'النوع',
+      all: 'الكل',
+      sessions: 'الجلسات',
+      artifacts: 'العناصر',
+      projects: 'المشاريع',
+      scheduled: 'المجدولة',
+      commands: 'الأوامر'
+    },
+    paletteHints: {
+      back: 'رجوع',
+      changeType: 'تغيير النوع',
+      close: 'إغلاق',
+      newTab: 'علامة تبويب جديدة',
+      open: 'فتح'
+    },
     back: 'رجوع',
     searchPlaceholder: 'ابحث عن أمر أو إعداد...',
     goTo: 'انتقال إلى',

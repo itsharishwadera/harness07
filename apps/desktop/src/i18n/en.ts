@@ -2357,6 +2357,25 @@ export const en: Translations = {
   commandCenter: {
     close: 'Close command center',
     paletteTitle: 'Command palette',
+    paletteClose: 'Close',
+    recents: 'Recents',
+    loadingArtifacts: 'Finding artifacts in recent sessions…',
+    paletteTypes: {
+      label: 'Type',
+      all: 'All',
+      sessions: 'Sessions',
+      artifacts: 'Artifacts',
+      projects: 'Projects',
+      scheduled: 'Scheduled',
+      commands: 'Commands'
+    },
+    paletteHints: {
+      close: 'Close',
+      back: 'Back',
+      changeType: 'Change type',
+      open: 'Open',
+      newTab: 'New tab'
+    },
     back: 'Back',
     searchPlaceholder: 'Search sessions, views, and actions',
     goTo: 'Go to',
@@ -3273,11 +3292,7 @@ export const en: Translations = {
       artifacts: 'Artifacts',
       cron: 'Scheduled jobs'
     },
-    searchAria: 'Search sessions',
-    searchPlaceholder: 'Search sessions…',
     clearSearch: 'Clear search',
-    noMatch: query => `No sessions match “${query}”.`,
-    results: 'Results',
     pinned: 'Pinned',
     sessions: 'Sessions',
     folders: 'Folders',

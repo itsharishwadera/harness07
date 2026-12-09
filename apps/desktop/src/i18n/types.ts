@@ -2135,6 +2135,11 @@ export interface Translations extends NoticeTranslations {
   commandCenter: {
     close: string
     paletteTitle: string
+    paletteClose: string
+    recents: string
+    loadingArtifacts: string
+    paletteTypes: Record<'all' | 'artifacts' | 'commands' | 'label' | 'projects' | 'scheduled' | 'sessions', string>
+    paletteHints: Record<'back' | 'changeType' | 'close' | 'newTab' | 'open', string>
     back: string
     searchPlaceholder: string
     goTo: string
@@ -2874,11 +2879,7 @@ export interface Translations extends NoticeTranslations {
     }
     profileRail: string
     nav: Record<string, string>
-    searchAria: string
-    searchPlaceholder: string
     clearSearch: string
-    noMatch: (query: string) => string
-    results: string
     pinned: string
     sessions: string
     folders: string

@@ -25,6 +25,7 @@ import { type Codec, Codecs, persistentAtom } from '@/lib/persisted'
 import { arraysEqual, insertUniqueId, readKey } from '@/lib/storage'
 import { modeBound, modeLayout } from '@/store/interface-mode'
 
+import { openCommandPalette } from './command-palette'
 import { trackArea } from './desktop-metrics'
 import { $paneStates, ensurePaneRegistered, setPaneOpen, setPaneWidthOverride } from './panes'
 import { $showAllProfiles, setShowAllProfiles } from './profile'
@@ -812,15 +813,15 @@ export function revealFileInTree(path: string): void {
   $revealInTreeRequest.set(path)
 }
 
-// Hotkey → focus the sessions search field. Opens the sidebar first, then lets
-// the field (which only mounts when the sidebar is open) subscribe + focus.
+// Session search (the sidebar's Search row, its hotkey) is the palette opened on
+// its Sessions type, as Claude Code's. The event lets usage metrics count it.
 export const SESSION_SEARCH_FOCUS_EVENT = 'hermes:focus-session-search'
 
 export function requestSessionSearchFocus() {
-  setSidebarOpen(true)
+  openCommandPalette('sessions')
 
   if (typeof window !== 'undefined') {
-    window.setTimeout(() => window.dispatchEvent(new CustomEvent(SESSION_SEARCH_FOCUS_EVENT)), 0)
+    window.dispatchEvent(new CustomEvent(SESSION_SEARCH_FOCUS_EVENT))
   }
 }
 

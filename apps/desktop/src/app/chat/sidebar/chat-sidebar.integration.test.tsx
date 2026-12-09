@@ -7,6 +7,7 @@ import { group, split } from '@/components/pane-shell/tree/model'
 import { $layoutTree, noteActiveTreeGroup } from '@/components/pane-shell/tree/store'
 import { SidebarProvider } from '@/components/ui/sidebar'
 import { registry } from '@/contrib/registry'
+import { $commandPaletteOpen, $commandPaletteType, closeCommandPalette } from '@/store/command-palette'
 import { $connectionsRegistry } from '@/store/connection-registry-state'
 import {
   $pinnedSessionIds,
@@ -589,19 +590,18 @@ describe('ChatSidebar foot Search', () => {
 
   afterEach(() => {
     cleanup()
+    closeCommandPalette()
     $sessions.set([])
     $sessionsLoading.set(true)
   })
 
-  it('keeps the search field away until Search is pressed, and a second press puts it back', () => {
+  it('opens the search palette on its Sessions type instead of a field in the sidebar', () => {
     renderSidebar('/', 'chat')
 
-    expect(screen.queryByPlaceholderText('Search sessions…')).toBeNull()
-
     fireEvent.click(screen.getByRole('button', { name: /^Search/ }))
-    expect(screen.getByPlaceholderText('Search sessions…')).toBeTruthy()
 
-    fireEvent.click(screen.getByRole('button', { name: /^Search/ }))
-    expect(screen.queryByPlaceholderText('Search sessions…')).toBeNull()
+    expect($commandPaletteOpen.get()).toBe(true)
+    expect($commandPaletteType.get()).toBe('sessions')
+    expect(screen.queryByRole('searchbox')).toBeNull()
   })
 })

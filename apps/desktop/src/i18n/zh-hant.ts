@@ -14,6 +14,12 @@ import { zhHantFirstRun } from './zh-hant_first_run'
 import { zhHantSettings } from './zh-hant_settings'
 
 export const zhHantOverrides = {
+  keybinds: {
+    actions: {
+      'composer.attachFiles': '新增檔案或照片'
+    }
+  },
+
   gatewayGroupOpen: {
     opening: "正在開啟群組聊天…",
     lookupFailed: "無法在閘道上查找此群組，請重試。",

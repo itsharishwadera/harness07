@@ -200,11 +200,7 @@ export const arChrome = {
       artifacts: 'العناصر',
       cron: 'المهام المجدولة'
     },
-    searchAria: 'البحث في الجلسات',
-    searchPlaceholder: 'البحث في الجلسات...',
     clearSearch: 'مسح البحث',
-    noMatch: query => `لا توجد جلسات تطابق "${query}"`,
-    results: 'النتائج',
     pinned: 'المثبتة',
     sessions: 'الجلسات',
     terminal: 'الطرفية',
@@ -432,6 +428,12 @@ export const arChrome = {
       perProfileDescription: 'يُضبط وضع الموافقة لكل ملف شخصي على حدة. افتح بوتًا أو ملفًا شخصيًا لتغيير وضعه.'
     },
     statusbar: {
+      accountUsage: {
+        onPace: 'في طريقك لبلوغ حدّك مبكرًا',
+        nearLimit: 'اقتربت من حد الاستخدام',
+        used: (percent: string) => `تم استخدام ${percent}`,
+        dismissWarning: 'تجاهل'
+      },
       unknown: 'غير معروف',
       restart: 'إعادة تشغيل',
       update: 'تحديث',

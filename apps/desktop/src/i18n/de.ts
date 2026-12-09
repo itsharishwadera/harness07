@@ -2716,6 +2716,25 @@ export const deOverrides = {
   commandCenter: {
     close: 'Command Center schließen',
     paletteTitle: 'Befehlspalette',
+    paletteClose: 'Schließen',
+    recents: 'Zuletzt',
+    loadingArtifacts: 'Artefakte in letzten Sessions werden gesucht…',
+    paletteTypes: {
+      label: 'Typ',
+      all: 'Alle',
+      sessions: 'Sessions',
+      artifacts: 'Artefakte',
+      projects: 'Projekte',
+      scheduled: 'Geplant',
+      commands: 'Befehle'
+    },
+    paletteHints: {
+      back: 'Zurück',
+      changeType: 'Typ wechseln',
+      close: 'Schließen',
+      newTab: 'Neuer Tab',
+      open: 'Öffnen'
+    },
     back: 'Zurück',
     searchPlaceholder: 'Sessions, Ansichten und Aktionen durchsuchen',
     goTo: 'Wechseln zu',
@@ -3709,11 +3728,7 @@ export const deOverrides = {
       artifacts: 'Artefakte',
       cron: 'Geplante Jobs'
     },
-    searchAria: 'Sessions durchsuchen',
-    searchPlaceholder: 'Sessions durchsuchen…',
     clearSearch: 'Suche löschen',
-    noMatch: query => `Keine Sessions passen zu “${query}”.`,
-    results: 'Ergebnisse',
     pinned: 'Angepinnt',
     sessions: 'Sessions',
     terminal: 'Terminal',
@@ -4627,6 +4642,12 @@ export const deOverrides = {
       offDescription: 'Ohne Genehmigungs-Abfragen ausführen'
     },
     statusbar: {
+      accountUsage: {
+        onPace: 'Auf Kurs, dein Limit früher zu erreichen',
+        nearLimit: 'Nah an deinem Nutzungslimit',
+        used: (percent: string) => `${percent} genutzt`,
+        dismissWarning: 'Ausblenden'
+      },
       unknown: 'unbekannt',
       restart: 'Neustart',
       update: 'Update',

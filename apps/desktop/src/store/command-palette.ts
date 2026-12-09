@@ -12,12 +12,21 @@ export const $commandPalettePage = atom<string | null>(null)
  *  from a surface: the keystroke that opened the palette must not be lost). */
 export const $commandPaletteSeed = atom<string | null>(null)
 
-export function openCommandPalette(): void {
+/** What the palette lists, as Claude Code's type tabs: everything, or one kind. */
+export const PALETTE_TYPES = ['all', 'sessions', 'artifacts', 'projects', 'scheduled', 'commands'] as const
+export type PaletteType = (typeof PALETTE_TYPES)[number]
+
+/** The type tab the palette opens on next (`all` unless a surface asks for one). */
+export const $commandPaletteType = atom<PaletteType>('all')
+
+export function openCommandPalette(type: PaletteType = 'all'): void {
+  $commandPaletteType.set(type)
   $commandPaletteOpen.set(true)
 }
 
 /** Open the palette directly on a nested page (`theme`, `pets`, …). */
 export function openCommandPalettePage(page: string, seed?: string): void {
+  $commandPaletteType.set('all')
   $commandPalettePage.set(page)
 
   if (seed) {
@@ -55,5 +64,9 @@ export function setCommandPaletteOpen(open: boolean): void {
 }
 
 export function toggleCommandPalette(): void {
-  setOpen(!$commandPaletteOpen.get())
+  if ($commandPaletteOpen.get()) {
+    setOpen(false)
+  } else {
+    openCommandPalette()
+  }
 }

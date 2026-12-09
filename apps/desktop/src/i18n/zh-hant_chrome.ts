@@ -90,11 +90,7 @@ export const zhHantChrome = {
       artifacts: '成品',
       cron: '排程工作'
     },
-    searchAria: '搜尋工作階段',
-    searchPlaceholder: '搜尋工作階段…',
     clearSearch: '清除搜尋',
-    noMatch: query => `沒有工作階段符合「${query}」。`,
-    results: '結果',
     pinned: '已釘選',
     sessions: '工作階段',
     terminal: '終端機',
@@ -342,6 +338,12 @@ export const zhHantChrome = {
       offDescription: '不顯示核准提示，直接執行'
     },
     statusbar: {
+      accountUsage: {
+        onPace: '依目前速度會提前用完額度',
+        nearLimit: '接近使用上限',
+        used: (percent: string) => `已用 ${percent}`,
+        dismissWarning: '關閉'
+      },
       unknown: '未知',
       restart: '重新啟動',
       update: '更新',
