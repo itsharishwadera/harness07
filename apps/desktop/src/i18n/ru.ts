@@ -3713,6 +3713,7 @@ export const ruOverrides = {
       pinChapterFailed: 'Не удалось закрепить главу',
       chapters: 'Главы',
       imageUnavailable: 'Изображение больше недоступно',
+      turnTokens: count => `${count} токенов`,
       react: 'Реакция',
       dismissError: 'Скрыть ошибку',
       errorCodes: ruErrorCodes,

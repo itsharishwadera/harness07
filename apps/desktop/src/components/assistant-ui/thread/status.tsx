@@ -1,4 +1,5 @@
 import { useAuiState } from '@assistant-ui/react'
+import { compactNumber } from '@hermes/shared'
 import { useStore } from '@nanostores/react'
 import { type FC, type ReactNode, useEffect, useMemo, useState } from 'react'
 
@@ -22,6 +23,7 @@ import { parseModelLoadWait, sessionProviderWait } from '@/store/provider-wait'
 import { $showReasoning } from '@/store/reasoning-disclosure'
 import { $currentModel, $currentProvider } from '@/store/session'
 import { type DraftingTool, sessionDraftingTool } from '@/store/tool-drafting'
+import { sessionTurnOutputTokens } from '@/store/turn-tokens'
 import type { LocalModelLoadProgress } from '@/types/hermes'
 
 // A status line is scaffolding like any other — "Editing" while the model
@@ -175,6 +177,7 @@ function useThreadSessionStatus() {
   // user, not working — so don't resurrect the "thinking" timer while they
   // decide (matches the pet's awaitingInput pose taking priority over busy).
   const awaitingInput = useStore(useMemo(() => sessionAwaitingInput(sessionId), [sessionId]))
+  const turnTokens = useStore(useMemo(() => sessionTurnOutputTokens(sessionId), [sessionId]))
 
   return {
     awaitingInput,
@@ -182,6 +185,7 @@ function useThreadSessionStatus() {
     compacting,
     drafting,
     providerWait,
+    turnTokens,
     // Epoch ms this surface's turn began, or undefined between turns. The
     // origin for anything measuring the WHOLE turn rather than one phase of
     // it — including the first seconds of a brand-new chat, where the value is
@@ -246,13 +250,15 @@ export const CenteredThreadSpinner: FC = () => {
   )
 }
 
-// "• • •  4s · Thinking": the working dots, the turn's time, then what it is
-// doing (a backend wait hint, a local model load, or plain thinking).
+// "• • •  4s · 8.8K tokens · Thinking" (Claude Code's turn footer): the working
+// dots, the time, the tokens the turn has generated once there are any, then
+// what it is doing (a backend wait hint, a local model load, or plain thinking).
 const WorkingRow: FC<{
   elapsed: number
   hint: string
   localLoad: ReturnType<typeof useLocalModelLoad>
-}> = ({ elapsed, hint, localLoad }) => {
+  tokens: number
+}> = ({ elapsed, hint, localLoad, tokens }) => {
   const { t } = useI18n()
 
   return (
@@ -266,6 +272,19 @@ const WorkingRow: FC<{
       <span aria-hidden className="text-(--ui-text-tertiary)">
         ·
       </span>
+      {tokens > 0 && (
+        <>
+          <span
+            className="shrink-0 text-[0.875rem] text-(--ui-text-tertiary) tabular-nums"
+            data-slot="aui_turn-tokens"
+          >
+            {t.assistant.thread.turnTokens(compactNumber(tokens))}
+          </span>
+          <span aria-hidden className="text-(--ui-text-tertiary)">
+            ·
+          </span>
+        </>
+      )}
       {hint ? (
         <WaitHint hint={hint} />
       ) : localLoad ? (
@@ -279,7 +298,7 @@ const WorkingRow: FC<{
 
 export const ResponseLoadingIndicator: FC = () => {
   const { t } = useI18n()
-  const { compacting, drafting, providerWait, turnStartedAt } = useThreadSessionStatus()
+  const { compacting, drafting, providerWait, turnStartedAt, turnTokens } = useThreadSessionStatus()
   const elapsed = useElapsedSeconds(true, undefined, turnStartedAt)
   const hint = useStatusHint(compacting, drafting, providerWait)
   // Renderer-synthesized load bar: covers loads the backend's wait loop
@@ -289,7 +308,7 @@ export const ResponseLoadingIndicator: FC = () => {
 
   return (
     <StatusRow data-slot="aui_response-loading" label={hint || t.assistant.thread.loadingResponse}>
-      <WorkingRow elapsed={elapsed} hint={hint} localLoad={localLoad} />
+      <WorkingRow elapsed={elapsed} hint={hint} localLoad={localLoad} tokens={turnTokens} />
     </StatusRow>
   )
 }
@@ -341,9 +360,10 @@ interface TurnActivityRowProps {
   elapsed: number
   hint: string
   localLoad: ReturnType<typeof useLocalModelLoad>
+  tokens: number
 }
 
-const TurnActivityRow: FC<TurnActivityRowProps> = ({ active, elapsed, hint, localLoad }) => {
+const TurnActivityRow: FC<TurnActivityRowProps> = ({ active, elapsed, hint, localLoad, tokens }) => {
   const { t } = useI18n()
 
   return (
@@ -353,7 +373,7 @@ const TurnActivityRow: FC<TurnActivityRowProps> = ({ active, elapsed, hint, loca
       data-state={active ? 'active' : 'idle'}
       label={active ? hint || t.assistant.thread.thinking : ''}
     >
-      {active && <WorkingRow elapsed={elapsed} hint={hint} localLoad={localLoad} />}
+      {active && <WorkingRow elapsed={elapsed} hint={hint} localLoad={localLoad} tokens={tokens} />}
     </StatusRow>
   )
 }
@@ -383,7 +403,10 @@ export const TurnActivityIndicator: FC<{ thinking?: boolean }> = ({ thinking = f
   // timer read "quiet for 12s" rather than the age of this component, which is
   // the whole turn so far.
   const [quietSince, setQuietSince] = useState<number | undefined>(undefined)
-  const { awaitingInput, busy, compacting, drafting, providerWait, turnStartedAt } = useThreadSessionStatus()
+
+  const { awaitingInput, busy, compacting, drafting, providerWait, turnStartedAt, turnTokens } =
+    useThreadSessionStatus()
+
   const hint = useStatusHint(compacting, drafting, providerWait)
 
   // A tool run at the tail already narrates the wait — its summary counts the
@@ -458,5 +481,5 @@ export const TurnActivityIndicator: FC<{ thinking?: boolean }> = ({ thinking = f
     return null
   }
 
-  return <TurnActivityRow active={active} elapsed={elapsed} hint={hint} localLoad={localLoad} />
+  return <TurnActivityRow active={active} elapsed={elapsed} hint={hint} localLoad={localLoad} tokens={turnTokens} />
 }

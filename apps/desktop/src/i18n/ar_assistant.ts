@@ -54,6 +54,7 @@ export const arAssistant = {
       pinChapterFailed: 'تعذر تثبيت الفصل',
       chapters: 'الفصول',
       imageUnavailable: 'الصورة لم تعد متاحة',
+      turnTokens: count => `${count} رمز`,
       react: 'تفاعل',
       dismissError: 'تجاهل الخطأ',
       errorLayers: {

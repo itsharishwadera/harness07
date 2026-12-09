@@ -4451,6 +4451,7 @@ export const zhOverrides = {
       pinChapterFailed: '无法固定章节',
       chapters: '章节',
       imageUnavailable: '图片已不可用',
+      turnTokens: count => `${count} tokens`,
       react: '回应',
       dismissError: '关闭错误',
       errorGenericProvider: 'AI 服务',

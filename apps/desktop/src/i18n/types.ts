@@ -4141,6 +4141,7 @@ export interface Translations extends NoticeTranslations {
       pinChapterFailed: string
       chapters: string
       imageUnavailable: string
+      turnTokens: (count: string) => string
       react: string
       dismissError: string
       /** A reply paused for an automatic continuation (store/paused-replies.ts). */

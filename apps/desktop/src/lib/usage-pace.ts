@@ -54,3 +54,26 @@ export function usageWarning(windows: readonly ProviderUsageWindow[], now: numbe
 
   return warnings.sort((a, b) => b.percent - a.percent)[0] ?? null
 }
+
+/**
+ * Whether the user already closed this window's warning. Not key equality:
+ * the provider recomputes `resets_at` on every poll, so it drifts by seconds
+ * (04:00:00.17, then 03:59:58.9) and an exact key made a closed warning come
+ * back. Same window = same label, reset within the hour; the next window of
+ * any plan resets hours later.
+ */
+export function isUsageWarningDismissed(warning: UsageWarning, dismissedKey: string): boolean {
+  const cut = dismissedKey.lastIndexOf('|')
+
+  if (cut < 0 || dismissedKey.slice(0, cut) !== warning.window.label) {
+    return false
+  }
+
+  const dismissedReset = Date.parse(dismissedKey.slice(cut + 1))
+
+  if (warning.resetMs === null || !Number.isFinite(dismissedReset)) {
+    return dismissedKey === warning.key
+  }
+
+  return Math.abs(dismissedReset - warning.resetMs) < HOUR_MS
+}

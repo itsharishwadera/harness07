@@ -5037,6 +5037,7 @@ export const deOverrides = {
       pinChapterFailed: 'Kapitel konnte nicht angeheftet werden',
       chapters: 'Kapitel',
       imageUnavailable: 'Bild nicht mehr verfügbar',
+      turnTokens: count => `${count} Tokens`,
       react: 'Reagieren',
       dismissError: 'Fehler schließen',
       responseContinuing: 'Wird fortgesetzt…',

@@ -1,7 +1,7 @@
 import type { ProviderUsageWindow } from '@hermes/shared'
 import { describe, expect, it } from 'vitest'
 
-import { usageWarning } from './usage-pace'
+import { isUsageWarningDismissed, usageWarning } from './usage-pace'
 
 const NOW = Date.parse('2026-12-08T12:00:00Z')
 const HOUR = 3_600_000
@@ -25,6 +25,20 @@ describe('usageWarning', () => {
 
   it('does not project from the first minutes of a window', () => {
     expect(usageWarning([session(4, 4.9)], NOW)).toBeNull()
+  })
+
+  it('keeps a closed warning closed while the reported reset time drifts', () => {
+    const at = (iso: string) => usageWarning([{ ...session(60, 2.5), resets_at: iso } as ProviderUsageWindow], NOW)!
+    const closed = at('2026-12-08T14:30:00.173637+00:00').key
+
+    expect(isUsageWarningDismissed(at('2026-12-08T14:29:57.902114+00:00'), closed)).toBe(true)
+    expect(isUsageWarningDismissed(at('2026-12-08T14:30:01.5+00:00'), closed)).toBe(true)
+    // The next window, or another plan window, is a new warning.
+    expect(isUsageWarningDismissed(at('2026-12-08T16:00:00+00:00'), closed)).toBe(false)
+    expect(isUsageWarningDismissed(at('2026-12-08T14:30:00.173637+00:00'), `Current week|${closed.split('|')[1]}`)).toBe(
+      false
+    )
+    expect(isUsageWarningDismissed(at('2026-12-08T14:30:00Z'), '')).toBe(false)
   })
 
   it('warns near the limit and ignores per-model windows', () => {

@@ -3463,6 +3463,7 @@ export const jaOverrides = {
       pinChapterFailed: 'チャプターを固定できませんでした',
       chapters: 'チャプター',
       imageUnavailable: '画像はもう利用できません',
+      turnTokens: count => `${count} トークン`,
       react: 'リアクション',
       dismissError: 'エラーを閉じる',
       errorGenericProvider: 'AI サービス',

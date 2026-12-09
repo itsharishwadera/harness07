@@ -3,7 +3,7 @@ import { useStore } from '@nanostores/react'
 import { resetText, useAccountUsage } from '@/app/shell/account-usage'
 import { Codicon } from '@/components/ui/codicon'
 import { useI18n } from '@/i18n'
-import { usageWarning } from '@/lib/usage-pace'
+import { isUsageWarningDismissed, usageWarning } from '@/lib/usage-pace'
 import { formatPercentUsed } from '@/lib/usage-percent'
 import { $dismissedUsageWarning, dismissUsageWarning } from '@/store/usage-warning'
 
@@ -19,7 +19,7 @@ export function UsageWarningCard() {
   const windows = usage.inUse ? (usage.inUse.windows ?? []) : (usage.source?.windows ?? [])
   const warning = usageWarning(windows, Date.now())
 
-  if (!warning || warning.key === dismissed) {
+  if (!warning || isUsageWarningDismissed(warning, dismissed)) {
     return null
   }
 

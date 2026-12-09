@@ -5049,6 +5049,7 @@ export const frOverrides = {
       pinChapterFailed: "Impossible d'épingler le chapitre",
       chapters: 'Chapitres',
       imageUnavailable: 'Image plus disponible',
+      turnTokens: count => `${count} jetons`,
       react: 'Réagir',
       dismissError: "Ignorer l'erreur",
       responseContinuing: 'Reprise en cours…',

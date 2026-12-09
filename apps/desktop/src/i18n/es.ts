@@ -5024,6 +5024,7 @@ export const esOverrides = {
       pinChapterFailed: 'No se pudo fijar el capítulo',
       chapters: 'Capítulos',
       imageUnavailable: 'La imagen ya no está disponible',
+      turnTokens: count => `${count} tokens`,
       react: 'Reaccionar',
       dismissError: 'Descartar error',
       responseContinuing: 'Continuando…',
