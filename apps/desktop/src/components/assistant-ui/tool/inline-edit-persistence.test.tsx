@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 
-import { cleanup, render, waitFor } from '@testing-library/react'
+import { cleanup, fireEvent, render, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it } from 'vitest'
 
 import { parseAnsi } from '@/lib/ansi'
@@ -114,7 +114,7 @@ it.each(Object.entries(receipts))(
     )
 
     if (receipt.changed) {
-      await waitFor(() => expect(liveUi.container.querySelector('[data-tool-row][data-file-edit]')).not.toBeNull())
+      await waitFor(() => expect(liveUi.container.querySelector('[data-tool-row][data-edit-row]')).not.toBeNull())
     }
 
     cleanup()
@@ -138,18 +138,21 @@ it.each(Object.entries(receipts))(
         expect(parts[0].result).toEqual(receipt.completion.result)
         expect(parts[0].toolResultMetadata?.inline_diff).toBe(receipt.completion.inline_diff)
 
+        // Each projection opens its edit fresh; an open row from the last one must not carry over.
+        $toolDisclosureStates.set({})
+
         const ui = render(
           <ThreadRuntime messages={cold.map(toRuntimeMessage)}>
             <Thread />
           </ThreadRuntime>
         )
 
-        await waitFor(() => {
-          expect(Boolean(ui.container.querySelector('[data-tool-row][data-file-edit]'))).toBe(receipt.changed)
-        })
-
         if (receipt.changed) {
-          expect(ui.container.textContent).toContain('publish.py')
+          // The edit rests as one line, "Edited publish.py +1 −1"; its diff is a click away.
+          await waitFor(() => expect(ui.container.querySelector('[data-tool-row][data-edit-row]')).not.toBeNull())
+          expect(ui.container.textContent).toContain('Edited publish.py')
+          fireEvent.click(ui.container.querySelector('[data-edit-row] button[aria-expanded]')!)
+          await waitFor(() => expect(ui.container.querySelector('[data-tool-row][data-file-edit]')).not.toBeNull())
           expect(ui.container.textContent).not.toContain('unrelated later edit')
 
           const diffLines = receipt.completion.inline_diff ?? (receipt.completion.result as { diff: string }).diff
@@ -162,6 +165,8 @@ it.each(Object.entries(receipts))(
 
           expect(addition).toBeDefined()
           expect(ui.container.textContent).toContain(addition!.slice(1))
+        } else {
+          expect(ui.container.querySelector('[data-tool-row][data-file-edit]')).toBeNull()
         }
 
         cleanup()

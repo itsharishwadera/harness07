@@ -5372,7 +5372,17 @@ export const deOverrides = {
         ran: 'Ausgeführt',
         running: 'Läuft',
         ranCode: 'Code ausgeführt',
-        runningCode: 'Skriptet'
+        runningCode: 'Skriptet',
+        aCommand: 'einen Befehl',
+        edited: 'Bearbeitet',
+        editing: 'Bearbeite',
+        updatedSkill: 'Skill aktualisiert:',
+        process: {
+          checked: 'Hintergrundprozess geprüft',
+          listed: 'Hintergrundprozesse aufgelistet',
+          sentInput: 'Eingabe an Hintergrundprozess gesendet',
+          stopped: 'Hintergrundprozess beendet'
+        }
       },
       prefixes: {
         browser: 'Browser',

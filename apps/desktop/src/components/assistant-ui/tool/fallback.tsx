@@ -42,7 +42,7 @@ import { FadeText } from '@/components/ui/fade-text'
 import { FileTypeIcon } from '@/components/ui/file-type-icon'
 import { GlyphSpinner } from '@/components/ui/glyph-spinner'
 import { ToolIcon } from '@/components/ui/tool-icon'
-import { useI18n } from '@/i18n'
+import { translateNow, useI18n } from '@/i18n'
 import { connectorCalls, mcpTargets } from '@/lib/connector-tools'
 import { PrettyLink, LinkifiedText as SharedLinkifiedText, urlSlugTitleLabel } from '@/lib/external-link'
 import { AlertCircle, CheckCircle2 } from '@/lib/icons'
@@ -82,7 +82,7 @@ import {
   type ToolStatus,
   type ToolTitleAction
 } from './fallback-model'
-import { isToolCallPart, summarizeToolRun } from './run-summary'
+import { failedToolCount, isToolCallPart, summarizeToolRun } from './run-summary'
 import { ToolRunTicker } from './run-ticker'
 
 // `true` when a ToolEntry is rendered inside an embedding wrapper that owns
@@ -430,8 +430,9 @@ function ToolEntry({ part }: ToolEntryProps) {
   const isPending = messageRunning && result === undefined && completedAt === undefined
   const inlineDiff = inlineDiffFromResult(toolResultRecord(stablePart))
   const isFileEdit = isFileEditTool(toolName)
-  const defaultOpen = Boolean(inlineDiff) && !hideCodeDiffs
-  const disclosureOpen = useDisclosureOpen(disclosureId, defaultOpen)
+  // Edits rest as one line ("Edited app.py +5 −1"), as Claude Code's do; the
+  // diff is a click away rather than filling the transcript.
+  const disclosureOpen = useDisclosureOpen(disclosureId, false)
   const canDismiss = !isPending && !embedded
   // Only animate entries that mount while their message is actively
   // streaming — historical sessions mount with `messageRunning === false`,
@@ -615,6 +616,7 @@ function ToolEntry({ part }: ToolEntryProps) {
         open && TOOL_EXPANDED_SHELL_CLASS
       )}
       data-conversation-scaffold=""
+      data-edit-row={isFileEdit ? '' : undefined}
       data-file-edit={isFileEdit && open ? '' : undefined}
       data-slot="tool-block"
       data-tool-open={open ? '' : undefined}
@@ -878,6 +880,7 @@ export function splitRunItems(toolNames: readonly string[]): RunItem[] {
 // ticker by default; its toggle can reveal the activity before it settles.
 function ToolRunHeader({
   completedAt,
+  failed,
   live,
   onToggle,
   open,
@@ -885,6 +888,7 @@ function ToolRunHeader({
   summary
 }: {
   completedAt?: number
+  failed: number
   live: boolean
   onToggle?: () => void
   open: boolean
@@ -901,6 +905,11 @@ function ToolRunHeader({
         <FadeText className={cn(SCAFFOLD_LABEL_CLASS, 'truncate')}>
           {live ? <span className="shimmer">{summary}</span> : summary}
         </FadeText>
+        {failed > 0 && (
+          <span className="shrink-0 text-xs text-destructive" data-slot="tool-run-failed">
+            {translateNow('assistant.tool.failedCalls', failed)}
+          </span>
+        )}
       </ScaffoldRow>
     </div>
   )
@@ -910,6 +919,7 @@ interface ToolRunState {
   approvalActivity: boolean
   completedAt?: number
   count: number
+  failed: number
   /** Disclosure id of each row in the run, so the run can tell when one is open. */
   entryIds: readonly string[]
   key: string
@@ -979,6 +989,7 @@ function useToolRun(startIndex: number, endIndex: number): ToolRunState {
             undefined
           ),
           count: tools.length,
+          failed: failedToolCount(tools),
           approvalActivity: tools.length > 0 && tools.every(isApprovalActivity),
           entryIds: tools.map(tool => toolEntryDisclosureId(state.message.id, tool)),
           key: `${state.message.id}:${tools[0]?.toolCallId ?? ''}`,
@@ -1022,7 +1033,7 @@ const ToolRun: FC<PropsWithChildren<{ endIndex: number; startIndex: number }>> =
 }) => {
   const messageRunning = useAuiState(selectMessageRunning)
 
-  const { completedAt, count, entryIds, key, live, startedAt, summary, approvalActivity } = useToolRun(
+  const { completedAt, count, entryIds, failed, key, live, startedAt, summary, approvalActivity } = useToolRun(
     startIndex,
     endIndex
   )
@@ -1060,6 +1071,7 @@ const ToolRun: FC<PropsWithChildren<{ endIndex: number; startIndex: number }>> =
         {count > 1 && !representedByApproval && (
           <ToolRunHeader
             completedAt={completedAt}
+            failed={failed}
             live={live}
             onToggle={() => setToolDisclosureOpen(disclosureId, !expanded)}
             open={expanded}

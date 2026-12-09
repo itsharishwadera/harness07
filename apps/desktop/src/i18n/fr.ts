@@ -5381,7 +5381,17 @@ export const frOverrides = {
         ran: 'Exécuté',
         running: 'Exécution en cours',
         ranCode: 'Code exécuté',
-        runningCode: 'Script en cours'
+        runningCode: 'Script en cours',
+        aCommand: 'une commande',
+        edited: 'Modifié',
+        editing: 'Modification de',
+        updatedSkill: 'Compétence mise à jour :',
+        process: {
+          checked: 'Processus en arrière-plan vérifié',
+          listed: 'Processus en arrière-plan listés',
+          sentInput: 'Entrée envoyée à un processus en arrière-plan',
+          stopped: 'Processus en arrière-plan arrêté'
+        }
       },
       prefixes: {
         browser: 'Navigateur',

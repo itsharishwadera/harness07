@@ -3836,7 +3836,17 @@ export const ruOverrides = {
         ran: 'Выполнено',
         running: 'Выполняется',
         ranCode: 'Код выполнен',
-        runningCode: 'Скриптинг'
+        runningCode: 'Скриптинг',
+        aCommand: 'команду',
+        edited: 'Изменён',
+        editing: 'Изменение',
+        updatedSkill: 'Навык обновлён:',
+        process: {
+          checked: 'Проверен фоновый процесс',
+          listed: 'Получен список фоновых процессов',
+          sentInput: 'Отправлен ввод фоновому процессу',
+          stopped: 'Фоновый процесс остановлен'
+        }
       },
       prefixes: {
         browser: 'Браузер',

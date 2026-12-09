@@ -4666,7 +4666,17 @@ export const zhOverrides = {
         ran: '已运行',
         running: '正在运行',
         ranCode: '已运行代码',
-        runningCode: '正在编写脚本'
+        runningCode: '正在编写脚本',
+        aCommand: '一条命令',
+        edited: '已编辑',
+        editing: '正在编辑',
+        updatedSkill: '已更新技能',
+        process: {
+          checked: '已检查后台进程',
+          listed: '已列出后台进程',
+          sentInput: '已向后台进程发送输入',
+          stopped: '已停止后台进程'
+        }
       },
       prefixes: {
         browser: '浏览器',

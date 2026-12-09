@@ -4336,6 +4336,16 @@ export interface Translations extends NoticeTranslations {
         running: string
         ranCode: string
         runningCode: string
+        aCommand: string
+        edited: string
+        editing: string
+        updatedSkill: string
+        process: {
+          checked: string
+          listed: string
+          sentInput: string
+          stopped: string
+        }
       }
       prefixes: {
         browser: string

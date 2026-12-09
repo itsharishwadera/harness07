@@ -1,5 +1,5 @@
 import { translateNow } from '@/i18n'
-import { summarizeShellCommand } from '@/lib/summarize-command'
+import { shortShellCommand } from '@/lib/summarize-command'
 import { firstStringField } from '@/lib/text'
 import { isTodoToolName } from '@/lib/todos'
 
@@ -22,6 +22,8 @@ import { skillActivityTitle } from './skill-activity'
 export interface ToolCallLike {
   args?: unknown
   completedAt?: number
+  /** The real tool behind a live bridged row whose name is a display label. */
+  innerToolName?: string
   isError?: boolean
   result?: unknown
   toolCallId?: string
@@ -141,8 +143,10 @@ function toolTarget(tool: ToolCallLike): string {
   const args = parseMaybeObject(tool.args)
   const category = toolCategory(tool.toolName)
 
+  // A command is named only when it reads as one short command; Python run
+  // through execute_code is never a shell line, so it is never split as one.
   if (category === 'run') {
-    return summarizeShellCommand(firstStringField(args, ['command', 'code']))
+    return tool.toolName === 'terminal' ? shortShellCommand(firstStringField(args, ['command'])) : ''
   }
 
   // A lone search names what its own row names — the quoted query for
@@ -190,6 +194,11 @@ function clause(category: RunCategory, tools: ToolCallLike[], live: boolean): st
     return `${verb} ${target}`
   }
 
+  // "Ran a command", as Claude Code reads a single step, never "Ran 1 command".
+  if (count === 1 && category === 'run') {
+    return `${verb} a ${copy.noun[0]}`
+  }
+
   return `${verb} ${count} ${copy.noun[count === 1 ? 0 : 1]}`
 }
 
@@ -217,6 +226,10 @@ const BRIDGE_LOOKUPS = new Set(['tool_describe', 'tool_search'])
 
 /** A `tool_call` bridge call reads as the tool it called, when all its calls name one tool. */
 function unwrapped(tool: ToolCallLike): ToolCallLike {
+  if (tool.innerToolName && tool.toolName !== 'tool_call') {
+    return { ...tool, toolName: tool.innerToolName }
+  }
+
   if (tool.toolName !== 'tool_call') {
     return tool
   }
@@ -230,6 +243,11 @@ function unwrapped(tool: ToolCallLike): ToolCallLike {
   }
 
   return { ...tool, args: calls[0]!.arguments ?? calls[0]!.args, toolName: name }
+}
+
+/** Failed calls in a run: shown as a red tag after the summary, not as a clause of it. */
+export function failedToolCount(calls: readonly ToolCallLike[]): number {
+  return calls.filter(toolCallFailed).length
 }
 
 export function summarizeToolRun(calls: readonly ToolCallLike[], live: boolean): string {
@@ -270,12 +288,6 @@ export function summarizeToolRun(calls: readonly ToolCallLike[], live: boolean):
 
     return group ? [clause(category, group, category === liveCategory)] : []
   })
-
-  const failed = tools.filter(toolCallFailed).length
-
-  if (failed) {
-    clauses.push(translateNow('assistant.tool.failedCalls', failed))
-  }
 
   return [...skillClauses, ...clauses].map((text, index) => (index === 0 ? text : lowerFirst(text))).join(', ')
 }

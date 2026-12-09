@@ -192,17 +192,7 @@ export function summarizeShellCommand(raw: string): string {
     return ''
   }
 
-  const segments = splitCompoundCommand(original)
-
-  if (segments.length <= 1) {
-    return cleanSegment(original) || original
-  }
-
-  const core = segments.map(cleanSegment).filter(segment => {
-    const head = headWord(segment)
-
-    return segment && !SILENT_HEADS.has(head) && !isBoundaryEcho(segment)
-  })
+  const core = coreSegments(original)
 
   if (core.length === 0) {
     return original
@@ -213,4 +203,41 @@ export function summarizeShellCommand(raw: string): string {
   }
 
   return `${core[0]} + ${core.length - 1} ${core.length === 2 ? 'command' : 'commands'}`
+}
+
+function coreSegments(original: string): string[] {
+  const segments = splitCompoundCommand(original)
+
+  if (segments.length <= 1) {
+    return [cleanSegment(original) || original]
+  }
+
+  return segments.map(cleanSegment).filter(segment => {
+    const head = headWord(segment)
+
+    return segment && !SILENT_HEADS.has(head) && !isBoundaryEcho(segment)
+  })
+}
+
+const SHORT_COMMAND_MAX = 48
+// Waits, loops and env-prefixed launches say nothing about the step on their own.
+const UNTELLING_COMMAND_RE = /^(?:[A-Za-z_][A-Za-z0-9_]*=|sleep\b|for\b|while\b|if\b|\()/
+
+/**
+ * The command a step row may name, or '' when the row should just say "Ran a
+ * command": a step reads as one plain sentence, so a chain of commands, a
+ * multi-line script or a long line is left to the expanded card.
+ */
+export function shortShellCommand(raw: string): string {
+  const original = (raw ?? '').trim()
+
+  // A JSON payload is a result that leaked into the preview, never a command.
+  if (!original || original.includes('\n') || /^[[{]/.test(original)) {
+    return ''
+  }
+
+  const core = coreSegments(original)
+  const command = core.length === 1 ? core[0]! : ''
+
+  return command.length <= SHORT_COMMAND_MAX && !UNTELLING_COMMAND_RE.test(command) ? command : ''
 }

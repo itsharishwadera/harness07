@@ -387,7 +387,17 @@ export const arAssistant = {
         ran: 'تم التشغيل',
         running: 'جار التشغيل',
         ranCode: 'تم تشغيل الكود',
-        runningCode: 'جار البرمجة'
+        runningCode: 'جار البرمجة',
+        aCommand: 'أمرًا',
+        edited: 'تم تعديل',
+        editing: 'جارٍ تعديل',
+        updatedSkill: 'تم تحديث المهارة',
+        process: {
+          checked: 'تم فحص عملية في الخلفية',
+          listed: 'تم سرد العمليات في الخلفية',
+          sentInput: 'تم إرسال إدخال إلى عملية في الخلفية',
+          stopped: 'تم إيقاف عملية في الخلفية'
+        }
       },
       prefixes: {
         browser: 'المتصفح',

@@ -3,7 +3,7 @@ import { stripAnsi } from '@hermes/shared/ansi'
 import { type ToolTitleKey, translateNow } from '@/i18n'
 import { normalizeExternalUrl } from '@/lib/external-link'
 import { isFileMediaPath, mediaKind } from '@/lib/media'
-import { summarizeShellCommand } from '@/lib/summarize-command'
+import { shortShellCommand } from '@/lib/summarize-command'
 import { capitalize, firstStringField, normalize } from '@/lib/text'
 import { CONNECTION_CARD_KEY, isCardTool, isFileEditTool, isSilentTool } from '@/lib/tool-render-class'
 import { envelopeErrorText, toolResultRecord } from '@/lib/tool-result-metadata'
@@ -310,6 +310,7 @@ const COUNT_FIELD_KEYS = [
 const COUNT_ARRAY_KEYS = ['results', 'items', 'matches', 'files', 'documents', 'sources', 'rows'] as const
 
 const COUNT_EXCLUDED_KEYS = new Set(['duration_s', 'exit_code', 'status_code'])
+const COMMAND_TOOLS = new Set(['execute_code', 'process_manage', 'terminal', 'tool_call'])
 
 const COUNT_NOUN_BY_FIELD: Partial<Record<(typeof COUNT_FIELD_KEYS)[number], string>> = {
   count: '',
@@ -511,7 +512,9 @@ function toolResultCount(
   argsRecord: Record<string, unknown>,
   resultRecord: Record<string, unknown>
 ): CountMetric | null {
-  if (part.result === undefined) {
+  // A command's result has byte and line tallies (`stdout_bytes_total`), not
+  // things it found: counting them put "822 stdout_bytes" on the row.
+  if (part.result === undefined || COMMAND_TOOLS.has(part.toolName)) {
     return null
   }
 
@@ -1361,12 +1364,49 @@ function withoutLeadingAction(value: string, action: string): string {
   return text.slice(0, boundary).toLowerCase() === verb.toLowerCase() ? text.slice(boundary + 1).trimStart() : value
 }
 
+// process_manage actions as one plain sentence, not "Process Manage kill proc_…".
+const PROCESS_TITLE_KEYS: Record<string, 'checked' | 'listed' | 'sentInput' | 'stopped'> = {
+  close: 'stopped',
+  kill: 'stopped',
+  list: 'listed',
+  log: 'checked',
+  poll: 'checked',
+  submit: 'sentInput',
+  wait: 'checked',
+  write: 'sentInput'
+}
+
+function processManageTitle(action: string): string {
+  const key = PROCESS_TITLE_KEYS[action]
+
+  return key ? translateNow(`assistant.tool.actions.process.${key}`) : ''
+}
+
 function dynamicTitle(
   part: ToolPart,
   args: Record<string, unknown>,
   result: Record<string, unknown>,
   fallback: ToolTitleParts
 ): ToolTitleParts {
+  // A reloaded transcript stores a bridged call as `tool_call`; title it as the
+  // one tool it called, the way the live row named it.
+  // A live bridged row carries a display label as its name ("Process Manage  kill
+  // proc_…") and the real tool in innerToolName; title it as that tool.
+  if (part.innerToolName && part.innerToolName !== part.toolName && part.toolName !== 'tool_call') {
+    return dynamicTitle({ ...part, toolName: part.innerToolName }, args, result, fallback)
+  }
+
+  if (part.toolName === 'tool_call') {
+    const calls = Array.isArray(args.calls) ? args.calls.map(parseMaybeObject) : [args]
+    const name = calls[0]?.name
+
+    if (calls.length === 1 && typeof name === 'string' && name && name !== 'tool_call') {
+      const inner = parseMaybeObject(calls[0]!.arguments ?? calls[0]!.args)
+
+      return dynamicTitle({ ...part, args: inner, toolName: name }, inner, result, fallback)
+    }
+  }
+
   const skillTitle = skillActivityTitle(part)
 
   if (skillTitle) {
@@ -1436,23 +1476,66 @@ function dynamicTitle(
       : fallback
   }
 
-  if (part.toolName === 'terminal' || part.toolName === 'execute_code') {
-    const command = shellCommand(args)
+  // A step reads as one plain sentence, as Claude Code's do: "Ran npm test" for
+  // one short command, otherwise "Ran a command". The command itself stays in
+  // the expanded card. Python from execute_code is never split as a shell line;
+  // it is named by its own leading `# …` comment when it has one.
+  if (part.toolName === 'execute_code') {
+    const label = browserExecStepLabel(firstStringField(args, ['code']))
 
-    if (command) {
-      const action =
-        part.toolName === 'execute_code'
-          ? verb(translateNow('assistant.tool.actions.runningCode'), translateNow('assistant.tool.actions.ranCode'))
-          : verb(translateNow('assistant.tool.actions.running'), translateNow('assistant.tool.actions.ran'))
+    if (label) {
+      return { title: label }
+    }
 
-      return titledAction(
+    const action = verb(translateNow('assistant.tool.actions.runningCode'), translateNow('assistant.tool.actions.ranCode'))
+
+    return titledAction(action, action)
+  }
+
+  if (part.toolName === 'terminal' && shellCommand(args)) {
+    const action = verb(translateNow('assistant.tool.actions.running'), translateNow('assistant.tool.actions.ran'))
+    const raw = firstStringField(args, ['command'])
+
+    // Before the command arrives, the row has only the backend's preview of it;
+    // an older backend phrased that as "Running sleep 70 + 2 commands", so both
+    // tenses of the verb are dropped before ours goes on.
+    const preview = withoutLeadingAction(
+      withoutLeadingAction(firstStringField(args, ['context', 'preview']), translateNow('assistant.tool.actions.running')),
+      translateNow('assistant.tool.actions.ran')
+    )
+
+    const command = raw ? shortShellCommand(raw) : shortShellCommand(preview)
+
+    return titledAction(
+      action,
+      translateNow(
+        'assistant.tool.titleTemplates.actionCommand',
         action,
-        translateNow(
-          'assistant.tool.titleTemplates.actionCommand',
-          action,
-          withoutLeadingAction(compactPreview(summarizeShellCommand(command), 160), action)
-        )
+        command || translateNow('assistant.tool.actions.aCommand')
       )
+    )
+  }
+
+  if (part.toolName === 'process_manage') {
+    const title = processManageTitle(firstStringField(args, ['action']))
+
+    if (title) {
+      return { title }
+    }
+  }
+
+  if (part.toolName === 'skill_manage') {
+    const operations = Array.isArray(args.operations) ? args.operations.map(parseMaybeObject) : [args]
+    const name = firstStringField(operations[0] ?? {}, ['name'])
+
+    if (name) {
+      return {
+        title: translateNow(
+          'assistant.tool.titleTemplates.actionTarget',
+          translateNow('assistant.tool.actions.updatedSkill'),
+          name
+        )
+      }
     }
   }
 
@@ -1472,8 +1555,14 @@ function dynamicTitle(
   if (isFileEditTool(part.toolName)) {
     const path = fileEditPath(args, result)
 
+    // "Edited app.py", one muted line like Claude Code's; the diff opens on click.
     if (path) {
-      return { title: fileEditBasename(path) }
+      const action = verb(translateNow('assistant.tool.actions.editing'), translateNow('assistant.tool.actions.edited'))
+
+      return titledAction(
+        action,
+        translateNow('assistant.tool.titleTemplates.actionTarget', action, fileEditBasename(path))
+      )
     }
   }
 

@@ -395,7 +395,17 @@ export const zhHantAssistant = {
         ran: '已執行',
         running: '正在執行',
         ranCode: '已執行程式碼',
-        runningCode: '正在撰寫腳本'
+        runningCode: '正在撰寫腳本',
+        aCommand: '一條命令',
+        edited: '已編輯',
+        editing: '正在編輯',
+        updatedSkill: '已更新技能',
+        process: {
+          checked: '已檢查背景程序',
+          listed: '已列出背景程序',
+          sentInput: '已向背景程序傳送輸入',
+          stopped: '已停止背景程序'
+        }
       },
       prefixes: {
         browser: '瀏覽器',

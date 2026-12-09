@@ -4857,7 +4857,17 @@ export const en: Translations = {
         ran: 'Ran',
         running: 'Running',
         ranCode: 'Ran code',
-        runningCode: 'Scripting'
+        runningCode: 'Scripting',
+        aCommand: 'a command',
+        edited: 'Edited',
+        editing: 'Editing',
+        updatedSkill: 'Updated skill',
+        process: {
+          checked: 'Checked a background process',
+          listed: 'Listed background processes',
+          sentInput: 'Sent input to a background process',
+          stopped: 'Stopped a background process'
+        }
       },
       prefixes: {
         browser: 'Browser',

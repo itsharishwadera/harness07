@@ -3636,7 +3636,17 @@ export const jaOverrides = {
         ran: '実行完了',
         running: '実行中',
         ranCode: 'コード実行完了',
-        runningCode: 'スクリプト作成中'
+        runningCode: 'スクリプト作成中',
+        aCommand: 'コマンド',
+        edited: '編集済み',
+        editing: '編集中',
+        updatedSkill: 'スキルを更新:',
+        process: {
+          checked: 'バックグラウンドプロセスを確認しました',
+          listed: 'バックグラウンドプロセスを一覧表示しました',
+          sentInput: 'バックグラウンドプロセスに入力を送信しました',
+          stopped: 'バックグラウンドプロセスを停止しました'
+        }
       },
       prefixes: {
         browser: 'ブラウザー',

@@ -282,7 +282,7 @@ describe('buildToolView file edit diffs', () => {
       patchDiff
     )
 
-    expect(view.title).toBe('demo.ts')
+    expect(view.title).toBe('Edited demo.ts')
     expect(view.subtitle).toBe('src/demo.ts')
     expect(view.detail).toBe('')
     expect(view.inlineDiff).toBe(patchDiff)
@@ -298,7 +298,7 @@ describe('buildToolView file edit diffs', () => {
       ''
     )
 
-    expect(view.title).toBe('demo.ts')
+    expect(view.title).toBe('Editing demo.ts')
     expect(view.subtitle).toBe('src/demo.ts')
     expect(view.detail).toBe('')
   })
@@ -392,19 +392,19 @@ describe('buildToolView title actions', () => {
       ],
       [
         'which node pnpm corepack; node -v; echo "---"; corepack --version 2>&1; echo "---pnpm via corepack---"; pnpm --version 2>&1 | tail -5',
-        'Ran which node pnpm corepack + 3 commands'
+        'Ran a command'
       ],
       [
         'echo "--- proto pnpm direct ---"; ~/.proto/tools/node/24.11.0/bin/pnpm --version 2>&1 | tail -3; echo "--- proto node ---"; ls ~/.proto/tools/node/ 2>&1; echo "--- corepack cache ---"; ls ~/.cache/node/corepack/v1/pnpm/ 2>&1',
-        'Ran ~/.proto/tools/node/24.11.0/bin/pnpm --version + 2 commands'
+        'Ran a command'
       ],
       [
         'cd /Users/brooklyn/www/bb-rainbows && COREPACK_ENABLE_DOWNLOAD_PROMPT=0 corepack pnpm@10.20.0 --version 2>&1 | tail -3',
-        'Ran COREPACK_ENABLE_DOWNLOAD_PROMPT=0 corepack pnpm@10.20.0 --version'
+        'Ran a command'
       ],
       [
         'cd /Users/brooklyn/www/bb-rainbows && COREPACK_ENABLE_DOWNLOAD_PROMPT=0 corepack use pnpm@10.20.0 2>&1 | tail -10; echo "exit=$?"',
-        'Ran COREPACK_ENABLE_DOWNLOAD_PROMPT=0 corepack use pnpm@10.20.0'
+        'Ran a command'
       ]
     ] as const
 
@@ -453,7 +453,7 @@ describe('buildToolView title actions', () => {
       ''
     )
 
-    expect(view.title).toBe('Ran sleep 70 + 2 commands')
+    expect(view.title).toBe('Ran a command')
     expect(view.terminalCommand).toBe(command)
     expect(view.detail).toBe('')
   })

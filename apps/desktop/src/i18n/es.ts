@@ -5357,7 +5357,17 @@ export const esOverrides = {
         ran: 'Ejecutó',
         running: 'Ejecutando',
         ranCode: 'Ejecutó código',
-        runningCode: 'Ejecutando código'
+        runningCode: 'Ejecutando código',
+        aCommand: 'un comando',
+        edited: 'Editado',
+        editing: 'Editando',
+        updatedSkill: 'Habilidad actualizada:',
+        process: {
+          checked: 'Proceso en segundo plano revisado',
+          listed: 'Procesos en segundo plano listados',
+          sentInput: 'Entrada enviada a un proceso en segundo plano',
+          stopped: 'Proceso en segundo plano detenido'
+        }
       },
       prefixes: {
         browser: 'Navegador',

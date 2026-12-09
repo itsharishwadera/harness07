@@ -38,19 +38,19 @@ describe('summarizeToolRun', () => {
     const todo = () => tool('todo', { todos: [] }, { todos: [] })
 
     expect(settled([todo(), ran('a'), todo(), ran('b'), todo()])).toBe('Ran 2 commands, updated todos')
-    expect(running([ran('a'), todo()])).toBe('Ran 1 command, updating todos')
+    expect(running([ran('a'), todo()])).toBe('Ran a command, updating todos')
   })
 
   it('reads bridged calls as the tool they called and leaves tool lookups out', () => {
     const lookup = tool('tool_describe', { names: ['todo_list'] }, {})
     const bridged = tool('tool_call', { calls: [{ arguments: { todos: [] }, name: 'todo_list' }] }, {})
 
-    expect(settled([lookup, bridged, ran('a'), bridged])).toBe('Ran 1 command, updated todos')
+    expect(settled([lookup, bridged, ran('a'), bridged])).toBe('Ran a command, updated todos')
     expect(settled([lookup])).toBe('Used 1 tool')
   })
 
   it('counts commands rather than naming them once they have run', () => {
-    expect(settled([ran('git status')])).toBe('Ran 1 command')
+    expect(settled([ran('git status')])).toBe('Ran a command')
     expect(settled([read('status.ts'), ran('a'), ran('b'), ran('c'), ran('d'), ran('e')])).toBe(
       'Explored status.ts, ran 5 commands'
     )

@@ -51,12 +51,12 @@ it('keeps edit counts without code in either display mode and restores disclosur
       </ThreadRuntime>
     )
 
-    await waitFor(() => expect(container.querySelector('[data-tool-row][data-file-edit]')).not.toBeNull())
+    await waitFor(() => expect(container.querySelector('[data-tool-row][data-edit-row]')).not.toBeNull())
     const row = container.querySelector('[data-tool-row]')!
-    // An explicitly open historical row must not override the preference.
-    const toggle = row.querySelector('button[aria-expanded]')!
-    fireEvent.click(toggle)
-    fireEvent.click(toggle)
+    // Edits rest closed. An explicitly opened historical row must not override the preference.
+    expect(row.hasAttribute('data-tool-open')).toBe(false)
+    fireEvent.click(row.querySelector('button[aria-expanded]')!)
+    await waitFor(() => expect(row.hasAttribute('data-tool-open')).toBe(true))
 
     for (const mode of ['product', 'technical'] as const) {
       act(() => {
