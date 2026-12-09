@@ -422,6 +422,20 @@ def _after_complete_turn(sid: str, session: dict, st: _TurnRun, raw: Any) -> Non
             logger.warning("voice TTS dispatch failed: %s", e)
 
 
+def _start_next_message_suggestion(sid: str, session: dict, st: _TurnRun, user_text: Any, raw: Any) -> None:
+    """Composer ghost text for the turn that just completed: one aux call on a background thread,
+    bound to the session's profile so its route, key and config are that profile's."""
+    from agent.next_message_suggestion import start_next_message_suggestion
+    main_runtime = {k: getattr(st.agent, k, None)
+                    for k in ("model", "provider", "base_url", "api_key", "api_mode", "session_id")}
+    try:
+        with _session_profile_runtime_scope(session):
+            start_next_message_suggestion(
+                user_text, raw, main_runtime, lambda text: _emit("session.suggestion", sid, {"text": text}))
+    except Exception as exc:
+        _hook_failure("next-message suggestion", exc)
+
+
 def _dispatch_followup_turn(rid, sid: str, session: dict, prompt: Any, what: str, *,
                             on_done=None, on_error=None) -> None:
     """Chain one follow-up turn (caller set ``running``); on failure run ``on_error``, log,
@@ -1224,6 +1238,9 @@ def _run_prompt_submit(
             goal_followup = _goal_followup_after_turn(sid, session, st.result, status, raw)
             if status == "complete":
                 _after_complete_turn(sid, session, st, raw)
+                # A turn the agent chains itself (/goal) or one the user never saw asks for no reply.
+                if goal_followup is None and display_kind != "hidden":
+                    _start_next_message_suggestion(sid, session, st, text, raw)
             # Goal judge + loop tick evaluation mutate persisted state AFTER message.complete: publish the
             # structured control snapshot now so the Desktop card never paints the pre-judge turn count.
             _publish_session_control_snapshot(sid, session, only_if_present=True)

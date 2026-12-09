@@ -366,6 +366,16 @@ class SessionTitlePayload(Payload):
 event("session.title", SessionTitlePayload, doc="Auto-titling renamed the session (``session_id`` is the stored key).")
 
 
+class SessionSuggestionPayload(Payload):
+    """``prompt_turn._start_next_message_suggestion`` after a completed turn."""
+
+    text: str
+
+
+event("session.suggestion", SessionSuggestionPayload,
+      doc="A guess at the user's next message after a completed turn, for the composer's ghost text.")
+
+
 class ReactionPayload(Payload):
     """``agent_callbacks`` reaction_callback."""
 

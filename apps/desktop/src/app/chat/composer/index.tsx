@@ -35,6 +35,7 @@ import { POPOUT_WIDTH_REM } from '@/store/composer-popout'
 import { parkQueuedPrompts } from '@/store/composer-queue'
 import { $hudMode } from '@/store/hud'
 import { $showsAdvancedChrome } from '@/store/interface-mode'
+import { sessionSuggestion } from '@/store/next-suggestion'
 import { $chatOnboardingSolo } from '@/store/onboarding-intro'
 import { useReplyPaused } from '@/store/paused-replies'
 import { sessionBlockingPrompt } from '@/store/prompts'
@@ -211,6 +212,9 @@ export function ChatBar({
   const scope = useComposerScope()
   const attachments = useStore(scope.attachments.$attachments)
   const compacting = useStore(useMemo(() => sessionCompacting(sessionId ?? null), [sessionId]))
+  // Claude Code's ghost text: the backend's guess at the next message, shown in
+  // the empty box between turns and taken with Tab.
+  const nextSuggestion = useStore(useMemo(() => sessionSuggestion(sessionId ?? null), [sessionId]))
   const surfaceId = useComposerSurfaceId()
   const scrollSessionId = sessionId ?? surfaceId
 
@@ -936,6 +940,25 @@ export function ChatBar({
       }
     }
 
+    // Tab in an empty box takes the suggested next message (the ghost text).
+    if (
+      event.key === 'Tab' &&
+      nextSuggestion &&
+      !busy &&
+      !trigger &&
+      !event.shiftKey &&
+      !event.altKey &&
+      !event.ctrlKey &&
+      !event.metaKey &&
+      !liveComposerDraft(editorRef.current, draftRef.current).trim()
+    ) {
+      event.preventDefault()
+      triggerKeyConsumedRef.current = true
+      loadIntoComposer(nextSuggestion, scope.attachments.$attachments.get())
+
+      return
+    }
+
     // ArrowUp/ArrowDown navigate, in priority order: the queue (edit entries in
     // place) then sent-message history. The history ring is derived from live
     // session messages each press — single source of truth, no mirror.
@@ -1234,8 +1257,11 @@ export function ChatBar({
           hudNativeDrag && '[-webkit-app-region:no-drag]'
         )}
         contentEditable={!inputDisabled}
-        data-placeholder={busy ? t.composer.placeholderQueue(formatCombo(QUEUE_COMBO).replace('↵', 'Enter')) : placeholder}
+        data-placeholder={
+          busy ? t.composer.placeholderQueue(formatCombo(QUEUE_COMBO).replace('↵', 'Enter')) : nextSuggestion || placeholder
+        }
         data-slot={RICH_INPUT_SLOT}
+        data-suggestion={!busy && nextSuggestion ? '' : undefined}
         dir={textDirection}
         onBeforeInput={handleEditorBeforeInput}
         onBlur={() => {

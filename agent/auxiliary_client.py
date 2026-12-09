@@ -841,7 +841,7 @@ _API_KEY_PROVIDER_AUX_MODELS_FALLBACK: dict[str, str] = {
 _API_KEY_PROVIDER_AUX_MODELS: dict[str, str] = _API_KEY_PROVIDER_AUX_MODELS_FALLBACK
 
 # Tasks that may opt into ``auxiliary.<task>.prefer_fast_model``.
-_FAST_MODEL_TASKS: frozenset = frozenset({"title_generation"})
+_FAST_MODEL_TASKS: frozenset = frozenset({"title_generation", "next_message_suggestion"})
 
 
 def _task_prefers_fast_model(task: Optional[str]) -> bool:

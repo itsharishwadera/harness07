@@ -1654,6 +1654,14 @@ No background `auto-title` thread starts and no automatic title-model request is
 explicit repair command `hermes sessions retitle-skills` still calls the model. `enabled: false`
 still disables both stages.
 
+After each completed turn, Hermes Desktop shows a suggested next message as faint text in
+the empty composer (press <kbd>Tab</kbd> to take it). It comes from one short call to the
+`auxiliary.next_message_suggestion` task, separate from the conversation, so it never
+changes what the main model sees or its prompt cache. `prefer_fast_model: true` (the default)
+sends that call to the main provider's fast tier rather than the main model; pin
+`provider`/`model` to route it elsewhere, or set `auxiliary.next_message_suggestion.enabled:
+false` to stop the calls and the suggestions.
+
 On a `custom` main provider (llama.cpp, Ollama, vLLM, LM Studio and other self-hosted
 OpenAI-compatible servers) the title model call is sent **after** the turn's reply has
 arrived, not concurrently with it, unless `auxiliary.title_generation` is pinned to another

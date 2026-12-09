@@ -6153,6 +6153,10 @@ export interface SessionTitlePayload {
   session_id: string
   title: string
 }
+/** ``prompt_turn._start_next_message_suggestion`` after a completed turn. */
+export interface SessionSuggestionPayload {
+  text: string
+}
 /** ``agent_callbacks`` reaction_callback. */
 export interface ReactionPayload {
   kind: string
@@ -7558,6 +7562,8 @@ export interface BackendGatewayEventMap {
   'session.reclaimed': SessionReclaimedPayload
   /** Deferred resume hydration progress. */
   'session.resume_progress': SessionResumeProgressPayload
+  /** A guess at the user's next message after a completed turn, for the composer's ghost text. */
+  'session.suggestion': SessionSuggestionPayload
   /** Auto-titling renamed the session (``session_id`` is the stored key). */
   'session.title': SessionTitlePayload
   /** Mid-turn usage tick; message.complete carries the authoritative final usage. */
@@ -7668,6 +7674,7 @@ export const GATEWAY_EVENT_TYPES = [
   'session.info',
   'session.reclaimed',
   'session.resume_progress',
+  'session.suggestion',
   'session.title',
   'session.usage',
   'sessions.changed',

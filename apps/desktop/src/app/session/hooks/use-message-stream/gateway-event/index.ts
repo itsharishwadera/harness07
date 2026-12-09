@@ -10,6 +10,7 @@ import {
 } from '@/lib/gateway-events'
 import { reconcileSessionCompacting } from '@/store/compaction'
 import { $gateway, activeGatewayConnectionId } from '@/store/gateway'
+import { clearSessionSuggestion } from '@/store/next-suggestion'
 import { $activeGatewayProfile, normalizeProfileKey } from '@/store/profile'
 import { replayPendingApproval } from '@/store/prompts'
 import { setSessionProviderWait } from '@/store/provider-wait'
@@ -284,6 +285,12 @@ export function useGatewayEventHandler(deps: GatewayEventDeps) {
 
       if (sessionId && DRAFT_SUPERSEDING_EVENT_TYPES.has(event.type)) {
         setSessionDraftingTool(sessionId, '')
+      }
+
+      // A new turn (the user's send, a queued prompt, an automatic follow-up)
+      // makes the last turn's next-message suggestion stale.
+      if (sessionId && event.type === 'message.start') {
+        clearSessionSuggestion(sessionId)
       }
 
       if (sessionId && PROVIDER_WAIT_SUPERSEDING_EVENT_TYPES.has(event.type)) {

@@ -770,6 +770,10 @@ DEFAULT_CONFIG = {
             "reasoning_effort": "",
             "language": "",
         },
+        # Composer ghost text after each completed turn (agent/next_message_suggestion.py): one short
+        # JSON call, thinking off. prefer_fast_model routes "auto" to the provider's fast tier, so a
+        # suggestion per turn does not bill the main model. enabled=false stops the calls.
+        "next_message_suggestion": {"enabled": True, "prefer_fast_model": True, **_aux(20)},
         "memory_query_rewrite": _aux(8, reasoning_effort=False),
         "tts_audio_tags": _aux(30),
         "voice_chat": {**_aux(120), "reasoning_effort": "none"},  # agent/voice_turn_route.py; off = lowest valid

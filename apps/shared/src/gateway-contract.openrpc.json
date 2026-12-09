@@ -41441,6 +41441,21 @@
         "title": "SessionStatusResult",
         "type": "object"
       },
+      "SessionSuggestionPayload": {
+        "additionalProperties": false,
+        "description": "``prompt_turn._start_next_message_suggestion`` after a completed turn.",
+        "properties": {
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "SessionSuggestionPayload",
+        "type": "object"
+      },
       "SessionTitleParams": {
         "additionalProperties": false,
         "properties": {
@@ -52857,6 +52872,18 @@
           "name": "payload",
           "schema": {
             "$ref": "#/components/schemas/SessionResumeProgressPayload"
+          }
+        }
+      ]
+    },
+    {
+      "name": "session.suggestion",
+      "summary": "A guess at the user's next message after a completed turn, for the composer's ghost text.",
+      "params": [
+        {
+          "name": "payload",
+          "schema": {
+            "$ref": "#/components/schemas/SessionSuggestionPayload"
           }
         }
       ]

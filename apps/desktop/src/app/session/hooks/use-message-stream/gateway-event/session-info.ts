@@ -6,6 +6,7 @@ import { modelOptionsQueryKey } from '@/lib/model-options'
 import { reconcileApprovalModeForProfile } from '@/store/approval-mode'
 import { clearSettledClarifyRequest } from '@/store/clarify'
 import { reconcileSessionCompacting } from '@/store/compaction'
+import { setSessionSuggestion } from '@/store/next-suggestion'
 import { requestDesktopOnboardingForCredentialWarning } from '@/store/onboarding'
 import { pendingSnapshotFence, reconcilePendingSubmissions } from '@/store/pending-submissions'
 import { followActiveSessionCwd } from '@/store/projects'
@@ -168,7 +169,7 @@ function reconcileSessionInfoPreferences(payload: GatewayEventContext['payload']
   }
 }
 
-/** session.info / session.usage / session.title. */
+/** session.info / session.usage / session.suggestion / session.title. */
 export function handleSessionInfoEvent(ctx: GatewayEventContext): boolean {
   const { deps, event, payload, sessionId, explicitSid, isActiveEvent, occurredAt, fromActiveSource } = ctx
 
@@ -555,6 +556,18 @@ export function handleSessionInfoEvent(ctx: GatewayEventContext): boolean {
       if (isActiveEvent) {
         setCurrentUsage(current => mergeUsage(current, usage))
       }
+    }
+
+    return true
+  }
+
+  if (event.type === 'session.suggestion') {
+    // Arrives a moment after message.complete. If the user already sent the
+    // next message, that turn's start made it stale: drop it.
+    const text = typeof payload?.text === 'string' ? payload.text : ''
+
+    if (sessionId && text && !sessionStateByRuntimeIdRef.current.get(sessionId)?.busy) {
+      setSessionSuggestion(sessionId, text)
     }
 
     return true
