@@ -5358,6 +5358,7 @@ export const frOverrides = {
         unavailable: 'Résultat du skill indisponible'
       },
       outputAlt: "Sortie de l'outil",
+      openFileInPanel: 'Ouvrir le fichier',
       rawResponse: 'Réponse brute',
       copyActivity: "Copier l'activité",
       recoveredOne: 'Récupéré après 1 étape échouée',

@@ -365,6 +365,7 @@ export const arAssistant = {
         unavailable: 'نتيجة المهارة غير متاحة'
       },
       outputAlt: 'إخراج الأداة',
+      openFileInPanel: 'فتح الملف',
       rawResponse: 'الرد الخام',
       copyActivity: 'نسخ النشاط',
       recoveredOne: 'تم الاسترداد',

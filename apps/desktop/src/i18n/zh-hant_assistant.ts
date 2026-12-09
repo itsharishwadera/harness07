@@ -372,6 +372,7 @@ export const zhHantAssistant = {
         unavailable: '技能結果無法使用'
       },
       outputAlt: '工具輸出',
+      openFileInPanel: '開啟檔案',
       rawResponse: '原始回應',
       copyActivity: '複製活動',
       recoveredOne: '在 1 個失敗步驟後已復原',

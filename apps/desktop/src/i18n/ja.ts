@@ -3613,6 +3613,7 @@ export const jaOverrides = {
         unavailable: 'スキルの結果を取得できません'
       },
       outputAlt: 'ツール出力',
+      openFileInPanel: 'ファイルを開く',
       rawResponse: '生の応答',
       copyActivity: 'アクティビティをコピー',
       recoveredOne: '1 つの失敗したステップの後に回復しました',

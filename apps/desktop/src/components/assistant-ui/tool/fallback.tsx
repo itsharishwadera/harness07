@@ -46,6 +46,7 @@ import { translateNow, useI18n } from '@/i18n'
 import { connectorCalls, mcpTargets } from '@/lib/connector-tools'
 import { PrettyLink, LinkifiedText as SharedLinkifiedText, urlSlugTitleLabel } from '@/lib/external-link'
 import { AlertCircle, CheckCircle2 } from '@/lib/icons'
+import { openPathInPreview, sessionPathBases } from '@/lib/path-links'
 import { toolResultRecord } from '@/lib/tool-result-metadata'
 import { useEnterAnimation } from '@/lib/use-enter-animation'
 import { cn } from '@/lib/utils'
@@ -596,6 +597,47 @@ function ToolEntry({ part }: ToolEntryProps) {
     </Button>
   ) : undefined
 
+  // Claude Code's edit rows open the file in the side panel. The row's own
+  // click keeps toggling the inline diff, so the panel open is a sibling
+  // action rather than a nested button.
+  const editedPath = isFileEdit && !isPending && view.status !== 'error' ? view.subtitle : undefined
+
+  const openFileAction = editedPath ? (
+    <Button
+      aria-label={copy.openFileInPanel}
+      className={cn(
+        'size-5 rounded-md text-(--ui-text-tertiary) transition-opacity hover:text-(--ui-text-primary) hover:opacity-100',
+        open
+          ? 'opacity-80'
+          : 'opacity-0 group-hover/disclosure-row:opacity-80 group-focus-within/disclosure-row:opacity-80'
+      )}
+      data-slot="tool-open-file"
+      onClick={event => {
+        event.stopPropagation()
+        void openPathInPreview(
+          editedPath,
+          sessionPathBases($sessionCwd.get(), $sessionMessages.get()),
+          t.preview.unavailable
+        )
+      }}
+      size="icon-xs"
+      type="button"
+      variant="ghost"
+    >
+      <Codicon name="go-to-file" size="0.75rem" />
+    </Button>
+  ) : undefined
+
+  const rowAction =
+    openFileAction && dismissAction ? (
+      <span className="flex items-center gap-0.5">
+        {openFileAction}
+        {dismissAction}
+      </span>
+    ) : (
+      (openFileAction ?? dismissAction)
+    )
+
   if (dismissed) {
     return null
   }
@@ -625,7 +667,7 @@ function ToolEntry({ part }: ToolEntryProps) {
     >
       <div className={cn(open && 'border-b border-(--ui-stroke-tertiary) px-2 py-1.5')}>
         <DisclosureRow
-          action={dismissAction}
+          action={rowAction}
           onToggle={
             hasExpandableContent
               ? () => {

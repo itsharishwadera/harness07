@@ -5,10 +5,9 @@ import { useSessionView } from '@/app/chat/session-view'
 import { Tip } from '@/components/ui/tooltip'
 import { useI18n } from '@/i18n'
 import { displayPath } from '@/lib/display-path'
-import { normalizeOrLocalPreviewTarget } from '@/lib/local-preview'
+import { openPathInPreview } from '@/lib/path-links'
 import { useLocalImage } from '@/lib/use-local-image'
-import { notifyError } from '@/store/notifications'
-import { openPreview, renderedHtmlTarget } from '@/store/preview'
+import { renderedHtmlTarget } from '@/store/preview'
 
 import { deriveOutputFiles, type OutputFile } from './output-files'
 
@@ -45,19 +44,7 @@ const TypeBadge: FC<{ badge: string }> = ({ badge }) => (
 const OutputTile: FC<{ cwd: string; file: OutputFile }> = ({ cwd, file }) => {
   const { t } = useI18n()
 
-  const open = async () => {
-    try {
-      const target = await normalizeOrLocalPreviewTarget(file.path, cwd || undefined)
-
-      if (!target) {
-        throw new Error(`Could not open ${file.path}`)
-      }
-
-      openPreview(renderedHtmlTarget(target))
-    } catch (error) {
-      notifyError(error, t.preview.unavailable)
-    }
-  }
+  const open = () => openPathInPreview(file.path, cwd, t.preview.unavailable, renderedHtmlTarget)
 
   return (
     <Tip label={displayPath(file.path)}>

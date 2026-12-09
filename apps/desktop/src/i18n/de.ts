@@ -5349,6 +5349,7 @@ export const deOverrides = {
         unavailable: 'Skill-Ergebnis nicht verfügbar'
       },
       outputAlt: 'Tool-Ausgabe',
+      openFileInPanel: 'Datei öffnen',
       rawResponse: 'Rohantwort',
       copyActivity: 'Aktivität kopieren',
       recoveredOne: 'Nach 1 fehlgeschlagenem Schritt wiederhergestellt',

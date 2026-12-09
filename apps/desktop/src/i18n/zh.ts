@@ -4643,6 +4643,7 @@ export const zhOverrides = {
         unavailable: '技能结果不可用'
       },
       outputAlt: '工具输出',
+      openFileInPanel: '打开文件',
       rawResponse: '原始响应',
       copyActivity: '复制活动',
       recoveredOne: '在 1 个失败步骤后已恢复',

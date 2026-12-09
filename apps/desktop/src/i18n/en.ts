@@ -4834,6 +4834,7 @@ export const en: Translations = {
         unavailable: 'Skill result unavailable'
       },
       outputAlt: 'Tool output',
+      openFileInPanel: 'Open file',
       rawResponse: 'Raw response',
       copyActivity: 'Copy activity',
       recoveredOne: 'Recovered after 1 failed step',

@@ -4311,6 +4311,7 @@ export interface Translations extends NoticeTranslations {
         unavailable: string
       }
       outputAlt: string
+      openFileInPanel: string
       rawResponse: string
       copyActivity: string
       recoveredOne: string

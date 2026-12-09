@@ -3812,6 +3812,7 @@ export const ruOverrides = {
         unavailable: 'Результат работы со скиллом недоступен'
       },
       outputAlt: 'Вывод инструмента',
+      openFileInPanel: 'Открыть файл',
       rawResponse: 'Сырой ответ',
       copyActivity: 'Копировать активность',
       recoveredOne: 'Восстановлено после 1 неудачного шага',
