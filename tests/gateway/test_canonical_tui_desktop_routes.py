@@ -29,6 +29,10 @@ def test_message_react_writes_the_owned_transcript_row(tmp_path):
     assert probe(tmp_path, 'react')['reacted']
 
 
+def test_message_chapter_pins_the_owned_transcript_row(tmp_path):
+    assert probe(tmp_path, 'chapter')['pinned']
+
+
 def test_session_control_buttons_run_the_typed_command_handlers(tmp_path):
     assert probe(tmp_path, 'control')['controlled']
 

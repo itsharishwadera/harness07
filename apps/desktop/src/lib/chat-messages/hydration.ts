@@ -329,6 +329,12 @@ function messageReactions(metadata: SessionMessage['display_metadata']): Message
   )
 }
 
+function messageChapter(metadata: SessionMessage['display_metadata']): string | undefined {
+  const chapter = parseDisplayMetadata(metadata)?.chapter
+
+  return typeof chapter === 'string' && chapter.trim() ? chapter : undefined
+}
+
 // Only parse producer-owned boundaries, never render the model's task preamble.
 // Older backends can persist an unwrapped result rather than an envelope.
 function asyncResultBody(content: string): string | undefined {
@@ -763,6 +769,7 @@ export function toChatMessages(messages: SessionMessage[]): ChatMessage[] {
     }
 
     const reactions = messageReactions(message.display_metadata)
+    const chapter = messageChapter(message.display_metadata)
 
     const contentRefused = contentRefusedField(message)
 
@@ -784,6 +791,7 @@ export function toChatMessages(messages: SessionMessage[]): ChatMessage[] {
       ...promptSubmission(message),
       ...(pendingAbsorbedRows > 0 ? { serverRowSpan: pendingAbsorbedRows + 1 } : {}),
       ...(reactions.length ? { reactions } : {}),
+      ...(chapter ? { chapter } : {}),
       ...(message.role === 'assistant' && messageInterrupted(message.display_metadata) ? { interrupted: true } : {}),
       ...(extractedAttachmentRefs ? { attachmentRefs: extractedAttachmentRefs } : {}),
       ...contentRefused

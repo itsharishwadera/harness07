@@ -860,6 +860,46 @@ def test_set_reaction_on_a_foreign_row_is_typed_none_and_writes_nothing(backend,
     assert repo.set_reaction(SESSION, ids[0], "👀", author="agent") is None
 
 
+def _chapters(repo) -> list:
+    return [(r.display_metadata or {}).get("chapter") for r in repo.read_transcript(SESSION, TranscriptRead(view=TranscriptView.ALL))]
+
+
+def test_set_chapter_pins_replaces_and_unpins_without_touching_the_transcript(backend, scope_a):
+    repo = backend.open(scope_a).messages
+    ids = seed_turns(repo, turns=2)
+    repo.set_reaction(SESSION, ids[1], "👍", author="user")
+    before = repo.read_transcript(SESSION, TranscriptRead(view=TranscriptView.ALL))
+    totals_before = totals(backend, scope_a, SESSION)
+    # CONTRACT: pinning a visible row is True and its display metadata carries the title.
+    assert repo.set_chapter(SESSION, ids[1], "Setup") is True
+    assert repo.set_chapter(SESSION, ids[3], "Results") is True
+    assert _chapters(repo) == [None, "Setup", None, "Results"]
+    # CONTRACT: a new title replaces the old one; None unpins; unpinning an unpinned row is a True no-op.
+    assert repo.set_chapter(SESSION, ids[1], "Getting set up") is True
+    assert repo.set_chapter(SESSION, ids[3], None) is True
+    assert repo.set_chapter(SESSION, ids[3], None) is True
+    assert _chapters(repo) == [None, "Getting set up", None, None]
+    # CONTRACT (agent/AGENTS.md cache invariant): pinning adds no row, edits no content, role, timestamp or
+    # visibility, moves no counter, and keeps the row's reactions.
+    after = repo.read_transcript(SESSION, TranscriptRead(view=TranscriptView.ALL))
+    assert [replace(r, display_metadata=None) for r in after] == [replace(r, display_metadata=None) for r in before]
+    assert [x["emoji"] for x in after[1].display_metadata["reactions"]] == ["👍"]
+    assert totals(backend, scope_a, SESSION) == totals_before
+
+
+def test_set_chapter_on_a_foreign_or_rewound_row_is_false_and_writes_nothing(backend, scope_a):
+    repo = backend.open(scope_a).messages
+    ids = seed_turns(repo, turns=1)
+    other = repo.append(OTHER_SESSION, msg("elsewhere", i=9))
+    # CONTRACT: another session's row and an unknown id are not this session's to pin.
+    assert repo.set_chapter(SESSION, other, "Nope") is False
+    assert repo.set_chapter(SESSION, MessageId(max(int(other), *map(int, ids)) + 1000), "Nope") is False
+    assert [(r.display_metadata or {}).get("chapter") for r in repo.read_transcript(OTHER_SESSION, TranscriptRead(view=TranscriptView.ALL))] == [None]
+    # CONTRACT: a rewound row is off screen, so it cannot be pinned either.
+    rewind_from(repo, SESSION, ids[0])
+    assert repo.set_chapter(SESSION, ids[1], "Gone") is False
+
+
 def test_set_reaction_stores_the_author_as_given(backend, scope_a):
     repo = backend.open(scope_a).messages
     ids = seed_turns(repo, turns=1)

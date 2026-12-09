@@ -168,6 +168,8 @@ _CONTENT_JSON_PREFIX = "\x00json:"
 
 
 REACTIONS_METADATA_KEY = "reactions"
+# A reply the user pinned as a chapter of the transcript: its title, display-only like reactions.
+CHAPTER_METADATA_KEY = "chapter"
 
 
 _CONVERSATION_ROW_COLUMNS = (

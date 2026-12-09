@@ -51,6 +51,8 @@ const COMPARED_FIELDS = [
   // reads $messages), so a started queued turn must reach it.
   'queuedTurnStarted',
   'reactions',
+  // Pinned-as-chapter title — paints the chapter marker and the Chapters list.
+  'chapter',
   'timestamp',
   'completedAt',
   // Turn wall-clock duration — stamps the visible "⏱ 38s" badge, so a change
@@ -201,6 +203,7 @@ export function chatMessagesEquivalent(a: ChatMessage, b: ChatMessage): boolean 
     a.branchGroupId !== b.branchGroupId ||
     a.timestamp !== b.timestamp ||
     a.completedAt !== b.completedAt ||
+    a.chapter !== b.chapter ||
     flagsDiffer(a, b) ||
     !chatReactionsEquivalent(a.reactions, b.reactions)
   ) {

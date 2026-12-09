@@ -1050,6 +1050,10 @@ class MessageRepository(Protocol):
         """Set, replace or clear (same emoji again, or ``None``) ``author``'s one reaction on a row the session's display resume shows, and return the row's reactions after the write; ``None`` for any other row, with nothing written."""
         ...
 
+    def set_chapter(self, session_id: SessionId, message_id: MessageId, title: Optional[str]) -> bool:
+        """Pin (``title``) or unpin (``None``) a row the session's display resume shows as a chapter of the transcript: its display metadata carries ``chapter``, nothing else about the row changes. False for any other row, with nothing written."""
+        ...
+
     def take_unseen_reactions(self, session_id: SessionId, *, author: str = "user") -> tuple[UnseenReaction, ...]:
         """Return ``author``'s not yet announced reactions on the active and compaction-archived rows of the session's resume lineage, in row order, and mark them seen in the same transaction."""
         ...

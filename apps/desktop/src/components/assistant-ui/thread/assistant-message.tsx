@@ -25,6 +25,7 @@ import { SETTINGS_ROUTE } from '@/app/routes'
 import { useBillingApi } from '@/app/settings/billing/api'
 import { dispatchedTo } from '@/components/assistant-ui/thread/agent-delivery'
 import { ChangedFilesCard } from '@/components/assistant-ui/thread/changed-files-card'
+import { ChapterMarker, PinChapterButton } from '@/components/assistant-ui/thread/chapter-pin'
 import {
   contentHasVisibleText,
   messageContentText,
@@ -323,6 +324,7 @@ const AssistantMessageBody: FC<AssistantMessageProps & { collapsedNotice?: null 
     >
       {collapsedNotice ?? (
         <>
+          <ChapterMarker />
           <div
             className="wrap-anywhere min-w-0 max-w-full overflow-hidden text-pretty text-[length:var(--conversation-text-font-size)] leading-(--dt-line-height) text-foreground"
             data-slot="aui_assistant-message-content"
@@ -1408,7 +1410,7 @@ const AssistantActionBar: FC<MessageActionProps & { durationS?: number }> = ({
 
   return (
     // Claude Code's reply actions: a left-aligned row 8px under the reply —
-    // Copy, Read aloud, then a "⋯" holding Branch and Refresh — 28px buttons
+    // Copy, Pin as chapter, Read aloud, then a "⋯" holding Branch and Refresh — 28px buttons
     // with 16px icons and no gap, the relative time after them.
     <div className="relative mt-2 -ml-2 flex w-full shrink-0 items-center justify-start gap-1.5">
       <ActionBarPrimitive.Root
@@ -1429,6 +1431,7 @@ const AssistantActionBar: FC<MessageActionProps & { durationS?: number }> = ({
           {fullResponseAvailable && (
             <CopyButton appearance="icon" buttonSize="icon" label={copy.copyFullResponse} text={getFullResponseText} />
           )}
+          <PinChapterButton getMessageText={getMessageText} />
           <ReadAloudButton action={readAloud} />
           <ReplyMoreMenu
             items={kit => (

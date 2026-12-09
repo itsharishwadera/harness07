@@ -384,6 +384,22 @@ class MessageWritesMixin(MessageBase):
         return tuple(Reaction(emoji=str(r.get("emoji") or ""), author=str(r.get("author") or ""), at=float(r.get("at") or 0.0), seen=bool(r.get("seen")))
                      for r in kept)
 
+    def set_chapter(self, session_id: SessionId, message_id: MessageId, title: Optional[str]) -> bool:
+        scope = self._backend.scope
+        row = self._visible_lineage_row(scope, session_id, message_id) if session_id else None
+        if row is None:
+            return False
+        metadata = dict(row.message.display_metadata or {})
+        if title:
+            metadata["chapter"] = title
+        else:
+            metadata.pop("chapter", None)
+        row.message = replace(row.message, display_metadata=metadata or None)
+        owner = next(sid for sid, candidate in rows_of(self._backend, scope, resume_lineage(self._backend, scope, str(session_id)))
+                     if candidate is row)
+        self._bump_transcript_revision(scope, SessionId(owner))
+        return True
+
     def take_unseen_reactions(self, session_id: SessionId, *, author: str = "user") -> tuple[UnseenReaction, ...]:
         scope = self._backend.scope
         if not session_id:

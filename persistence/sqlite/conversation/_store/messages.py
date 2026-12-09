@@ -19,7 +19,7 @@ from persistence.sqlite._schema_ddl import (
 from persistence.sqlite.conversation._store.sql_common import _COMPRESSION_LOCK_ROW_SQL, _ENDED_ROW_SQL, _in_one_read, _placeholders
 from functools import partial
 from persistence.sqlite.conversation._store.compaction_display import later_tool_copy_ids, not_a_later_tool_copy_sql
-from persistence.sqlite.conversation._store.core import REACTIONS_METADATA_KEY, _CONTENT_JSON_PREFIX, _CONVERSATION_ROW_COLUMNS
+from persistence.sqlite.conversation._store.core import CHAPTER_METADATA_KEY, REACTIONS_METADATA_KEY, _CONTENT_JSON_PREFIX, _CONVERSATION_ROW_COLUMNS
 from persistence.sqlite.conversation._store.identity import (
     _absorbed_uids_json, _restore_identity_columns, _stable_tool_key, _tool_call_uid_map, _tool_call_uid_or_none,
     _tool_call_uids_json, _uid_list,
@@ -471,6 +471,27 @@ def set_message_reaction(holder: StoreHolder, session_id: str, message_row_id: i
             meta.pop(REACTIONS_METADATA_KEY, None)
         conn.execute(_SET_DISPLAY_META_SQL, (_encode_display_metadata(meta) if meta else None, message_row_id))
         return reactions
+    return holder._execute_write(_do)
+
+
+def set_message_chapter(holder: StoreHolder, session_id: str, message_row_id: int, title: Optional[str]) -> bool:
+    """Pin (``title``) or unpin (``None``) the row as a chapter of the transcript. Display metadata only, like a
+    reaction: the replayed conversation never changes. False for a row outside the session's visible resume
+    lineage (see ``_reaction_row_query``), with nothing written."""
+    if not session_id or message_row_id is None:
+        return False
+    sql, params = _reaction_row_query(holder, session_id, message_row_id)
+    def _do(conn):
+        row = conn.execute(sql, params).fetchone()
+        if row is None:
+            return False
+        meta = _decode_display_metadata(row[0]) or {}
+        if title:
+            meta[CHAPTER_METADATA_KEY] = _scrub_surrogates(title)
+        else:
+            meta.pop(CHAPTER_METADATA_KEY, None)
+        conn.execute(_SET_DISPLAY_META_SQL, (_encode_display_metadata(meta) if meta else None, message_row_id))
+        return True
     return holder._execute_write(_do)
 
 

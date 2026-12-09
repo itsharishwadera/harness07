@@ -4136,6 +4136,10 @@ export interface Translations extends NoticeTranslations {
       refresh: string
       moreActions: string
       branchNewChat: string
+      pinChapter: string
+      unpinChapter: string
+      pinChapterFailed: string
+      chapters: string
       react: string
       dismissError: string
       /** A reply paused for an automatic continuation (store/paused-replies.ts). */

@@ -1,5 +1,5 @@
 """Contracts: billing / subscription / usage envelopes, delegation controls, handoff, message
-reactions, pet generation and ``project.facts`` (handlers in ``tui_gateway/methods_session.py``).
+reactions and chapters, pet generation and ``project.facts`` (handlers in ``tui_gateway/methods_session.py``).
 
 Billing routes are FAIL-OPEN: a logged-out / unreachable portal answers an ``ok`` result whose
 ``error`` carries the typed code (``_serialize_billing_error``) — never a JSON-RPC error — so the
@@ -503,6 +503,26 @@ class MessageReactResult(Result):
 
 method("message.react", params=MessageReactParams, result=MessageReactResult,
        doc="Set/clear one author's emoji reaction on a message; returns the row's full reaction list.")
+
+
+# ── message.chapter ───────────────────────────────────────────────────────────────────────────
+
+
+class MessageChapterParams(SessionParams):
+    """Rows are addressed as for ``message.react``. ``title`` null unpins."""
+
+    row_id: int | None = None
+    newest_role: str | None = None
+    title: str | None = None
+
+
+class MessageChapterResult(Result):
+    row_id: int
+    chapter: str | None = None
+
+
+method("message.chapter", params=MessageChapterParams, result=MessageChapterResult,
+       doc="Pin a reply as a chapter of the transcript (title) or unpin it (null); display metadata only.")
 
 
 # ── pets: generate / hatch / cancel / status ──────────────────────────────────────────────────

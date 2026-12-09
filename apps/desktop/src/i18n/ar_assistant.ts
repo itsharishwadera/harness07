@@ -49,6 +49,10 @@ export const arAssistant = {
       refresh: 'تحديث',
       moreActions: 'إجراءات إضافية',
       branchNewChat: 'تفريع إلى محادثة جديدة',
+      pinChapter: 'تثبيت كفصل',
+      unpinChapter: 'إلغاء تثبيت الفصل',
+      pinChapterFailed: 'تعذر تثبيت الفصل',
+      chapters: 'الفصول',
       react: 'تفاعل',
       dismissError: 'تجاهل الخطأ',
       errorLayers: {

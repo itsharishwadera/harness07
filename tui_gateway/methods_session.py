@@ -1216,6 +1216,10 @@ def _(rid, params: dict) -> dict:
             return _err(rid, 5007, str(e))
 
 
+# A chapter title is a table-of-contents line, not a summary.
+_CHAPTER_TITLE_MAX = 120
+
+
 @_session_method("message.react")
 def _(rid, params: dict, session: dict) -> dict:
     """Set/clear one author's emoji reaction (Tapback semantics: one per author, same emoji retracts, null
@@ -1247,6 +1251,34 @@ def _(rid, params: dict, session: dict) -> dict:
         return _err(rid, 4040, "message not found in this session")
     return _ok(rid, {"row_id": int(row_id), "reactions": [
         {"emoji": r.emoji, "author": r.author, "at": r.at, **({"seen": True} if r.seen else {})} for r in reactions]})
+
+
+@_session_method("message.chapter")
+def _(rid, params: dict, session: dict) -> dict:
+    """Pin a reply as a chapter of the transcript (``title``) or unpin it (null). Display metadata only: the
+    replayed conversation, and so the prompt cache, never changes. Rows are addressed as for ``message.react``."""
+    newest_role = _str_param(params, "newest_role")
+    row_id = params.get("row_id")
+    if row_id is None and newest_role not in {"user", "assistant"}:
+        return _err(rid, 4023, "row_id or newest_role required")
+    title = params.get("title")
+    if title is not None and not (title := " ".join(str(title).split())[:_CHAPTER_TITLE_MAX]):
+        return _err(rid, 4026, "title must be a non-empty string or null")
+    with _session_db(session) as db, _persistence_for(db) as persistence:
+        if persistence is None:
+            return _db_unavailable_error(rid, code=5007)
+        row_session = _submit_row_target_key(session)
+        try:
+            if row_id is None:
+                row_id = persistence.messages.latest_row_id(row_session, role=newest_role)
+                if row_id is None:
+                    return _err(rid, 4040, "no message to pin yet")
+            found = persistence.messages.set_chapter(row_session, int(row_id), title)
+        except Exception as e:
+            return _err(rid, 5007, str(e))
+    if not found:
+        return _err(rid, 4040, "message not found in this session")
+    return _ok(rid, {"row_id": int(row_id), "chapter": title})
 
 
 @method("llm.oneshot")

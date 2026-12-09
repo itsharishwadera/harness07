@@ -103,6 +103,35 @@ async def _react(authority, ws, reader, sid, marker, receipt):
     receipt['reacted'] = True
 
 
+def _chapter_of(store, session_id, row_id):
+    [row] = [row for row in transcript_rows(store, session_id) if row['id'] == row_id]
+    return (row['display_metadata'] or {}).get('chapter')
+
+
+async def _chapter(authority, ws, reader, sid, marker, receipt):
+    from tests.gateway.fixtures.local_recovery_probe import rpc
+    from gateway.session_ancillary import physical_target
+    from gateway.session_contract import SessionRef
+    target = physical_target(authority, SessionRef(authority.profile_id, sid))
+    _, reply_row = seed_messages(authority.persistence, target, {'role': 'user', 'content': 'CHAPTER_USER_TEXT'},
+                                 {'role': 'assistant', 'content': 'CHAPTER_ASSISTANT_TEXT'})
+    pinned = await rpc(ws, 'message.chapter', session_id=sid, newest_role='assistant', title='  Getting\n set up ')
+    assert pinned.get('result') == {'row_id': reply_row, 'chapter': 'Getting set up'}, pinned
+    assert _chapter_of(authority.persistence, target, reply_row) == 'Getting set up'
+    unpinned = await rpc(ws, 'message.chapter', session_id=sid, row_id=reply_row, title=None)
+    assert unpinned.get('result') == {'row_id': reply_row, 'chapter': None}, unpinned
+    assert _chapter_of(authority.persistence, target, reply_row) is None
+    for params, reason in [({'row_id': 999999, 'title': 'Nope'}, 'not_found'),
+                           ({'title': 'No row named'}, 'invalid_params'),
+                           ({'row_id': reply_row, 'title': '   '}, 'invalid_params')]:
+        denied = await rpc(ws, 'message.chapter', session_id=sid, **params)
+        assert _error(denied) == reason, (params, denied)
+    denied = await _call(reader, 'message.chapter', session_id=sid, row_id=reply_row, title='Read-only')
+    assert _error(denied) == 'permission_denied', denied
+    assert _chapter_of(authority.persistence, target, reply_row) is None
+    receipt['pinned'] = True
+
+
 async def _control(authority, ws, reader, sid, marker, receipt):
     from tests.gateway.fixtures.local_recovery_probe import rpc
 
@@ -314,7 +343,7 @@ async def _connection_card(authority, ws, reader, sid, marker, receipt):
     receipt['card'] = True
 
 
-MODES = {'react': _react, 'control': _control, 'control_refusals': _control_refusals, 'commands': _commands,
+MODES = {'react': _react, 'chapter': _chapter, 'control': _control, 'control_refusals': _control_refusals, 'commands': _commands,
          'connection_card': _connection_card}
 
 

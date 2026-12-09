@@ -102,6 +102,8 @@ export type ChatMessage = {
   serverRowSpan?: number
   /** Emoji reactions on this message — one per author (see MessageReaction). */
   reactions?: MessageReaction[]
+  /** The title this reply is pinned under as a chapter of the transcript (`display_metadata.chapter`). */
+  chapter?: string
   /** A safety-refused turn kept for display only. The backend dropped the whole
    *  refused turn from the model's context but retained the user's own message
    *  (projected as a `content_refused` user row). It renders as a greyed,
