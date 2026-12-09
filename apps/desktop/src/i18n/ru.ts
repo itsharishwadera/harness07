@@ -3574,6 +3574,7 @@ export const ruOverrides = {
     panelChanges: 'Изменения',
     expandPanel: 'Развернуть',
     restorePanel: 'Восстановить размер',
+    panelArtifacts: 'Артефакты',
     pluginDisabled: pluginId => `Плагин «${pluginId}» отключён`,
     pluginDisabledBody: 'Включите его снова в Возможности → Плагины, чтобы вернуть панель.',
     missingPane: paneId => `нет панели: ${paneId}`,

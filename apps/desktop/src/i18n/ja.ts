@@ -3312,6 +3312,7 @@ export const jaOverrides = {
     panelChanges: '変更',
     expandPanel: '展開',
     restorePanel: 'サイズを戻す',
+    panelArtifacts: 'アーティファクト',
     newTab: '新しいタブ',
     pluginDisabled: pluginId => `プラグイン「${pluginId}」を無効化しました`,
     pluginDisabledBody: 'スキルとツール → プラグイン で再有効化するとペインが戻ります。',

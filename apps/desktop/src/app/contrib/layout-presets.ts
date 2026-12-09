@@ -1,3 +1,4 @@
+import { ARTIFACTS_PANE_ID, openArtifactsPane, restoreArtifactsPane } from '@/app/contrib/artifacts-pane'
 import { $terminalTakeover } from '@/app/right-sidebar/store'
 import { $terminals, createTerminal } from '@/app/right-sidebar/terminal/terminals'
 import { findGroupOfPane, group, mirrorTreeHorizontal, split } from '@/components/pane-shell/tree/model'
@@ -81,7 +82,7 @@ export function adoptSidePanelOnce() {
   setTreeSideCollapsed('right', false)
 }
 
-const PANEL_TOOL_PANES = new Set(['files', 'terminal', 'review'])
+const PANEL_TOOL_PANES = new Set(['files', 'terminal', 'review', ARTIFACTS_PANE_ID])
 
 const isPanelTenant = (paneId: string) =>
   PANEL_TOOL_PANES.has(paneId) || paneId.startsWith(`${PREVIEW_TILE_PREFIX}:`)
@@ -96,6 +97,8 @@ function shortcutFor(actionId: string): string | undefined {
 }
 
 export function registerSidePanelMenu() {
+  restoreArtifactsPane()
+
   return registerPanelAdd({
     appliesTo: paneIds => paneIds.some(isPanelTenant),
     // Claude Code opens its side panel at half the window.
@@ -151,6 +154,13 @@ export function registerSidePanelMenu() {
             createTerminal()
           }
         }
+      },
+      {
+        section: 1,
+        id: 'artifacts',
+        icon: 'sparkle',
+        label: translateNow('zones.panelArtifacts'),
+        run: openArtifactsPane
       }
     ]
   })

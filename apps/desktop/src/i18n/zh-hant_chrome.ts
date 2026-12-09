@@ -519,6 +519,7 @@ export const zhHantChrome = {
     panelChanges: '變更',
     expandPanel: '展開',
     restorePanel: '恢復大小',
+    panelArtifacts: '成品',
     newTab: '新增分頁',
     pluginDisabled: pluginId => `外掛「${pluginId}」已停用`,
     pluginDisabledBody: '在 技能與工具 → 外掛 中重新啟用即可恢復面板。',

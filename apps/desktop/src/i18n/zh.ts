@@ -4329,6 +4329,7 @@ export const zhOverrides = {
     panelChanges: '更改',
     expandPanel: '展开',
     restorePanel: '恢复大小',
+    panelArtifacts: '产物',
     newTab: '新建标签页',
     pluginDisabled: pluginId => `插件“${pluginId}”已禁用`,
     pluginDisabledBody: '在 技能与工具 → 插件 中重新启用即可恢复面板。',

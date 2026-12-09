@@ -4915,6 +4915,7 @@ export const deOverrides = {
     panelChanges: 'Änderungen',
     expandPanel: 'Erweitern',
     restorePanel: 'Größe wiederherstellen',
+    panelArtifacts: 'Artefakte',
     newTab: 'Neuer Tab',
     pluginDisabled: pluginId => `Plugin "${pluginId}" deaktiviert`,
     pluginDisabledBody: 'Aktivieren Sie es wieder unter Einstellungen → Plugins, um das Panel zurückzuholen.',

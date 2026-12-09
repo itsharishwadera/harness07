@@ -34,16 +34,16 @@ import {
   unstageReviewFile
 } from '@/store/review'
 
-import { SidebarPanelLabel } from '../../shell/sidebar-label'
 import { PaneEmptyState, RightSidebarSectionHeader } from '../index'
 
 import { ReviewFileTree } from './file-tree'
-import { ReviewScopeRow } from './scope-row'
+import { ReviewScopeMenu } from './scope-row'
 import { ReviewShipBar } from './ship-bar'
 
-// Compact header/diff action buttons — micro hit targets packed tight, matching
-// the rest of the app's icon-action rows.
+// Compact diff action buttons — micro hit targets packed tight.
 const ACTION_BTN = 'size-5'
+// The toolbar row's buttons: Claude Code's Changes tab uses 28px squares with 8px corners.
+const TOOLBAR_BTN = 'size-7 rounded-[0.5rem]'
 
 export function ReviewPane() {
   const { t } = useI18n()
@@ -84,66 +84,63 @@ export function ReviewPane() {
       )}
     >
       {showChrome && (
-        <RightSidebarSectionHeader data-suppress-pane-reveal-side="">
+        // Claude Code's Changes row: 37px, the scope picker first, then the actions.
+        <RightSidebarSectionHeader className="h-[2.3125rem] gap-0.5 px-1.5" data-suppress-pane-reveal-side="">
           <div className="flex min-w-0 flex-1">
-            {/* Pure self-naming label — redundant under a zone tab that already
-                says "review", so the zone header hides it (styles.css). */}
-            <SidebarPanelLabel data-pane-self-label="">{c.review}</SidebarPanelLabel>
+            <ReviewScopeMenu />
           </div>
           <Tip label={treeMode === 'tree' ? c.viewAsList : c.viewAsTree}>
             <Button
               aria-label={treeMode === 'tree' ? c.viewAsList : c.viewAsTree}
-              className={ACTION_BTN}
+              className={TOOLBAR_BTN}
               disabled={!hasFiles}
               onClick={toggleReviewTreeMode}
               size="icon-xs"
               variant="ghost"
             >
-              <Codicon name={treeMode === 'tree' ? 'list-flat' : 'list-tree'} size="0.8125rem" />
+              <Codicon name={treeMode === 'tree' ? 'list-flat' : 'list-tree'} size="0.875rem" />
             </Button>
           </Tip>
           <Tip label={c.stageAll}>
             <Button
               aria-label={c.stageAll}
-              className={ACTION_BTN}
+              className={TOOLBAR_BTN}
               disabled={!hasFiles || !isUncommitted}
               onClick={() => void stageReviewFile(null).catch(err => notifyError(err, c.stageAll))}
               size="icon-xs"
               variant="ghost"
             >
-              <Codicon name="add" size="0.8125rem" />
+              <Codicon name="add" size="0.875rem" />
             </Button>
           </Tip>
           <Tip label={c.revertAll}>
             <Button
               aria-label={c.revertAll}
-              className={ACTION_BTN}
+              className={TOOLBAR_BTN}
               disabled={!hasFiles || !isUncommitted}
               onClick={() => requestRevert(null)}
               size="icon-xs"
               variant="ghost"
             >
-              <Codicon name="discard" size="0.8125rem" />
+              <Codicon name="discard" size="0.875rem" />
             </Button>
           </Tip>
           <Tip label={t.rightSidebar.refreshTree}>
             <Button
               aria-label={t.rightSidebar.refreshTree}
-              className={ACTION_BTN}
+              className={TOOLBAR_BTN}
               onClick={() => void refreshReview()}
               size="icon-xs"
               variant="ghost"
             >
-              <Codicon name="refresh" size="0.8125rem" spinning={loading} />
+              <Codicon name="refresh" size="0.875rem" spinning={loading} />
             </Button>
           </Tip>
-          <Button aria-label={c.close} className={ACTION_BTN} onClick={closeReview} size="icon-xs" variant="ghost">
-            <Codicon name="close" size="0.8125rem" />
+          <Button aria-label={c.close} className={TOOLBAR_BTN} onClick={closeReview} size="icon-xs" variant="ghost">
+            <Codicon name="close" size="0.875rem" />
           </Button>
         </RightSidebarSectionHeader>
       )}
-
-      {showChrome && <ReviewScopeRow />}
 
       {showChrome ? (
         hasFiles ? (

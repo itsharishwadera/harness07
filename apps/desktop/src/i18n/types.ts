@@ -4020,6 +4020,7 @@ export interface Translations extends NoticeTranslations {
     panelChanges: string
     expandPanel: string
     restorePanel: string
+    panelArtifacts: string
     newTab: string
     pluginDisabled: (pluginId: string) => string
     pluginDisabledBody: string

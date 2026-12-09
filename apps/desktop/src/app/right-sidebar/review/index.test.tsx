@@ -67,18 +67,18 @@ describe('ReviewPane header gating', () => {
     expect((screen.getByLabelText('Revert all') as HTMLButtonElement).disabled).toBe(true)
   })
 
-  it('renders the three scope tabs and switches scope on selection', () => {
+  it('scope picker names the active scope and offers all three', () => {
     renderPane()
 
-    expect(screen.getByRole('button', { name: 'Uncommitted', pressed: true })).toBeTruthy()
-    expect(screen.getByRole('button', { name: 'Last turn', pressed: false })).toBeTruthy()
-
-    fireEvent.click(screen.getByRole('button', { name: 'Branch', pressed: false }))
+    const trigger = screen.getByRole('button', { name: 'Uncommitted', expanded: false })
+    fireEvent.keyDown(trigger, { key: 'Enter' })
+    expect(screen.getAllByRole('menuitem').map(item => item.textContent)).toEqual(['Uncommitted', 'Branch', 'Last turn'])
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Branch' }))
 
     expect($reviewScope.get()).toBe('branch')
   })
 
-  it('narrow-pane dropdown names the active scope and switches it', () => {
+  it('scope picker switches back from another scope', () => {
     $reviewScope.set('lastTurn')
     renderPane()
 

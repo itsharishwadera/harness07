@@ -4925,6 +4925,7 @@ export const frOverrides = {
     panelChanges: 'Modifications',
     expandPanel: 'Agrandir',
     restorePanel: 'Restaurer la taille',
+    panelArtifacts: 'Artefacts',
     newTab: 'Nouvel onglet',
     pluginDisabled: pluginId => `Plugin « ${pluginId} » désactivé`,
     pluginDisabledBody: 'Réactivez-le dans Paramètres → Plugins pour faire revenir le panneau.',

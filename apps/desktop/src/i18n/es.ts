@@ -4901,6 +4901,7 @@ export const esOverrides = {
     panelChanges: 'Cambios',
     expandPanel: 'Expandir',
     restorePanel: 'Restaurar tamaño',
+    panelArtifacts: 'Artefactos',
     newTab: 'Nueva pestaña',
     pluginDisabled: pluginId => `Plugin "${pluginId}" desactivado`,
     pluginDisabledBody: 'Vuelve a activarlo en Capacidades → Plugins para recuperar el panel.',

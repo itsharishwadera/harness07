@@ -4581,6 +4581,7 @@ export const en: Translations = {
     panelChanges: 'Changes',
     expandPanel: 'Expand',
     restorePanel: 'Restore size',
+    panelArtifacts: 'Artifacts',
     newTab: 'New tab',
     pluginDisabled: pluginId => `Plugin "${pluginId}" disabled`,
     pluginDisabledBody: 'Re-enable it in Capabilities → Plugins to bring the pane back.',

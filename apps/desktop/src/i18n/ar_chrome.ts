@@ -553,6 +553,7 @@ export const arChrome = {
   zones: {
     expandPanel: 'توسيع',
     restorePanel: 'استعادة الحجم',
+    panelArtifacts: 'العناصر',
     showTabStrip: 'إظهار علامات التبويب',
     hideTabStrip: 'إخفاء علامات التبويب',
     showStripTab: title => `إظهار ${title}`,
