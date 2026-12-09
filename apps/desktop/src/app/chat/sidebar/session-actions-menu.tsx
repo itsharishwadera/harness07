@@ -26,9 +26,11 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '
 import { Input } from '@/components/ui/input'
 import { renameSession } from '@/hermes'
 import { useI18n } from '@/i18n'
+import { writeClipboardText } from '@/lib/clipboard'
 import { triggerHaptic } from '@/lib/haptics'
 import { ArchiveOff } from '@/lib/icons'
 import { isSubmitEnter } from '@/lib/ime'
+import { isBrowserHostedDesktop } from '@/lib/platform'
 import { PROFILE_SWATCHES } from '@/lib/profile-color'
 import { exportSession } from '@/lib/session-export'
 import { activeGateway } from '@/store/gateway'
@@ -65,6 +67,8 @@ import { ackStoredSessionId } from '@/store/session-unread'
 import { canOpenSessionInTerminal, canOpenSessionWindow, openSessionInTerminal } from '@/store/windows'
 
 import type { SessionTitleResponse } from '../../types'
+
+import { sessionLink, type SessionLinkHost } from './session-link'
 
 // Rename a session, preferring the gateway's session.title RPC over REST.
 //
@@ -424,6 +428,27 @@ function useSessionActions({
           })
         ]
       : []),
+    spec({
+      disabled: !sessionId,
+      icon: 'link',
+      label: r.copyLink,
+      shortcut: 'C',
+      onSelect: () => {
+        triggerHaptic('selection')
+
+        const host: SessionLinkHost = isBrowserHostedDesktop()
+          ? { kind: 'browser', origin: window.location.origin, pathname: window.location.pathname }
+          : { kind: 'native' }
+
+        const link = sessionLink(sessionId, host)
+
+        // Started inside the select, so an insecure Webapp origin's legacy copy still counts as user-initiated.
+        writeClipboardText(link).then(
+          () => notify({ kind: 'success', message: link, title: r.linkCopied }),
+          err => notifyError(err, r.copyLinkFailed)
+        )
+      }
+    })
   ]
 
   // WORK — derive/extract from the session.

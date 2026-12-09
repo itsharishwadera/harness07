@@ -2,6 +2,8 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { atom } from 'nanostores'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
+import { writeClipboardText } from '@/lib/clipboard'
+import { notify } from '@/store/notifications'
 import { refreshProjectTree } from '@/store/projects'
 
 import { SessionActionsMenu, SessionContextMenu } from './session-actions-menu'
@@ -50,12 +52,15 @@ vi.mock('@/i18n', () => ({
           branchFrom: 'Branch from here',
           copyId: 'Copy ID',
           copyIdFailed: 'Failed to copy ID',
+          copyLink: 'Copy link',
+          copyLinkFailed: 'Failed to copy link',
           deleteDesc: (title: string) => `Delete ${title}?`,
           deleteTitle: 'Delete session?',
           deleting: 'Deleting…',
           deleted: 'Session deleted',
           export: 'Export',
           hideTabBar: 'Hide tab bar',
+          linkCopied: 'Link copied',
           markRead: 'Mark as read',
           moreItems: 'More',
           pin: 'Pin',
@@ -74,6 +79,7 @@ vi.mock('@/i18n', () => ({
     }
   })
 }))
+vi.mock('@/lib/clipboard', () => ({ writeClipboardText: vi.fn(() => Promise.resolve()) }))
 vi.mock('@/lib/haptics', () => ({ triggerHaptic: vi.fn() }))
 vi.mock('@/lib/profile-color', () => ({ PROFILE_SWATCHES: [] }))
 vi.mock('@/lib/session-export', () => ({ exportSession: vi.fn() }))
@@ -347,6 +353,19 @@ describe('SessionActionsMenu', () => {
     fireEvent.keyDown(await screen.findByRole('menu'), { key: 'a' })
     await waitFor(() => expect(onArchive).toHaveBeenCalledTimes(1))
     expect(onPin).not.toHaveBeenCalled()
+  })
+
+  it('copies a link that reopens the session on C, as Claude Code does', async () => {
+    renderMenu()
+
+    const trigger = screen.getByRole('button', { name: 'Session actions' })
+    fireEvent.pointerDown(trigger, { button: 0, pointerType: 'mouse' })
+    fireEvent.pointerUp(trigger, { button: 0, pointerType: 'mouse' })
+    fireEvent.click(trigger)
+
+    fireEvent.keyDown(await screen.findByRole('menu'), { key: 'c' })
+    await waitFor(() => expect(writeClipboardText).toHaveBeenCalledWith('hermes://open/s1'))
+    await waitFor(() => expect(notify).toHaveBeenCalledWith({ kind: 'success', message: 'hermes://open/s1', title: 'Link copied' }))
   })
 
   it('confirms with the Enter key and cancels with Escape', async () => {

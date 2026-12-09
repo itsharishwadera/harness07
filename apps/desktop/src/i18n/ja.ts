@@ -2340,6 +2340,9 @@ export const jaOverrides = {
       openInTerminal: 'ターミナルで開く',
       openIn: '開く場所',
       copyIdFailed: 'セッション ID をコピーできませんでした',
+      copyLink: 'リンクをコピー',
+      linkCopied: 'リンクをコピーしました',
+      copyLinkFailed: 'リンクをコピーできませんでした',
 
       sessionActions: 'セッションアクション',
       moreItems: 'その他',

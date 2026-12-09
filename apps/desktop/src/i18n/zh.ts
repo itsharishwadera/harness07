@@ -3270,6 +3270,9 @@ export const zhOverrides = {
       openInNewTab: '在新标签页中打开',
       openInSplit: '在分屏中打开',
       copyIdFailed: '无法复制会话 ID',
+      copyLink: '复制链接',
+      linkCopied: '链接已复制',
+      copyLinkFailed: '无法复制链接',
 
       sessionActions: '会话操作',
       moreItems: '更多',

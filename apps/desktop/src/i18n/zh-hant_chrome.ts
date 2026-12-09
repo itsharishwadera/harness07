@@ -235,6 +235,9 @@ export const zhHantChrome = {
       openInTerminal: '在終端機中開啟',
       openIn: '開啟位置',
       copyIdFailed: '無法複製工作階段 ID',
+      copyLink: '複製連結',
+      linkCopied: '已複製連結',
+      copyLinkFailed: '無法複製連結',
 
       sessionActions: '工作階段動作',
       moreItems: '更多',

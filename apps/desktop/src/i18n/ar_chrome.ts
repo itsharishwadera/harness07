@@ -344,6 +344,9 @@ export const arChrome = {
       openInTerminal: 'فتح في الطرفية',
       openIn: 'فتح في',
       copyIdFailed: 'فشل نسخ المعرف',
+      copyLink: 'نسخ الرابط',
+      linkCopied: 'تم نسخ الرابط',
+      copyLinkFailed: 'تعذر نسخ الرابط',
 
       sessionActions: 'إجراءات الجلسة',
       moreItems: 'المزيد',

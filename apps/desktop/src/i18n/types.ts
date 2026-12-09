@@ -2976,6 +2976,9 @@ export interface Translations extends NoticeTranslations {
       openInNewTab: string
       openInSplit: string
       copyIdFailed: string
+      copyLink: string
+      linkCopied: string
+      copyLinkFailed: string
       sessionActions: string
       moreItems: string
       sessionRunning: string
