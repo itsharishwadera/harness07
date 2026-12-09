@@ -4704,6 +4704,7 @@ export const en: Translations = {
       unpinChapter: 'Unpin chapter',
       pinChapterFailed: 'Could not pin chapter',
       chapters: 'Chapters',
+      imageUnavailable: 'Image no longer available',
       react: 'React',
       dismissError: 'Dismiss error',
       responseContinuing: 'Continuing…',

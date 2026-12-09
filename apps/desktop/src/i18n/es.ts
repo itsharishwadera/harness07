@@ -5023,6 +5023,7 @@ export const esOverrides = {
       unpinChapter: 'Quitar capítulo',
       pinChapterFailed: 'No se pudo fijar el capítulo',
       chapters: 'Capítulos',
+      imageUnavailable: 'La imagen ya no está disponible',
       react: 'Reaccionar',
       dismissError: 'Descartar error',
       responseContinuing: 'Continuando…',

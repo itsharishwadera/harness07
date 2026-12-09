@@ -403,6 +403,22 @@ export const DirectiveText: TextMessagePartComponent = ({ text }: TextMessagePar
   <DirectiveContent text={text ?? ''} />
 )
 
+/** An attached image whose file is gone: a quiet tile where the thumbnail was. */
+const MissingImage: FC<{ id: string }> = ({ id }) => {
+  const { t } = useI18n()
+
+  return (
+    <span
+      className="inline-flex h-12 max-w-56 items-center gap-1.5 rounded-lg border border-(--ui-stroke-tertiary) px-2.5 text-xs text-(--ui-text-tertiary)"
+      data-directive-id={id}
+      data-slot="aui_directive-image-missing"
+    >
+      <DirectiveIcon type="image" />
+      <span className="truncate">{t.assistant.thread.imageUnavailable}</span>
+    </span>
+  )
+}
+
 /** Image refs render as a thumbnail rather than a chip — matches how persisted
  * messages render after the backend embeds the data URL, so the UX is stable
  * across initial send and refresh. */
@@ -437,7 +453,11 @@ const DirectiveImage: FC<{ id: string; label: string }> = ({ id, label }) => {
           return
         }
 
+        // A missing file (the gateway sweeps uploads a day after the turn) is
+        // a settled failure, not a thumbnail still on its way.
         if (isReadFileErrorResult(url) || !url) {
+          setFailed(true)
+
           return
         }
 
@@ -460,8 +480,9 @@ const DirectiveImage: FC<{ id: string; label: string }> = ({ id, label }) => {
     }
   }, [id, isUrl])
 
+  // Never the cache path as a label: it means nothing to the reader.
   if (failed) {
-    return <DirectiveChip id={id} label={label} type="image" />
+    return <MissingImage id={id} />
   }
 
   if (!src) {

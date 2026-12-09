@@ -38,7 +38,23 @@ const CONTEXT_REF_RE = /@(file|folder|url|image|tool|terminal):(?:"[^"\n]+"|'[^'
 
 // Native ingress persists the image-routing hints followed by one placeholder
 // per flattened image part. Recognize that suffix only, not quoted caption prose.
-function persistedImageRefs(text: string) {
+// A typed ask (below) ends in the hints alone, no placeholders: the backend
+// stamped it, so its trailing hints are attachments whatever the count.
+function persistedImageRefs(text: string, typedAsk = false) {
+  if (typedAsk) {
+    const hints = /\n\n((?:\[Image attached(?: at)?: [^\n]+\](?:\n|$))+)$/.exec(text)
+
+    if (hints) {
+      const paths = [...hints[1].matchAll(/^\[Image attached(?: at)?: (.+)\]$/gm)].map(match => match[1])
+      const extracted = extractImageRefs(text.slice(0, hints.index))
+
+      return {
+        cleanedText: extracted.cleanedText,
+        refs: [...extracted.refs, ...paths.map(path => `@image:${formatRefValue(path)}`)]
+      }
+    }
+  }
+
   const suffix = /\n\n((?:\[Image attached(?: at)?: [^\n]+\]\n)+)((?:\[screenshot\](?:\n|$))+)$/.exec(text)
 
   if (!suffix) { return extractImageRefs(text) }
@@ -279,6 +295,22 @@ function timelineDisplayText(metadata: SessionMessage['display_metadata']): stri
   const text = parseDisplayMetadata(metadata)?.display_text
 
   return typeof text === 'string' && text.trim() ? text : undefined
+}
+
+/**
+ * What the user typed on a turn whose stored content also carries injected
+ * context (a skills-changed note, recalled memory): the backend keeps the ask
+ * apart as `display_metadata.typed_ask`, since the flattened content can no
+ * longer tell them apart. That note is the model's, never the user's bubble.
+ */
+function typedAsk(message: SessionMessage): string | undefined {
+  if (message.role !== 'user' || message.display_content !== undefined) {
+    return undefined
+  }
+
+  const ask = parseDisplayMetadata(message.display_metadata)?.typed_ask
+
+  return typeof ask === 'string' && ask.trim() ? ask : undefined
 }
 
 function promptSubmission(message: SessionMessage): Pick<ChatMessage, 'submissionId'> {
@@ -611,10 +643,13 @@ export function toChatMessages(messages: SessionMessage[]): ChatMessage[] {
       return
     }
 
+    const ask = typedAsk(message)
+
     const content =
-      message.display_content !== undefined
+      ask ??
+      (message.display_content !== undefined
         ? message.display_content
-        : message.content || message.text || message.context || message.name
+        : message.content || message.text || message.context || message.name)
 
     const rawDisplayContent = transcriptContent(
       message.display_kind,
@@ -632,7 +667,9 @@ export function toChatMessages(messages: SessionMessage[]): ChatMessage[] {
     // optimistic composer already uses) and render them via the dedicated
     // attachments row below the bubble instead. The leading `@file:` block
     // (attached files, large pastes) moves there too, for the same parity.
-    const imageRefExtraction = displayRole === 'user' && rawDisplayContent ? persistedImageRefs(rawDisplayContent) : null
+    const imageRefExtraction =
+      displayRole === 'user' && rawDisplayContent ? persistedImageRefs(rawDisplayContent, Boolean(ask)) : null
+
     const fileRefExtraction = imageRefExtraction ? splitLeadingAttachmentRefs(imageRefExtraction.cleanedText) : null
     const displayContent = fileRefExtraction ? fileRefExtraction.text : rawDisplayContent
     const liftedRefs = [...(fileRefExtraction?.refs ?? []), ...(imageRefExtraction?.refs ?? [])]

@@ -5048,6 +5048,7 @@ export const frOverrides = {
       unpinChapter: 'Retirer le chapitre',
       pinChapterFailed: "Impossible d'épingler le chapitre",
       chapters: 'Chapitres',
+      imageUnavailable: 'Image plus disponible',
       react: 'Réagir',
       dismissError: "Ignorer l'erreur",
       responseContinuing: 'Reprise en cours…',

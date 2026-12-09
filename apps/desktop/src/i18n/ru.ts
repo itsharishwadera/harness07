@@ -3712,6 +3712,7 @@ export const ruOverrides = {
       unpinChapter: 'Открепить главу',
       pinChapterFailed: 'Не удалось закрепить главу',
       chapters: 'Главы',
+      imageUnavailable: 'Изображение больше недоступно',
       react: 'Реакция',
       dismissError: 'Скрыть ошибку',
       errorCodes: ruErrorCodes,

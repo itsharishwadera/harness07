@@ -53,6 +53,7 @@ export const zhHantAssistant = {
       unpinChapter: '取消釘選章節',
       pinChapterFailed: '無法釘選章節',
       chapters: '章節',
+      imageUnavailable: '圖片已無法使用',
       react: '回應',
       dismissError: '關閉錯誤',
       errorGenericProvider: 'AI 服務',

@@ -700,6 +700,8 @@ export type TimelineDisplayMetadata =
     }
   | { display_text: string }
   | { reactions: MessageReaction[] }
+  /** A user turn's ask, kept apart from context the backend appended to its content. */
+  | { typed_ask: string }
   | { tool_result_metadata: ToolResultMetadata }
   | { error?: string; error_surface?: unknown }
 

@@ -53,6 +53,7 @@ export const arAssistant = {
       unpinChapter: 'إلغاء تثبيت الفصل',
       pinChapterFailed: 'تعذر تثبيت الفصل',
       chapters: 'الفصول',
+      imageUnavailable: 'الصورة لم تعد متاحة',
       react: 'تفاعل',
       dismissError: 'تجاهل الخطأ',
       errorLayers: {
