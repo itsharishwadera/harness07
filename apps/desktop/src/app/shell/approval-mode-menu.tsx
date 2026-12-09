@@ -195,7 +195,7 @@ export function useApprovalModeStatusbarItem(
         </DropdownMenuRadioGroup>
       </>
     ),
-    title: copy.ariaLabel(labels[mode]),
+    title: copy.ariaLabel(labels[shown]),
     variant: 'menu'
   }
 }

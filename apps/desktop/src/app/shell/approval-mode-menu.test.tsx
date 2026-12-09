@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, renderHook, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 
@@ -181,6 +181,10 @@ describe('approval mode statusbar item', () => {
     fireEvent.click(await screen.findByRole('menuitemradio', { name: /plan/i }))
     await waitFor(() => expect(screen.getByRole('button', { name: /plan/i })).toBeTruthy())
     expect($planModeActive.get()).toBe(true)
+    // The chip's tooltip and accessible name follow Plan too, not the profile's mode underneath.
+    expect(renderHook(() => useApprovalModeStatusbarItem('default', requestGateway, 'open')).result.current.title).toBe(
+      'Approval mode: Plan'
+    )
 
     // Choosing another mode is how the plan is approved: Plan switches off and the mode is written.
     fireEvent.pointerDown(screen.getByRole('button', { name: /plan/i }), { button: 0 })
