@@ -1,11 +1,12 @@
 import { useStore } from '@nanostores/react'
+import { useContext } from 'react'
 
 import { useSessionView } from '@/app/chat/session-view'
 import { DropdownMenuItem, dropdownMenuRow } from '@/components/ui/dropdown-menu'
 import { useI18n } from '@/i18n'
 import { catalogProviderMatches, currentModelCapabilities } from '@/lib/model-options'
 
-import { ModelOptionsContent, resolveFastControl } from './model-edit-submenu'
+import { ModelOptionsContent, ModelOptionsPartContext, resolveFastControl } from './model-edit-submenu'
 import { type ModelMenuHostProps, useModelMenuController } from './use-model-menu-controller'
 
 /**
@@ -22,8 +23,13 @@ export function ReasoningMenuPanel(props: ModelMenuHostProps) {
   const { controller, defaultEffort, modelOptions } = useModelMenuController(props)
   const { model, provider } = controller.current
   const caps = currentModelCapabilities(modelOptions.data, provider, model)
+  const part = useContext(ModelOptionsPartContext)
 
   if (!model) {
+    if (part === 'speed') {
+      return null
+    }
+
     return (
       <DropdownMenuItem className={dropdownMenuRow} disabled>
         {t.shell.modelOptions.noOptions}

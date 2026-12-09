@@ -1,4 +1,5 @@
 import { REASONING_EFFORTS } from '@hermes/shared'
+import { createContext, useContext } from 'react'
 
 import {
   DropdownMenuItem,
@@ -14,6 +15,13 @@ import { isThinkingEnabled, reasoningEffortClamp, resolveReasoningEffort } from 
 
 // Hermes' real reasoning levels live in lib/reasoning-effort; `none` is owned
 // by the Thinking toggle, not the radio.
+
+/** Which options rows a mount renders. The composer model menu splits them as
+ *  Claude Code's does: levels and Thinking in the Effort submenu, the speed
+ *  switches in their own "Fast mode" section. Every other mount shows all. */
+export type ModelOptionsPart = 'all' | 'effort' | 'speed'
+
+export const ModelOptionsPartContext = createContext<ModelOptionsPart>('all')
 
 /** How "fast" is achieved for a given model — two different mechanisms:
  *  - `param`: the Anthropic/OpenAI `speed=fast` request parameter.
@@ -134,6 +142,7 @@ export function ModelOptionsContent({
 }: ModelEditSubmenuProps) {
   const { t } = useI18n()
   const copy = t.shell.modelOptions
+  const part = useContext(ModelOptionsPartContext)
 
   const effortValue = resolveReasoningEffort(effort, defaultEffort)
   const clamp = reasoningEffortClamp(effortValue, effortWire)
@@ -170,9 +179,35 @@ export function ModelOptionsContent({
         ? fastControl.on
         : fastControl.on && serviceTier !== 'ultrafast'
 
-  const hasSwitches = showThinkingToggle || unsupportedSpeed || hasFast || ultrafastSupported || Boolean(daybreak)
+  const showSpeed = part !== 'effort'
+  const hasSpeed = unsupportedSpeed || hasFast || ultrafastSupported
+  const speedRows = showSpeed && hasSpeed
 
-  return !hasFast && !ultrafastSupported && !daybreak && !reasoning ? (
+  if (part === 'speed') {
+    // The model menu's own section: nothing at all when the model has no speed
+    // control, so the section (and its divider) disappears.
+    return speedRows ? (
+      <>
+        <DropdownMenuLabel className="font-normal text-(--ui-text-tertiary)">{copy.fastMode}</DropdownMenuLabel>
+        <SpeedRows
+          copy={copy}
+          fastLabel={copy.enableFast}
+          fastOn={fastOn}
+          hasFast={hasFast}
+          onSetOptions={onSetOptions}
+          setFast={setFast}
+          ultrafastOn={ultrafastOn}
+          ultrafastSupported={ultrafastSupported}
+          unsupportedSpeed={unsupportedSpeed}
+        />
+      </>
+    ) : null
+  }
+
+  const hasSwitches = showThinkingToggle || speedRows || Boolean(daybreak)
+  const defaultLevel = resolveReasoningEffort('', defaultEffort)
+
+  return !(showSpeed && (hasFast || ultrafastSupported)) && !daybreak && !reasoning ? (
     <div className="px-2.5 py-3 text-xs text-(--ui-text-tertiary)">{copy.noOptions}</div>
   ) : (
     <>
@@ -183,6 +218,11 @@ export function ModelOptionsContent({
             {REASONING_EFFORTS.map(value => (
               <DropdownMenuRadioItem key={value} onSelect={event => event.preventDefault()} value={value}>
                 {clamp?.effort === value ? `${copy[value]} (${copy.sendsOnRoute(copy[clamp.wire])})` : copy[value]}
+                {value === defaultLevel ? (
+                  <span className="text-(--ui-text-tertiary)" data-testid="effort-default-tag">
+                    {copy.defaultEffort}
+                  </span>
+                ) : null}
               </DropdownMenuRadioItem>
             ))}
           </DropdownMenuRadioGroup>
@@ -200,6 +240,60 @@ export function ModelOptionsContent({
           />
         </DropdownMenuItem>
       ) : null}
+      {speedRows ? (
+        <SpeedRows
+          copy={copy}
+          fastLabel={copy.fast}
+          fastOn={fastOn}
+          hasFast={hasFast}
+          onSetOptions={onSetOptions}
+          setFast={setFast}
+          ultrafastOn={ultrafastOn}
+          ultrafastSupported={ultrafastSupported}
+          unsupportedSpeed={unsupportedSpeed}
+        />
+      ) : null}
+      {daybreak ? (
+        <DropdownMenuItem onSelect={event => event.preventDefault()}>
+          {copy.daybreak}
+          <Switch
+            aria-label={copy.daybreak}
+            checked={daybreak.on}
+            className="ml-auto"
+            onCheckedChange={daybreak.set}
+            size="xs"
+          />
+        </DropdownMenuItem>
+      ) : null}
+    </>
+  )
+}
+
+interface SpeedRowsProps {
+  copy: ReturnType<typeof useI18n>['t']['shell']['modelOptions']
+  fastLabel: string
+  fastOn: boolean
+  hasFast: boolean
+  onSetOptions: ModelEditSubmenuProps['onSetOptions']
+  setFast: (enabled: boolean) => void
+  ultrafastOn: boolean
+  ultrafastSupported: boolean
+  unsupportedSpeed: boolean
+}
+
+function SpeedRows({
+  copy,
+  fastLabel,
+  fastOn,
+  hasFast,
+  onSetOptions,
+  setFast,
+  ultrafastOn,
+  ultrafastSupported,
+  unsupportedSpeed
+}: SpeedRowsProps) {
+  return (
+    <>
       {unsupportedSpeed ? (
         <DropdownMenuItem
           onSelect={event => {
@@ -211,8 +305,8 @@ export function ModelOptionsContent({
         </DropdownMenuItem>
       ) : hasFast ? (
         <DropdownMenuItem onSelect={event => event.preventDefault()}>
-          {copy.fast}
-          <Switch aria-label={copy.fast} checked={fastOn} className="ml-auto" onCheckedChange={setFast} size="xs" />
+          {fastLabel}
+          <Switch aria-label={fastLabel} checked={fastOn} className="ml-auto" onCheckedChange={setFast} size="xs" />
         </DropdownMenuItem>
       ) : null}
       {ultrafastSupported ? (
@@ -223,18 +317,6 @@ export function ModelOptionsContent({
             checked={ultrafastOn}
             className="ml-auto"
             onCheckedChange={checked => onSetOptions({ serviceTier: checked ? 'ultrafast' : 'normal' })}
-            size="xs"
-          />
-        </DropdownMenuItem>
-      ) : null}
-      {daybreak ? (
-        <DropdownMenuItem onSelect={event => event.preventDefault()}>
-          {copy.daybreak}
-          <Switch
-            aria-label={copy.daybreak}
-            checked={daybreak.on}
-            className="ml-auto"
-            onCheckedChange={daybreak.set}
             size="xs"
           />
         </DropdownMenuItem>

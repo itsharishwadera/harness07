@@ -8,7 +8,13 @@ import {
   DropdownMenuSubTrigger
 } from '@/components/ui/dropdown-menu'
 
-import { type DaybreakControl, type FastControl, ModelEditSubmenu } from './model-edit-submenu'
+import {
+  type DaybreakControl,
+  type FastControl,
+  ModelEditSubmenu,
+  type ModelOptionsPart,
+  ModelOptionsPartContext
+} from './model-edit-submenu'
 
 // Radix calls these on open; jsdom doesn't implement them.
 beforeAll(() => {
@@ -183,5 +189,67 @@ describe('inherited ultrafast tier on models without ultrafast support', () => {
 
     expect(screen.getByRole('switch', { name: 'Fast' }).getAttribute('aria-checked')).toBe('false')
     expect(screen.queryByRole('switch', { name: 'Ultrafast' })).toBeNull()
+  })
+})
+
+// The composer model menu mounts the options twice, as Claude Code's menu has
+// them: levels in the Effort submenu, the speed switches in a "Fast mode"
+// section of their own that vanishes when the model has no speed control.
+describe('split into Effort and Fast mode parts', () => {
+  const renderPart = (part: ModelOptionsPart, fastControl: FastControl, onSetOptions = vi.fn()) =>
+    render(
+      <ModelOptionsPartContext.Provider value={part}>
+        <DropdownMenu open>
+          <DropdownMenuContent>
+            <DropdownMenuSub open>
+              <DropdownMenuSubTrigger>edit</DropdownMenuSubTrigger>
+              <ModelEditSubmenu
+                defaultEffort="high"
+                effort="medium"
+                fastControl={fastControl}
+                isActive
+                model="m1"
+                onSelectModel={vi.fn()}
+                onSetOptions={onSetOptions}
+                provider="p1"
+                reasoning
+              />
+            </DropdownMenuSub>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </ModelOptionsPartContext.Provider>
+    )
+
+  it('effort part keeps the levels and Thinking but drops the Fast switch', () => {
+    renderPart('effort', { kind: 'param', on: false })
+
+    expect(screen.getByRole('menuitemradio', { name: /^Medium/ })).toBeTruthy()
+    expect(screen.getByText('Thinking')).toBeTruthy()
+    // Thinking's is the one switch left: Fast moved to its own section.
+    expect(screen.getAllByRole('switch')).toHaveLength(1)
+  })
+
+  it('tags the profile default level, not the selected one', () => {
+    renderPart('effort', { kind: 'none' })
+
+    expect(screen.getByRole('menuitemradio', { name: /^High/ }).textContent).toContain('Default')
+    expect(screen.getByRole('menuitemradio', { name: /^Medium/ }).textContent).not.toContain('Default')
+  })
+
+  it('speed part shows only the Enable fast mode switch and reports the flip', () => {
+    const onSetOptions = vi.fn()
+    renderPart('speed', { kind: 'param', on: false }, onSetOptions)
+
+    expect(screen.queryByRole('menuitemradio')).toBeNull()
+    fireEvent.click(screen.getByRole('switch', { name: 'Enable fast mode' }))
+    expect(onSetOptions).toHaveBeenCalledWith({ fast: true })
+  })
+
+  it('speed part renders nothing when the model has no speed control', () => {
+    renderPart('speed', { kind: 'none' })
+
+    expect(screen.queryByText('Fast mode')).toBeNull()
+    expect(screen.queryByText('No options for this model')).toBeNull()
+    expect(screen.queryByRole('switch')).toBeNull()
   })
 })

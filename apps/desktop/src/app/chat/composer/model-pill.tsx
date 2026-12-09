@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react'
 
 import { useSessionView } from '@/app/chat/session-view'
 import { useTourMarker } from '@/app/chat/tour-marker'
+import { ModelOptionsPartContext } from '@/app/shell/model-edit-submenu'
 import { ModelMenuCloseContext } from '@/app/shell/model-menu-panel'
 import { isElementInHiddenPane } from '@/components/pane-shell/pane-visibility'
 import { Button } from '@/components/ui/button'
@@ -43,6 +44,8 @@ const PILL = cn(
   'h-6 min-w-0 shrink gap-1 rounded-[0.375rem] px-2 text-[0.8125rem] font-normal',
   'text-(--ui-text-primary) hover:bg-(--chrome-action-hover) hover:text-foreground'
 )
+
+const MENU_SECTION = 'border-t border-[color-mix(in_srgb,var(--dt-foreground)_10%,transparent)] p-1.5'
 
 /**
  * Composer model selector — the relocated status-bar pill. Reuses the live
@@ -264,14 +267,25 @@ export function ModelPill({
         <ModelMenuCloseContext.Provider value={() => setMenuOpen(false)}>
           {model.modelMenuContent}
           {model.reasoningMenuContent && model.supportsReasoning !== false && (
-            <div className="border-t border-[color-mix(in_srgb,var(--dt-foreground)_10%,transparent)] p-1.5">
+            <div className={MENU_SECTION}>
               <DropdownMenuSub>
                 <DropdownMenuSubTrigger>
                   <span className="min-w-0 flex-1 truncate">{optionCopy.effort}</span>
                   <span className="shrink-0 text-[0.8125rem] text-(--ui-text-tertiary)">{effortLabel}</span>
                 </DropdownMenuSubTrigger>
-                <DropdownMenuSubContent className="w-80">{model.reasoningMenuContent}</DropdownMenuSubContent>
+                <DropdownMenuSubContent className="w-80">
+                  <ModelOptionsPartContext.Provider value="effort">
+                    {model.reasoningMenuContent}
+                  </ModelOptionsPartContext.Provider>
+                </DropdownMenuSubContent>
               </DropdownMenuSub>
+            </div>
+          )}
+          {/* Claude Code's "Fast mode" section. `empty:hidden` drops the divider
+              too when the active model offers no speed control. */}
+          {model.reasoningMenuContent && (
+            <div className={cn(MENU_SECTION, 'empty:hidden')} data-testid="model-menu-fast-mode">
+              <ModelOptionsPartContext.Provider value="speed">{model.reasoningMenuContent}</ModelOptionsPartContext.Provider>
             </div>
           )}
         </ModelMenuCloseContext.Provider>
