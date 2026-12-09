@@ -51,8 +51,8 @@ const BACKGROUND_POLL_MS = 5_000
 
 // A localhost/loopback preview is only meaningful while its dev server is up, so
 // we tie it to a live background process rather than persisting dismissals or
-// letting dead URLs pile up. File previews (a real on-disk artifact) stand alone.
-const isLocalhostPreview = (target: string): boolean => /\b(?:localhost|127\.0\.0\.1|0\.0\.0\.0)\b/i.test(target)
+// letting dead URLs pile up. A file the agent made is a tile under its reply
+// (output-tiles.tsx), never a row here.
 
 // Real codicons per group (no sparkles): a checklist for todos, the agent glyph
 // for subagents, a background process glyph for background tasks.
@@ -174,8 +174,8 @@ export function ComposerStatusStack({ onSubmit, queue, sessionId }: ComposerStat
   }, [sessionId])
 
   // Drop localhost previews once no dev server is left running — that's what made
-  // dead `localhost:5174` chips stick around. On-disk file previews are kept.
-  const visiblePreviews = previews.filter(item => hasRunningBackground || !isLocalhostPreview(item.target))
+  // dead `localhost:5174` chips stick around.
+  const visiblePreviews = hasRunningBackground ? previews : []
 
   // Keep-alive keeps every ever-active tab mounted, so without this gate each
   // background tile's safety-net poll fires every 5s — N sessions means N

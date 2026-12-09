@@ -1,6 +1,6 @@
 import { atom } from 'nanostores'
 
-import { previewArtifactKey, previewName } from '@/lib/preview-targets'
+import { isDevServerTarget, previewArtifactKey, previewName } from '@/lib/preview-targets'
 import { readJson, writeJson } from '@/lib/storage'
 
 import { normalizeProfileKey } from './profile'
@@ -9,8 +9,8 @@ import { isSessionOwnerRoute, type SessionOwnerRoute } from './session-request-r
 import { knownOwnerForSession, storedSessionIdForRuntimeId } from './session-states'
 
 /**
- * Session-scoped feed of previewable artifacts (HTML files, localhost dev URLs)
- * a tool produced. Surfaced as compact links in the composer status stack —
+ * Session-scoped feed of the local dev-server URLs a tool produced. A file the
+ * agent made is a tile under its reply instead (output-tiles.tsx). Surfaced as compact links in the composer status stack —
  * NOT auto-opened and NOT a bulky inline card. Click opens the rail preview or
  * the browser; both are manual.
  *
@@ -363,7 +363,7 @@ function appendPreviewArtifact(sid: string, raw: string, cwd: string, id: string
 export function recordPreviewArtifact(sid: string, target: string, cwd: string, dismissalSid = sid) {
   const raw = target.trim()
 
-  if (!sid || !raw) {
+  if (!sid || !isDevServerTarget(raw)) {
     return
   }
 
@@ -382,7 +382,7 @@ export function recordPreviewArtifact(sid: string, target: string, cwd: string, 
 export function reofferPreviewArtifact(sid: string, target: string, cwd: string, dismissalSid = sid) {
   const raw = target.trim()
 
-  if (!sid || !raw) {
+  if (!sid || !isDevServerTarget(raw)) {
     return
   }
 

@@ -40,61 +40,41 @@ afterEach(() => {
   $previewStatusBySession.set({})
 })
 
-it.each([false, true])('keeps artifact links below the queue with background work: %s', background => {
-  $previewStatusBySession.set({
-    owner: [
-      { cwd: '/tmp', id: 'file', label: 'index.html', target: '/tmp/index.html' },
-      { cwd: '/tmp', id: 'url', label: 'Live preview', target: 'http://localhost:5174' }
-    ]
+const server = () =>
+  $backgroundStatusBySession.set({
+    owner: [{ id: 'process', type: 'background', state: 'running', title: 'Preview server' }]
   })
 
-  if (background) {
-    $backgroundStatusBySession.set({
-      owner: [{ id: 'process', type: 'background', state: 'running', title: 'Preview server' }]
-    })
-  }
+it('keeps a dev-server link below the queue, and only while the server runs', () => {
+  $previewStatusBySession.set({ owner: [{ cwd: '/tmp', id: 'url', label: 'Live preview', target: 'http://localhost:5174' }] })
+  server()
 
   const view = render(stack(true))
-
-  if (background) {
-    // Two previews fold into one closed line; open it to see the rows.
-    fireEvent.click(screen.getByRole('button', { name: '2 previews' }))
-  }
-
-  const file = screen.getByText('index.html')
-  const header = screen.getByRole('button', { name: /1 Queued/ })
-  expectBefore(header, file)
-  expect(screen.queryAllByText('Live preview')).toHaveLength(background ? 1 : 0)
-
-  expectBefore(screen.getByText('Queued request'), file)
-
-  if (background) {
-    expectBefore(file, screen.getByText('Live preview'))
-    act(() => $backgroundStatusBySession.set({}))
-    expect(screen.queryByText('Live preview')).toBeNull()
-    expectBefore(screen.getByText('Queued request'), file)
-  }
+  const link = screen.getByText('Live preview')
+  expectBefore(screen.getByRole('button', { name: /1 Queued/ }), link)
+  expectBefore(screen.getByText('Queued request'), link)
 
   view.rerender(stack(false))
   view.rerender(stack(true))
-  expectBefore(screen.getByRole('button', { name: /1 Queued/ }), file)
+  expectBefore(screen.getByRole('button', { name: /1 Queued/ }), screen.getByText('Live preview'))
+
+  act(() => $backgroundStatusBySession.set({}))
+  expect(screen.queryByText('Live preview')).toBeNull()
 })
 
 it('folds several previews into one closed line and keeps a single one open', () => {
-  $previewStatusBySession.set({
-    owner: [
-      { cwd: '/tmp', id: 'a', label: 'a.html', target: '/tmp/a.html' },
-      { cwd: '/tmp', id: 'b', label: 'b.html', target: '/tmp/b.html' }
-    ]
-  })
+  const a = { cwd: '/tmp', id: 'a', label: 'localhost:5173', target: 'http://localhost:5173' }
+  const b = { cwd: '/tmp', id: 'b', label: 'localhost:8000', target: 'http://localhost:8000' }
+  $previewStatusBySession.set({ owner: [a, b] })
+  server()
 
   render(stack(false))
-  expect(screen.queryByText('a.html')).toBeNull()
+  expect(screen.queryByText('localhost:5173')).toBeNull()
   fireEvent.click(screen.getByRole('button', { name: '2 previews' }))
-  expect(screen.getByText('a.html')).toBeTruthy()
-  expect(screen.getByText('b.html')).toBeTruthy()
+  expect(screen.getByText('localhost:5173')).toBeTruthy()
+  expect(screen.getByText('localhost:8000')).toBeTruthy()
 
-  act(() => $previewStatusBySession.set({ owner: [{ cwd: '/tmp', id: 'a', label: 'a.html', target: '/tmp/a.html' }] }))
-  expect(screen.getByText('a.html')).toBeTruthy()
+  act(() => $previewStatusBySession.set({ owner: [a] }))
+  expect(screen.getByText('localhost:5173')).toBeTruthy()
   expect(screen.queryByRole('button', { name: /previews/ })).toBeNull()
 })

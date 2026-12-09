@@ -34,6 +34,7 @@ import {
 import { MessageHoverTime } from '@/components/assistant-ui/thread/message-hover-time'
 import { MESSAGE_PARTS_COMPONENTS } from '@/components/assistant-ui/thread/message-parts'
 import { ReactionPicker } from '@/components/assistant-ui/thread/message-reactions'
+import { OutputTiles } from '@/components/assistant-ui/thread/output-tiles'
 import { ResponseMessageIds } from '@/components/assistant-ui/thread/response-group'
 import { ResponseLoadingIndicator, TurnActivityIndicator } from '@/components/assistant-ui/thread/status'
 import { TaskPlanCard } from '@/components/assistant-ui/thread/task-plan-card'
@@ -335,6 +336,7 @@ const AssistantMessageBody: FC<AssistantMessageProps & { collapsedNotice?: null 
             <StoppedNotice />
             <AssistantStatusSlot />
             <AssistantPreviewEmbeds />
+            <SettledOutputTiles />
             <MessagePrimitive.Error>
               <ErrorCard onDismiss={onDismissError ? () => onDismissError(messageId) : undefined} />
             </MessagePrimitive.Error>
@@ -528,6 +530,14 @@ const AssistantPreviewEmbeds: FC = () => {
  * stack a wall of stale cards down the transcript. Sending the next message
  * retires it — the working tree it describes is already history by then.
  */
+/** The files this message's tools produced, as tiles once it settles: a tile
+ *  per write while the agent is still working would thrash the transcript. */
+const SettledOutputTiles: FC = () => {
+  const parts = useAuiState(s => (s.message.status?.type === 'running' ? EMPTY_PARTS : s.message.parts))
+
+  return <OutputTiles parts={parts} />
+}
+
 const SettledChangedFiles: FC = () => {
   const settledParts = useAuiState(s => {
     const isLastMessage = s.thread.messages[s.thread.messages.length - 1]?.id === s.message.id

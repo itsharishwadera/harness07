@@ -34,10 +34,11 @@ function tileView(): SessionView {
 
 function renderToolRow(wrap: (node: ReactNode) => ReactNode, overrides: Record<string, unknown> = {}) {
   const props = {
-    args: { path: '/tile/work/report.html' },
-    result: { path: '/tile/work/report.html' },
+    // Only a local dev server feeds the strip; a written file is a tile under the reply.
+    args: { url: 'http://localhost:5173/' },
+    result: { url: 'http://localhost:5173/' },
     toolCallId: 'call-1',
-    toolName: 'write_file',
+    toolName: 'browser_navigate',
     ...overrides
   } as unknown as ComponentProps<typeof ToolFallback>
 

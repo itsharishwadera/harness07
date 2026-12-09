@@ -40,6 +40,11 @@ export function previewTargetFromMarkdownHref(href?: string): string | null {
   }
 }
 
+/** A local dev server's URL: the only preview that sits above the composer.
+ *  A file the agent made is a tile under its reply instead. */
+export const isDevServerTarget = (target: string): boolean =>
+  /^https?:\/\/(?:localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])(?=[:/?#]|$)/i.test(target.trim())
+
 export function previewName(target: string): string {
   // `new URL('C:\\...')` would read the drive letter as a URL scheme.
   if (isWindowsAbsolutePath(target)) {

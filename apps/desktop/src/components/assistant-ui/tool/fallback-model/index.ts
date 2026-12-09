@@ -1575,7 +1575,7 @@ export function toolPreviewOutcome(part: ToolPart): { previewTarget: string; sta
   const resultRecord = toolResultRecord(part)
 
   return {
-    previewTarget: toolPreviewTarget(part.toolName, parseMaybeObject(part.args), resultRecord),
+    previewTarget: toolPreviewTarget(part.innerToolName || part.toolName, parseMaybeObject(part.args), resultRecord),
     status: toolStatus(part, resultRecord)
   }
 }

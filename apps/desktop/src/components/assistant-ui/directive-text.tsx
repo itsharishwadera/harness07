@@ -3,19 +3,17 @@
 import type { Unstable_DirectiveFormatter, Unstable_DirectiveSegment, Unstable_TriggerItem } from '@assistant-ui/core'
 import type { TextMessagePartComponent, TextMessagePartProps } from '@assistant-ui/react'
 import type { FC } from 'react'
-import { Fragment, useEffect, useMemo, useState } from 'react'
+import { Fragment, useMemo } from 'react'
 
 import { isPastedContentPath } from '@/app/chat/composer/large-paste'
 import { ZoomableImage } from '@/components/chat/zoomable-image'
 import { type I18nContextValue, useI18n } from '@/i18n'
-import { isReadFileErrorResult } from '@/lib/desktop-fs'
 import { extractEmbeddedImages } from '@/lib/embedded-images'
 import { ExternalLink, openLink } from '@/lib/external-link'
 import { triggerHaptic } from '@/lib/haptics'
-import { downscaleDataUrlForPreview, FALLBACK_PLACEHOLDER } from '@/lib/image-resize'
-import { gatewayMediaDataUrl, isRemoteGateway } from '@/lib/media'
 import { useSessionLinkTitle } from '@/lib/session-link-title'
 import { parseSessionRefValue, sessionRefFallbackLabel } from '@/lib/session-refs'
+import { useLocalImage } from '@/lib/use-local-image'
 import { cn } from '@/lib/utils'
 
 import {
@@ -423,62 +421,9 @@ const MissingImage: FC<{ id: string }> = ({ id }) => {
  * messages render after the backend embeds the data URL, so the UX is stable
  * across initial send and refresh. */
 const DirectiveImage: FC<{ id: string; label: string }> = ({ id, label }) => {
-  // `blob:` joins the direct-URL set: the object URL is already renderer-local
-  // (the whole point of the OS-drop preview path), so painting it is free of
-  // the IPC read the path branch would issue.
-  const isUrl = /^(?:https?|data|blob):/i.test(id)
   // `src` is the bounded thumbnail painted inline; `zoomSrc` is the full-
-  // resolution source the lightbox and download use. Keeping inline bounded is
-  // what lets the in-flight bubble render an `@image:<path>` ref without the
-  // multi-image paint freeze the 512px cap exists to prevent (#93204).
-  const [src, setSrc] = useState<string | null>(isUrl ? id : null)
-  const [zoomSrc, setZoomSrc] = useState<string | null>(isUrl ? id : null)
-  const [failed, setFailed] = useState(false)
-
-  useEffect(() => {
-    if (isUrl || !id) {
-      return
-    }
-
-    let alive = true
-
-    // Remote gateway: the image lives on the gateway's disk, not ours — fetch
-    // it over the authenticated API. Local: read it straight off this disk.
-    const load =
-      window.hermesDesktop && isRemoteGateway() ? gatewayMediaDataUrl(id) : window.hermesDesktop?.readFileDataUrl(id)
-
-    void Promise.resolve(load)
-      .then(async url => {
-        if (!alive) {
-          return
-        }
-
-        // A missing file (the gateway sweeps uploads a day after the turn) is
-        // a settled failure, not a thumbnail still on its way.
-        if (isReadFileErrorResult(url) || !url) {
-          setFailed(true)
-
-          return
-        }
-
-        // Full resolution powers the click-to-zoom lightbox and Save; the inline
-        // <img> gets a bounded thumbnail so a turn full of screenshots does not
-        // hand Chromium multi-MB paint sources.
-        setZoomSrc(url)
-        const thumbnail = await downscaleDataUrlForPreview(url)
-
-        if (!alive) {
-          return
-        }
-
-        setSrc(thumbnail && thumbnail !== FALLBACK_PLACEHOLDER ? thumbnail : url)
-      })
-      .catch(() => alive && setFailed(true))
-
-    return () => {
-      alive = false
-    }
-  }, [id, isUrl])
+  // resolution source the lightbox and download use.
+  const { failed, src, zoomSrc } = useLocalImage(id)
 
   // Never the cache path as a label: it means nothing to the reader.
   if (failed) {

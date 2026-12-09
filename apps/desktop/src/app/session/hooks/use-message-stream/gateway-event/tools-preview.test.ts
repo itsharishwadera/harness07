@@ -15,7 +15,8 @@ import { handleToolEvent } from './tools'
 import type { GatewayEventContext } from './types'
 
 const sid = 'preview-production'
-const args = { path: '/work/report.html' }
+// Only a local dev server is offered above the composer; a file is a tile.
+const args = { url: 'http://localhost:5173/report.html' }
 
 function pending() {
   const state = createClientSessionState('production-stored')
@@ -87,8 +88,8 @@ it('reoffers a real later production, never a historical mount or duplicate comp
   pending()
   deliver(event(10))
   expect($previewStatusBySession.get()[sid]).toHaveLength(1)
-  dismissPreviewArtifact(sid, '/work/report.html')
-  recordPreviewArtifact(sid, 'file:///work/report.html', '/work')
+  dismissPreviewArtifact(sid, 'http://localhost:5173/report.html')
+  recordPreviewArtifact(sid, 'http://localhost:5173/report.html', '/work')
   deliver(event(10))
   pending()
   deliver(event(11, { error: 'Permission denied' }))
@@ -96,7 +97,7 @@ it('reoffers a real later production, never a historical mount or duplicate comp
   pending()
   deliver(event(12))
   expect($previewStatusBySession.get()[sid]).toHaveLength(1)
-  dismissPreviewArtifact(sid, '/work/report.html')
+  dismissPreviewArtifact(sid, 'http://localhost:5173/report.html')
   deliver(event(12))
   expect($previewStatusBySession.get()[sid]).toBeUndefined()
 })
@@ -155,8 +156,8 @@ it('keeps dismissal when a missed completion arrives through the real reconnect 
     const request = sockets[1].sent.map(text => JSON.parse(text)).find(value => value.method === 'session.events.since')
     recordSessionEventScope({ session_id: sid, connectionId: 'local', profile: 'default' })
     pending()
-    recordPreviewArtifact(sid, '/work/report.html', '/work', 'production-stored')
-    dismissPreviewArtifact(sid, '/work/report.html', 'production-stored')
+    recordPreviewArtifact(sid, 'http://localhost:5173/report.html', '/work', 'production-stored')
+    dismissPreviewArtifact(sid, 'http://localhost:5173/report.html', 'production-stored')
     const seen = vi.fn()
     client.on('tool.complete', seen)
     sockets[1].frame({
