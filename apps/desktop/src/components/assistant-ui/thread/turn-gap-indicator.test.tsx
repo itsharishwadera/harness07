@@ -1,7 +1,7 @@
-// The gap case: the agent is working, the composer's arc border is on and Stop
-// is armed, but the tail bubble has settled — a sealed interim row, or a turn
-// whose last message completed while the agent kept going. The transcript used
-// to show nothing there, and the seconds went uncounted.
+// Claude Code's turn footer ("1m 55s · 8.8k tokens · Thinking"): one line under
+// the turn for as long as the agent works — including the gaps where the tail
+// bubble has settled (a sealed interim row, a finished message while the agent
+// keeps going) and while a tool call runs — timing the whole turn.
 import { AssistantRuntimeProvider, type ThreadMessage } from '@assistant-ui/react'
 import { act, cleanup, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -60,7 +60,7 @@ const RuntimeHarness = ({ messages }: { messages: ChatMessage[] }) => {
 
 const timerText = (value: string) => screen.getAllByText((_, node) => node?.textContent === value)
 
-describe('the turn timer covers the gaps, not just the streaming', () => {
+describe('the turn footer covers the whole turn', () => {
   beforeEach(() => {
     vi.useFakeTimers()
     vi.setSystemTime(new Date('2026-01-01T00:00:00.000Z'))
@@ -84,8 +84,7 @@ describe('the turn timer covers the gaps, not just the streaming', () => {
 
   it('times a settled tail bubble while the session is still working', () => {
     // The sealed-bubble gap. Nothing is running at message level; the session
-    // is busy, so the transcript owes the user a line and a count — measured
-    // from the last thing the turn produced, not from when the row appeared.
+    // is busy, so the transcript owes the user a line and a count.
     const { container } = render(
       <Harness
         messages={[userMessage('u1', 'do the thing'), assistant('a1', [{ type: 'text', text: 'On it.' }], false)]}
@@ -98,25 +97,44 @@ describe('the turn timer covers the gaps, not just the streaming', () => {
     expect(timerText('7s').length).toBeGreaterThan(0)
   })
 
-  it('times the gap between a finished tool call and the next thing', () => {
-    const { container } = render(
-      <Harness messages={[userMessage('u1', 'read it'), assistant('a1', [toolCall('read_file', true)], true)]} />
+  it('times the whole turn, not the gap since the last thing it produced', () => {
+    const { container, rerender } = render(
+      <Harness messages={[userMessage('u1', 'read it'), assistant('a1', [toolCall('read_file', false)], true)]} />
     )
 
     act(() => vi.advanceTimersByTime(9_000))
+    rerender(
+      <Harness
+        messages={[
+          userMessage('u1', 'read it'),
+          assistant('a1', [toolCall('read_file', true), { type: 'text', text: 'Read it.' }], true)
+        ]}
+      />
+    )
+    act(() => vi.advanceTimersByTime(3_000))
 
     expect(container.querySelector('[data-slot="aui_turn-activity"]')).not.toBeNull()
-    expect(timerText('9s').length).toBeGreaterThan(0)
+    expect(timerText('12s').length).toBeGreaterThan(0)
   })
 
-  it('stays silent under a tool call still in flight — that row has its own timer', () => {
+  it('names the running tool as the phase while a call is in flight', () => {
     const { container } = render(
       <Harness messages={[userMessage('u1', 'run it'), assistant('a1', [toolCall('terminal', false)], true)]} />
     )
 
-    act(() => vi.advanceTimersByTime(9_000))
+    act(() => vi.advanceTimersByTime(4_000))
 
-    expect(container.querySelector('[data-slot="aui_turn-activity"]')).toBeNull()
+    const row = container.querySelector('[data-slot="aui_turn-activity"]')
+    expect(row?.textContent).toContain('4s')
+    expect(row?.textContent).toContain('Running')
+  })
+
+  it('shows from the first moment, with no quiet wait before it appears', () => {
+    const { container } = render(
+      <Harness messages={[userMessage('u1', 'go'), assistant('a1', [{ type: 'text', text: 'Starting' }], true)]} />
+    )
+
+    expect(container.querySelector('[data-slot="aui_turn-activity"][data-state="active"]')).not.toBeNull()
   })
 
   it('stops when the session stops working', () => {

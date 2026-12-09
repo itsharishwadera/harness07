@@ -4,7 +4,7 @@ import { useStore } from '@nanostores/react'
 import { type FC, type ReactNode, useEffect, useMemo, useState } from 'react'
 
 import { useSessionView } from '@/app/chat/session-view'
-import { activitySignature, toolNarratesWait, TURN_QUIET_S } from '@/components/assistant-ui/thread/turn-activity'
+import { runningToolName } from '@/components/assistant-ui/thread/turn-activity'
 import { toolPresentVerb } from '@/components/assistant-ui/tool/run-summary'
 import { useElapsedSeconds } from '@/components/chat/activity-timer'
 import { ActivityTimerText } from '@/components/chat/activity-timer-text'
@@ -336,25 +336,6 @@ export const BackgroundResumeNotice: FC = () => {
   )
 }
 
-// Hands a turn back from the user, re-arming the quiet mark: see the call site.
-function useHandBackQuiet(
-  awaitingInput: boolean,
-  turnStartedAt: number | undefined,
-  setQuietSince: (since: number) => void
-) {
-  const [handBack, setHandBack] = useState({ awaitingInput, turnStartedAt })
-
-  if (handBack.awaitingInput !== awaitingInput || handBack.turnStartedAt !== turnStartedAt) {
-    setHandBack({ awaitingInput, turnStartedAt })
-
-    if (turnStartedAt !== undefined && turnStartedAt !== handBack.turnStartedAt) {
-      setQuietSince(turnStartedAt)
-    } else if (handBack.awaitingInput && !awaitingInput) {
-      setQuietSince(Date.now())
-    }
-  }
-}
-
 interface TurnActivityRowProps {
   active: boolean
   elapsed: number
@@ -378,42 +359,26 @@ const TurnActivityRow: FC<TurnActivityRowProps> = ({ active, elapsed, hint, loca
   )
 }
 
-// Tail activity row. The pre-first-token spinner goes away once content flows,
-// but a turn keeps working through gaps it produces nothing during — between
-// one tool result landing and the next call arriving, while the provider
-// thinks, while a sealed bubble waits on the next one. The composer's arc
-// border and Stop button are lit through all of it; the transcript used to be
-// silent for most of it, and those seconds went uncounted.
+// Tail activity row: Claude Code's turn footer, "1m 55s · 8.8k tokens ·
+// Thinking". It stays under the turn for as long as the turn works — through
+// streaming, tool calls and the gaps between them — and times the WHOLE turn,
+// so the figure only ever grows. It follows the SAME busy signal as the
+// composer's arc border and Stop button, and names what the turn is doing: a
+// named wait, the running tool ("Running", "Editing"), else thinking. The one
+// pause it leaves out is a question the user is answering: that wait is theirs.
 //
-// So this row follows the SAME busy signal the composer does, and times every
-// gap from the moment the turn last showed something rather than from its own
-// mount. What it doesn't do is double-narrate: a tool call in flight already
-// carries its own row and timer.
-//
-// Subscribes to the activity signal ITSELF (rather than taking it as a prop)
-// so that per-token updates re-render only this leaf, not the whole
-// AssistantMessage subtree.
+// Subscribes to what it needs ITSELF (rather than taking props) so per-token
+// updates re-render only this leaf, not the whole AssistantMessage subtree.
 export const TurnActivityIndicator: FC<{ thinking?: boolean }> = ({ thinking = false }) => {
   // Same rule the reasoning disclosure renders by (message-parts.tsx).
   const showReasoning = useStore($showReasoning)
-  const activity = useAuiState(s => activitySignature(s.message.content, showReasoning))
-
-  // Timestamp of the last visible progress, held from the moment the quiet
-  // spell qualifies. Holding the timestamp (not a boolean) is what lets the
-  // timer read "quiet for 12s" rather than the age of this component, which is
-  // the whole turn so far.
-  const [quietSince, setQuietSince] = useState<number | undefined>(undefined)
 
   const { awaitingInput, busy, compacting, drafting, providerWait, turnStartedAt, turnTokens } =
     useThreadSessionStatus()
 
-  const hint = useStatusHint(compacting, drafting, providerWait)
-
-  // A tool run at the tail already narrates the wait — its summary counts the
-  // calls, its ticker names the current one, and it carries its own timer. A
-  // second spinner under that adds a line and says nothing new. Silent tools
-  // (`todo`, reactions) render nothing, so they narrate nothing.
-  const toolNarrating = useAuiState(s => toolNarratesWait(s.message.content))
+  const statusHint = useStatusHint(compacting, drafting, providerWait)
+  const runningTool = useAuiState(s => runningToolName(s.message.content))
+  const hint = statusHint || (runningTool ? toolPresentVerb(runningTool) : '')
 
   // Streaming can lead busy by one view flush on the first turn of a fresh
   // chat. Honor that lead only while this session still has an armed turn
@@ -421,50 +386,17 @@ export const TurnActivityIndicator: FC<{ thinking?: boolean }> = ({ thinking = f
   // must not keep its tail timer running after the turn ends.
   const messageRunning = useAuiState(s => s.message.status?.type === 'running')
   const working = busy || (messageRunning && turnStartedAt !== undefined)
+  const active = working && !awaitingInput
 
   // Renderer-synthesized load bar (see ResponseLoadingIndicator).
-  const localLoad = useLocalModelLoad(working && !hint && !toolNarrating)
-
-  useEffect(() => {
-    setQuietSince(undefined)
-    const seenAt = Date.now()
-    const id = window.setTimeout(() => setQuietSince(seenAt), TURN_QUIET_S * 1000)
-
-    return () => window.clearTimeout(id)
-  }, [activity])
-
-  // The user handing the turn back is progress too: a hidden setup prompt
-  // starts a fresh turn under the card it answers, and an answered question
-  // card resumes the turn it paused. Neither is a gap between two quick calls,
-  // so the wait after it shows at once, timed from that moment, the way a
-  // normal send's row does.
-  useHandBackQuiet(awaitingInput, turnStartedAt, setQuietSince)
-
-  // Every second the app claims to be working belongs to something. A named
-  // wait says what it is straight away; an unnamed gap has to go quiet for
-  // TURN_QUIET_S first, or a run of quick calls would strobe a row between
-  // each one. The two exemptions are waits already accounted for elsewhere: a
-  // question the user is answering, and a tool call carrying its own timer.
-  // A live local-model load is a named wait too — it must not wait out the
-  // quiet window (the load IS the story from second one).
-  const active =
-    working && !awaitingInput && !toolNarrating && (Boolean(hint) || localLoad !== null || quietSince !== undefined)
-
-  // Compaction owns the whole turn, so it keeps counting from the turn's start;
-  // anything else counts from the moment the turn last produced something — the
-  // gap's own mark, or the draft's, whichever named the wait first.
-  const elapsed = useElapsedSeconds(
-    active,
-    undefined,
-    compacting ? turnStartedAt : (quietSince ?? drafting?.since ?? turnStartedAt)
-  )
+  const localLoad = useLocalModelLoad(active && !hint)
+  const elapsed = useElapsedSeconds(active, undefined, turnStartedAt)
 
   // Once the row has been shown, keep its live region mounted across
-  // quiet/working flips: remounting a role="status" node makes screen readers
-  // re-announce it on every gap (#46225). While idle it is visually hidden
-  // (sr-only, not display:none, so it stays in the accessibility tree) and
-  // empty and unlabelled — the pulse and timer only mount while active, so an idle window
-  // holds no pulse beat.
+  // working/idle flips: remounting a role="status" node makes screen readers
+  // re-announce it (#46225). While idle it is visually hidden (sr-only, not
+  // display:none, so it stays in the accessibility tree) and empty and
+  // unlabelled — the pulse and timer only mount while active.
   const [everActive, setEverActive] = useState(false)
 
   if (active && !everActive) {
