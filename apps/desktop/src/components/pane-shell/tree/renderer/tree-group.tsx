@@ -59,6 +59,7 @@ import {
   workspaceScopeKey
 } from '../../workspace-scope'
 import type { DropPosition, GroupNode } from '../model'
+import { $expandedPanelGroup, clearPanelExpanded, togglePanelExpanded } from '../panel-expand'
 import { $panelAdd } from '../panel-menu'
 import {
   $dropHint,
@@ -472,6 +473,16 @@ export function TreeGroup({
   // when it holds a Browser (a main-placed tile): squeezed into the titlebar
   // beside the controls they scrolled and clipped ("eviev Files Termir Bro").
   const sidePanel = Boolean(panelAdd?.appliesTo(node.panes)) && !node.panes.includes('workspace')
+  const expanded = useStore($expandedPanelGroup) === node.id && sidePanel && !node.minimized
+
+  // A minimized, emptied or re-tenanted panel gives the chat its column back.
+  useEffect(() => {
+    if (!sidePanel || node.minimized) {
+      clearPanelExpanded(node.id)
+    }
+  }, [node.id, node.minimized, sidePanel])
+
+  useEffect(() => () => clearPanelExpanded(node.id), [node.id])
 
   const sidebarGroup =
     sidePanel || !node.panes.some(id => id === 'workspace' || paneChrome(paneFor(id)).placement === 'main')
@@ -689,8 +700,10 @@ export function TreeGroup({
   return (
     <div
       className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-(--ui-editor-surface-background)"
+      data-panel-expanded={expanded || undefined}
       data-tree-group={node.id}
       data-window-top={topEdge || undefined}
+      data-workspace-zone={node.panes.includes('workspace') || undefined}
       // Advertises the visible tab strip so panes can drop their own
       // self-naming labels (see [data-pane-self-label] in styles.css).
       data-zone-header={headerVisible || undefined}
@@ -823,6 +836,24 @@ export function TreeGroup({
                 titlebar={tabsInTitlebar}
                 trailing={
                   <>
+                    {/* Claude Code's panel toolbar: a rule, then Expand and Hide. */}
+                    {sidePanel && !node.minimized && (
+                      <>
+                        <span aria-hidden className="mx-1 h-4 w-px shrink-0 self-center bg-(--ui-stroke-tertiary)" />
+                        <Tip label={expanded ? t.zones.restorePanel : t.zones.expandPanel} side="bottom">
+                          <button
+                            aria-label={expanded ? t.zones.restorePanel : t.zones.expandPanel}
+                            aria-pressed={expanded}
+                            className="grid size-7 shrink-0 place-items-center self-center rounded-[0.5rem] text-(--ui-text-tertiary) transition-colors hover:bg-(--ui-control-hover-background) hover:text-foreground [-webkit-app-region:no-drag]"
+                            onClick={() => togglePanelExpanded(node.id)}
+                            onPointerDown={e => e.stopPropagation()}
+                            type="button"
+                          >
+                            <Codicon name={expanded ? 'screen-normal' : 'screen-full'} size="0.875rem" />
+                          </button>
+                        </Tip>
+                      </>
+                    )}
                     {minimizable && (
                       <button
                         aria-label={node.minimized ? t.zones.restore : minimizeLabel}
@@ -865,7 +896,14 @@ export function TreeGroup({
                             isActive &&
                               '[--tab-bg:var(--ui-bg-elevated)] shadow-[0_0_0_1px_color-mix(in_srgb,var(--dt-foreground)_5%,transparent)]'
                           ),
-                        sidePanel && 'my-1.5 h-[calc(100%-0.75rem)]'
+                        // No fill on the open tab: Claude Code marks it with text alone, 90% against 60%.
+                        sidePanel &&
+                          cn(
+                            'my-1.5 h-[calc(100%-0.75rem)]',
+                            isActive
+                              ? '[--tab-bg:transparent] text-[rgb(from_var(--dt-foreground)_r_g_b_/_0.9)]'
+                              : 'text-[rgb(from_var(--dt-foreground)_r_g_b_/_0.6)]'
+                          )
                       )}
                       data-tree-tab={paneId}
                       key={paneId}

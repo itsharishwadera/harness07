@@ -2642,6 +2642,19 @@ button[data-slot='aui_msg-reactions'] svg {
   height: 1rem;
 }
 
+/* An expanded side panel spreads over the chat: the chat's column folds to zero
+   width (it stays mounted) and the panel takes the room. Inline split weights
+   are styles, hence the !important. */
+[data-tree-split]:has(> * > [data-panel-expanded]) > :has(> [data-workspace-zone]) {
+  flex: 0 0 0px !important;
+  min-width: 0 !important;
+  overflow: hidden;
+}
+
+[data-tree-split] > :has(> [data-panel-expanded]) {
+  flex: 1 1 0px !important;
+}
+
 /* A reply's own row runs a size up: Claude Code's reply actions are 28px. */
 [data-slot='aui_assistant-message-root'] [data-slot='aui_msg-actions'] button,
 [data-slot='aui_assistant-message-root'] button[data-slot='aui_msg-reactions'] {

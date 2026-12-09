@@ -4018,6 +4018,8 @@ export interface Translations extends NoticeTranslations {
     panelTerminal: string
     panelFiles: string
     panelChanges: string
+    expandPanel: string
+    restorePanel: string
     newTab: string
     pluginDisabled: (pluginId: string) => string
     pluginDisabledBody: string

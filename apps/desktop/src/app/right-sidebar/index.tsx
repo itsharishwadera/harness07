@@ -1,5 +1,5 @@
 import { useStore } from '@nanostores/react'
-import { type ComponentProps, useCallback, useEffect } from 'react'
+import { type ComponentProps, useCallback, useEffect, useState } from 'react'
 
 import { TreeSkeleton } from '@/components/chat/skeletons'
 import { ErrorBoundary } from '@/components/error-boundary'
@@ -164,6 +164,7 @@ function FilesystemTab({
 }: FilesystemTabProps) {
   const { t } = useI18n()
   const r = t.rightSidebar
+  const [filter, setFilter] = useState('')
 
   // No working directory (a bare/detached chat) → no tree, but keep a way back
   // into a folder (#53004): the projects paradigm removed the old folder picker,
@@ -232,6 +233,23 @@ function FilesystemTab({
           </Button>
         </Tip>
       </RightSidebarSectionHeader>
+      <div className="shrink-0 px-1.5 pb-1.5">
+        <input
+          aria-label={r.filterFiles}
+          className="h-7 w-full rounded-[0.5rem] border border-(--ui-stroke-tertiary) bg-transparent px-2.5 text-[0.8125rem] text-foreground outline-none placeholder:text-(--ui-text-quaternary) focus-visible:border-(--ui-stroke-secondary)"
+          onChange={event => setFilter(event.target.value)}
+          onKeyDown={event => {
+            if (event.key === 'Escape' && filter) {
+              event.stopPropagation()
+              setFilter('')
+            }
+          }}
+          placeholder={r.filterFiles}
+          spellCheck={false}
+          type="search"
+          value={filter}
+        />
+      </div>
       <FileTreeBody
         collapseNonce={collapseNonce}
         cwd={cwd}
@@ -245,6 +263,7 @@ function FilesystemTab({
         onPreviewFile={onPreviewFile}
         onRetry={onRefresh}
         openState={openState}
+        searchTerm={filter.trim() || undefined}
       />
     </div>
   )
@@ -273,6 +292,7 @@ interface FileTreeBodyProps {
    *  is the impatient-user path. */
   onRetry?: () => void
   openState: ReturnType<typeof useProjectTree>['openState']
+  searchTerm?: string
 }
 
 function FileTreeBody({
@@ -287,7 +307,8 @@ function FileTreeBody({
   onNodeOpenChange,
   onPreviewFile,
   onRetry,
-  openState
+  openState,
+  searchTerm
 }: FileTreeBodyProps) {
   const { t } = useI18n()
   const r = t.rightSidebar
@@ -351,6 +372,7 @@ function FileTreeBody({
         onNodeOpenChange={onNodeOpenChange}
         onPreviewFile={onPreviewFile}
         openState={openState}
+        searchTerm={searchTerm}
       />
     </ErrorBoundary>
   )

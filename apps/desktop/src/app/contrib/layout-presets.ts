@@ -100,8 +100,26 @@ export function registerSidePanelMenu() {
     appliesTo: paneIds => paneIds.some(isPanelTenant),
     // Claude Code opens its side panel at half the window.
     width: '50vw',
+    // Claude Code's order: Changes and Files, then the rest beside them.
     items: () => [
       {
+        section: 0,
+        id: 'review',
+        icon: 'git-compare',
+        label: translateNow('zones.panelChanges'),
+        shortcut: shortcutFor('view.toggleReview'),
+        run: groupId => bringPaneIntoGroup('review', groupId)
+      },
+      {
+        section: 0,
+        id: 'files',
+        icon: 'files',
+        label: translateNow('zones.panelFiles'),
+        shortcut: shortcutFor('view.showFiles'),
+        run: groupId => bringPaneIntoGroup('files', groupId)
+      },
+      {
+        section: 1,
         id: 'browser',
         icon: 'globe',
         label: translateNow('zones.panelBrowser'),
@@ -112,6 +130,7 @@ export function registerSidePanelMenu() {
         }
       },
       {
+        section: 1,
         id: 'terminal',
         icon: 'terminal',
         label: translateNow('zones.panelTerminal'),
@@ -132,20 +151,6 @@ export function registerSidePanelMenu() {
             createTerminal()
           }
         }
-      },
-      {
-        id: 'files',
-        icon: 'files',
-        label: translateNow('zones.panelFiles'),
-        shortcut: shortcutFor('view.showFiles'),
-        run: groupId => bringPaneIntoGroup('files', groupId)
-      },
-      {
-        id: 'review',
-        icon: 'git-compare',
-        label: translateNow('zones.panelChanges'),
-        shortcut: shortcutFor('view.toggleReview'),
-        run: groupId => bringPaneIntoGroup('review', groupId)
       }
     ]
   })

@@ -241,7 +241,8 @@ export const KEYBIND_ACTIONS: readonly KeybindActionMeta[] = [
   // toggle; ⌘K, the layout editor and Settings → Appearance are its doors.
   { id: 'view.toggleSimpleMode', category: 'view', defaults: [] },
   // ⌘G — "g" for git; the review pane is the source-control view.
-  { id: 'view.toggleReview', category: 'view', defaults: ['mod+g'] },
+  // ⌘⇧D first: Claude Code's Changes shortcut, the one the side panel's menu shows.
+  { id: 'view.toggleReview', category: 'view', defaults: ['mod+shift+d', 'mod+g'] },
   { id: 'view.showFiles', category: 'view', defaults: [] },
   // ⌘⇧L — "L" for location, the address-bar chord every browser shares. Plain
   // ⌘L is the terminal's selection shortcut, hence the shift.

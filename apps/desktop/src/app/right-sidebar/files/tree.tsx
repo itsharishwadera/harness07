@@ -17,7 +17,8 @@ import { FileEntryContextMenu, InlineRenameInput, isRenameShortcut } from '../fi
 import { getFileTreeDndManager } from './dnd-manager'
 import type { TreeNode } from './use-project-tree'
 
-const ROW_HEIGHT = 22
+// Claude Code's file tree: 28px rows with 8px corners and 14px names.
+const ROW_HEIGHT = 28
 const INDENT = 10
 /** Fixed base inset (`px-6.5`) layered on top of arborist's depth indent. */
 const TREE_ROW_INSET = '17px'
@@ -44,7 +45,12 @@ interface ProjectTreeProps {
   onNodeOpenChange: (id: string, open: boolean) => void
   onPreviewFile?: (path: string) => void
   openState: Record<string, boolean>
+  /** Shows only names containing this (and the folders above them). */
+  searchTerm?: string
 }
+
+const matchesName = (node: NodeApi<TreeNode>, term: string) =>
+  Boolean(node.data?.name.toLowerCase().includes(term.toLowerCase()))
 
 export function ProjectTree({
   collapseNonce,
@@ -55,7 +61,8 @@ export function ProjectTree({
   onLoadChildren,
   onNodeOpenChange,
   onPreviewFile,
-  openState
+  openState,
+  searchTerm
 }: ProjectTreeProps) {
   markRightPanePerf('project-tree-render')
 
@@ -203,6 +210,8 @@ export function ProjectTree({
           ref={treeRef}
           renderRow={ProjectTreeRowContainer}
           rowHeight={ROW_HEIGHT}
+          searchMatch={matchesName}
+          searchTerm={searchTerm}
           width={size.width}
         >
           {props => (
@@ -308,7 +317,7 @@ function ProjectTreeRow({
       aria-expanded={isFolder ? node.isOpen : undefined}
       aria-selected={node.isSelected}
       className={cn(
-        'group/row row-hover flex h-full select-none items-center gap-1 border border-transparent px-3 text-xs font-normal leading-(--file-tree-row-height) text-(--ui-text-secondary) hover:text-foreground',
+        'group/row row-hover mx-1.5 flex h-full select-none items-center gap-1.5 rounded-[0.5rem] border border-transparent px-3 text-[0.875rem] font-normal text-(--ui-text-secondary) hover:text-foreground',
         node.isSelected && 'bg-(--ui-row-active-background) text-foreground',
         isPlaceholder && 'pointer-events-none italic text-muted-foreground/70'
       )}

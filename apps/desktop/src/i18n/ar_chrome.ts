@@ -520,6 +520,7 @@ export const arChrome = {
     folderTip: cwd => cwd,
     openFolder: 'فتح مجلد',
     refreshTree: 'تحديث الشجرة',
+    filterFiles: 'تصفية الملفات…',
     collapseAll: 'طي الكل',
     showIgnored: 'إظهار الملفات المتجاهلة في git',
     hideIgnored: 'إخفاء الملفات المتجاهلة في git',
@@ -550,6 +551,8 @@ export const arChrome = {
     addToChat: 'إضافة للمحادثة'
   },
   zones: {
+    expandPanel: 'توسيع',
+    restorePanel: 'استعادة الحجم',
     showTabStrip: 'إظهار علامات التبويب',
     hideTabStrip: 'إخفاء علامات التبويب',
     showStripTab: title => `إظهار ${title}`,

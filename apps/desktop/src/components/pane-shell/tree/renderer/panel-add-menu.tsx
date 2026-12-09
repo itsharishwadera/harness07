@@ -1,15 +1,23 @@
+import { Fragment } from 'react'
+
 import { Codicon } from '@/components/ui/codicon'
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuShortcut,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
 import { useI18n } from '@/i18n'
 
-import { type PanelAddConfig } from '../panel-menu'
+import { type PanelAddConfig, type PanelAddItem } from '../panel-menu'
 import { noteActiveTreeGroup } from '../store'
+
+/** A rule goes above the first item of each section after the first. */
+function startsSection(items: readonly PanelAddItem[], index: number): boolean {
+  return index > 0 && (items[index]!.section ?? 0) !== (items[index - 1]!.section ?? 0)
+}
 
 /** The tool panel's "+": a menu of what can open here (Browser, Terminal, Files, Changes…). */
 export function PanelAddMenu({ config, groupId }: { config: PanelAddConfig; groupId: string }) {
@@ -30,12 +38,17 @@ export function PanelAddMenu({ config, groupId }: { config: PanelAddConfig; grou
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-64" sideOffset={6}>
-        {items.map(item => (
-          <DropdownMenuItem key={item.id} onSelect={() => item.run(groupId)}>
-            <Codicon className="text-(--ui-text-secondary)" name={item.icon} size="1rem" />
-            {item.label}
-            {item.shortcut && <DropdownMenuShortcut className="text-[0.6875rem] tracking-normal">{item.shortcut}</DropdownMenuShortcut>}
-          </DropdownMenuItem>
+        {items.map((item, index) => (
+          <Fragment key={item.id}>
+            {startsSection(items, index) && <DropdownMenuSeparator />}
+            <DropdownMenuItem onSelect={() => item.run(groupId)}>
+              <Codicon className="text-(--ui-text-secondary)" name={item.icon} size="1rem" />
+              {item.label}
+              {item.shortcut && (
+                <DropdownMenuShortcut className="text-[0.6875rem] tracking-normal">{item.shortcut}</DropdownMenuShortcut>
+              )}
+            </DropdownMenuItem>
+          </Fragment>
         ))}
       </DropdownMenuContent>
     </DropdownMenu>

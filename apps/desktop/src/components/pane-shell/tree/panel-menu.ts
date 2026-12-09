@@ -13,6 +13,8 @@ export interface PanelAddItem {
   label: string
   run: (groupId: string) => void
   shortcut?: string
+  /** Items sharing a section sit together; a rule separates sections. */
+  section?: number
 }
 
 export interface PanelAddConfig {
