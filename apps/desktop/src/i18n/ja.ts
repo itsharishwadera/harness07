@@ -3591,6 +3591,10 @@ export const jaOverrides = {
     themePicker: jaThemePicker,
     tool: {
       copyCode: 'コードをコピー',
+      runInTerminal: 'ターミナルで実行',
+      runRunning: '実行中…',
+      runNoOutput: '出力なし',
+      showTerminal: 'ターミナルを表示',
       renderingImage: '画像をレンダリング中',
       copyOutput: '出力をコピー',
       copyCommand: 'コマンドをコピー',

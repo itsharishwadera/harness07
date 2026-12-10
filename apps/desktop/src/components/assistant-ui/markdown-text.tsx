@@ -707,7 +707,7 @@ function MarkdownCodeBlock({ artifacts, previewOnly, ...props }: MarkdownCodeBlo
   return (
     <RichCodeBlock
       code={props.code}
-      fallback={<SyntaxHighlighter {...props} defer={streaming} />}
+      fallback={<SyntaxHighlighter {...props} defer={streaming} runnable={artifacts} />}
       language={props.language}
       streaming={streaming}
     />

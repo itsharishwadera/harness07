@@ -12,9 +12,12 @@ import { ExpandableBlock } from '@/components/chat/expandable-block'
 import { SHIKI_COLOR_REPLACEMENTS } from '@/components/chat/shiki-config'
 import { CopyButton } from '@/components/ui/copy-button'
 import { useI18n } from '@/i18n'
+import { runnableShellCommand } from '@/lib/code-run'
 import { hostHas } from '@/lib/host-capabilities'
 import { isLikelyProseCodeBlock } from '@/lib/markdown-code'
+import { cn } from '@/lib/utils'
 
+import { CodeRunOutput, RunCodeButton } from './code-run'
 import type { CachedShikiBlockProps } from './shiki-block'
 import { isChunkLoadError, ShikiChunkBoundary } from './shiki-chunk-boundary'
 import { PlainShiki } from './shiki-plain'
@@ -42,6 +45,8 @@ export { SHIKI_COLOR_REPLACEMENTS, SHIKI_THEME } from '@/components/chat/shiki-c
  */
 interface HermesSyntaxHighlighterProps extends SyntaxHighlighterProps {
   defer?: boolean
+  /** In a live session: a one-line shell fence gets Run beside Copy. */
+  runnable?: boolean
 }
 
 const MAX_HIGHLIGHT_CHARS = 150_000
@@ -169,7 +174,8 @@ export const SyntaxHighlighter: FC<HermesSyntaxHighlighterProps> = ({
   components: { Pre },
   language,
   code,
-  defer = false
+  defer = false,
+  runnable = false
 }) => {
   const { t } = useI18n()
   // Preserve the parser payload for both display and copy, including whitespace.
@@ -186,21 +192,32 @@ export const SyntaxHighlighter: FC<HermesSyntaxHighlighterProps> = ({
   }
 
   const plain = defer || exceedsHighlightBudget(content)
+  // Run needs a terminal to type into and a finished fence to read.
+  const runCommand = runnable && !defer && window.hermesDesktop?.terminal ? runnableShellCommand(language, content) : null
 
-  return (
+  const card = (
     <CodeCard
-      className="border border-(--ui-stroke-tertiary) bg-(--ui-bg-elevated) [--expandable-fade-from:var(--ui-bg-elevated)]"
+      className="w-fit rounded-[0.5rem] border border-(--ui-stroke-tertiary) bg-(--ui-bg-elevated) [--expandable-fade-from:var(--ui-bg-elevated)]"
       data-streaming={defer ? 'true' : undefined}
     >
-      <CopyButton
-        appearance="inline"
-        className="absolute right-1.5 top-1.5 z-10 size-7 justify-center gap-0 rounded-[0.375rem] px-0 opacity-0 transition-opacity group-hover/code:opacity-100 focus-visible:opacity-100"
-        iconClassName="size-3.5"
-        label={t.assistant.tool.copyCode}
-        showLabel={false}
-        text={() => copyableCodeText(content)}
-      />
-      <CodeCardBody className="text-[length:calc(0.8125rem*var(--conversation-text-scale,1))] leading-[calc(1.1875rem*var(--conversation-text-scale,1))] [&_pre]:px-3 [&_pre]:py-2.5 [&_pre]:leading-[inherit]">
+      {/* Claude Code's corner buttons: always shown, not only on hover. */}
+      <div className="absolute right-[0.4375rem] top-[0.4375rem] z-10 flex gap-0.5" data-slot="code-actions">
+        {runCommand && <RunCodeButton command={runCommand} />}
+        <CopyButton
+          appearance="inline"
+          className="size-7 justify-center gap-0 rounded-[0.5rem] px-0"
+          iconClassName="size-3.5"
+          label={t.assistant.tool.copyCode}
+          showLabel={false}
+          text={() => copyableCodeText(content)}
+        />
+      </div>
+      <CodeCardBody
+        className={cn(
+          'text-[length:calc(0.8125rem*var(--conversation-text-scale,1))] leading-[calc(1.1875rem*var(--conversation-text-scale,1))] [&_pre]:py-3 [&_pre]:pl-3 [&_pre]:leading-[inherit]',
+          runCommand ? '[&_pre]:pr-[4.5rem]' : '[&_pre]:pr-10'
+        )}
+      >
         <ExpandableBlock>
           {/* In the browser host the fence is sized to its longest line, so
               ExpandableBlock scrolls it sideways in place and draws its fade.
@@ -221,5 +238,18 @@ export const SyntaxHighlighter: FC<HermesSyntaxHighlighterProps> = ({
         </ExpandableBlock>
       </CodeCardBody>
     </CodeCard>
+  )
+
+  if (!runCommand) {
+    return card
+  }
+
+  // The card under the block is as wide as the block (never wider: its own
+  // width is zero and it stretches to the column the block sets).
+  return (
+    <div className="grid w-fit max-w-full gap-1.5" data-slot="code-run-block">
+      {card}
+      <CodeRunOutput command={runCommand} />
+    </div>
   )
 }

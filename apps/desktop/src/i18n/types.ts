@@ -4289,6 +4289,10 @@ export interface Translations extends NoticeTranslations {
     }
     tool: {
       copyCode: string
+      runInTerminal: string
+      runRunning: string
+      runNoOutput: string
+      showTerminal: string
       renderingImage: string
       copyOutput: string
       copyCommand: string

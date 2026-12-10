@@ -3790,6 +3790,10 @@ export const ruOverrides = {
     },
     tool: {
       copyCode: 'Копировать код',
+      runInTerminal: 'Выполнить в терминале',
+      runRunning: 'Выполняется…',
+      runNoOutput: 'Нет вывода',
+      showTerminal: 'Показать терминал',
       renderingImage: 'Рендеринг изображения',
       copyOutput: 'Копировать вывод',
       copyCommand: 'Копировать команду',

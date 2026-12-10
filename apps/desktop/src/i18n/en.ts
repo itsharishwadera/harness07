@@ -4812,6 +4812,10 @@ export const en: Translations = {
     },
     tool: {
       copyCode: 'Copy code',
+      runInTerminal: 'Run in terminal',
+      runRunning: 'Running…',
+      runNoOutput: 'No output',
+      showTerminal: 'Show terminal',
       renderingImage: 'Rendering image',
       copyOutput: 'Copy output',
       copyCommand: 'Copy command',

@@ -36,6 +36,7 @@ function Harness({ busy = false, sid }: { busy?: boolean; sid: string }) {
         <I18nProvider configClient={null} initialLocale="en">
           <ChatBar
             busy={busy}
+            disabled={false}
             gateway={null}
             onCancel={vi.fn()}
             onSteer={vi.fn(async () => true)}

@@ -350,6 +350,10 @@ export const zhHantAssistant = {
     themePicker: zhHantThemePicker,
     tool: {
       copyCode: '複製程式碼',
+      runInTerminal: '在終端機中執行',
+      runRunning: '正在執行…',
+      runNoOutput: '沒有輸出',
+      showTerminal: '顯示終端機',
       renderingImage: '正在渲染圖片',
       copyOutput: '複製輸出',
       copyCommand: '複製指令',

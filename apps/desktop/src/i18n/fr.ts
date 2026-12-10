@@ -5336,6 +5336,10 @@ export const frOverrides = {
     },
     tool: {
       copyCode: 'Copier le code',
+      runInTerminal: 'Exécuter dans le terminal',
+      runRunning: 'Exécution…',
+      runNoOutput: 'Aucune sortie',
+      showTerminal: 'Afficher le terminal',
       renderingImage: "Rendu de l'image en cours",
       copyOutput: 'Copier la sortie',
       copyCommand: 'Copier la commande',

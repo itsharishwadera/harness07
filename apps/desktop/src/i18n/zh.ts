@@ -4621,6 +4621,10 @@ export const zhOverrides = {
     },
     tool: {
       copyCode: '复制代码',
+      runInTerminal: '在终端中运行',
+      runRunning: '正在运行…',
+      runNoOutput: '无输出',
+      showTerminal: '显示终端',
       renderingImage: '正在渲染图片',
       copyOutput: '复制输出',
       copyCommand: '复制命令',

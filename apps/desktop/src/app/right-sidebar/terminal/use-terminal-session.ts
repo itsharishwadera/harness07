@@ -11,7 +11,7 @@ import { isComposerChord } from '@/lib/keybinds/chords'
 import { $previewTarget } from '@/store/preview'
 import { useTheme } from '@/themes/context'
 
-import { $terminalInjection } from '../store'
+import { $terminalInjection, $terminalInjectionCapture } from '../store'
 
 import { makeTerminalReader, registerTerminalReader } from './buffer'
 import { mirrorSelection } from './clipboard'
@@ -20,6 +20,7 @@ import { terminalLinkHandler, terminalWebLinksAddon } from './links'
 import { PTY_TERMINAL_LINE_OPTIONS } from './pty-output'
 import { createReviveHistory } from './revive-history'
 import { createBootGapFilter } from './revive-snapshot'
+import { captureRunOutput } from './run-capture'
 import {
   resolveSurfaceColor,
   shouldOwnAddSelectionShortcut,
@@ -606,6 +607,12 @@ export function useTerminalSession({
       }
 
       hasSessionActivityRef.current = true
+
+      if ($terminalInjectionCapture.get() === command) {
+        $terminalInjectionCapture.set(null)
+        captureRunOutput(sessionId, command)
+      }
+
       void window.hermesDesktop?.terminal?.write(sessionId, `${command}\r`)
       $terminalInjection.set(null)
       termRef.current?.focus()

@@ -5327,6 +5327,10 @@ export const deOverrides = {
     },
     tool: {
       copyCode: 'Code kopieren',
+      runInTerminal: 'Im Terminal ausführen',
+      runRunning: 'Wird ausgeführt…',
+      runNoOutput: 'Keine Ausgabe',
+      showTerminal: 'Terminal anzeigen',
       renderingImage: 'Rendert Bild',
       copyOutput: 'Ausgabe kopieren',
       copyCommand: 'Befehl kopieren',

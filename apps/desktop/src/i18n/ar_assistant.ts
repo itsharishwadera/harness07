@@ -343,6 +343,10 @@ export const arAssistant = {
     themePicker: arThemePicker,
     tool: {
       copyCode: 'نسخ الكود',
+      runInTerminal: 'تشغيل في الطرفية',
+      runRunning: 'جارٍ التشغيل…',
+      runNoOutput: 'لا يوجد ناتج',
+      showTerminal: 'إظهار الطرفية',
       renderingImage: 'جار عرض الصورة...',
       copyOutput: 'نسخ الإخراج',
       copyCommand: 'نسخ الأمر',

@@ -5311,6 +5311,10 @@ export const esOverrides = {
     },
     tool: {
       copyCode: 'Copiar código',
+      runInTerminal: 'Ejecutar en la terminal',
+      runRunning: 'Ejecutando…',
+      runNoOutput: 'Sin salida',
+      showTerminal: 'Mostrar terminal',
       renderingImage: 'Renderizando imagen',
       copyOutput: 'Copiar salida',
       copyCommand: 'Copiar comando',
