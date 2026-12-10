@@ -1636,6 +1636,7 @@ export const deOverrides = {
     },
     credentials: {
       pasteKey: 'Schlüssel einfügen',
+      keyHasSpace: 'Ein Schlüssel enthält keine Leerzeichen, dieser schon. Da wurde etwas mitkopiert. Kopiere nur den Schlüssel (mit der Kopierschaltfläche der Website) und füge ihn erneut ein.',
       pasteLabelKey: label => `Schlüssel für ${label} einfügen`,
       optional: 'Optional',
       enterValueFirst: 'Geben Sie zuerst einen Wert ein.',

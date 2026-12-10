@@ -663,6 +663,7 @@ export const arSettings = {
     },
     credentials: {
       pasteKey: 'لصق المفتاح',
+      keyHasSpace: 'لا يحتوي المفتاح على مسافات، لكن هذه القيمة تحتوي على مسافة، أي أن شيئًا آخر نُسخ معه. انسخ المفتاح فقط (بزر النسخ في الموقع) والصقه مرة أخرى.',
       pasteLabelKey: label => `لصق مفتاح ${label}`,
       optional: 'اختياري',
       enterValueFirst: 'أدخل قيمة أولا.',

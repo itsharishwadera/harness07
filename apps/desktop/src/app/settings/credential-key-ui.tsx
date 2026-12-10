@@ -25,6 +25,13 @@ export const CREDENTIAL_CONTROL_CLASS = cn('h-8', CONTROL_TEXT)
 // unlayered chrome CSS and the shared control sizing.
 const CRED_BARE = 'border-0! bg-transparent! shadow-none! h-auto! p-0! @2xl:h-8! @2xl:px-2.5! @2xl:py-1.5!'
 
+// An API key or token is one opaque string. A space inside means something was
+// copied with it (a provider's key list shows the creation time beside the key),
+// and every request would be refused. The backend refuses it too
+// (hermes_cli/config_credential_values.clean_spaceless_credential).
+export const hasSpaceInsideKey = (key: string, value: string) =>
+  /(?:_API_KEY|_TOKEN)$/i.test(key) && /\s/.test(value.trim())
+
 export const isKeyVar = (key: string, info: EnvVarInfo) => info.is_password || /(?:_API_KEY|_TOKEN|_KEY)$/.test(key)
 
 export const friendlyFieldLabel = (key: string, info: EnvVarInfo) =>
@@ -66,7 +73,8 @@ export function KeyField({
   // the card counts as "focused in", so it gets full input chrome too.
   const bare = !editing && !expanded
   const draft = edits[editKey] ?? ''
-  const dirty = draft.trim().length > 0
+  const spaced = hasSpaceInsideKey(varKey, draft)
+  const dirty = draft.trim().length > 0 && !spaced
   const busy = saving === varKey
   const masked = credentialPreview(info.redacted_value) ?? '••••••••'
   const startEdit = () => setEdits(c => ({ ...c, [editKey]: '' }))
@@ -96,9 +104,10 @@ export function KeyField({
     )
   }
 
-  return (
+  const field = (
     <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
       <Input
+        aria-invalid={spaced || undefined}
         autoFocus={editing}
         className={cn(CREDENTIAL_CONTROL_CLASS, bare && CRED_BARE)}
         onChange={update}
@@ -138,6 +147,19 @@ export function KeyField({
           )}
         </div>
       )}
+    </div>
+  )
+
+  if (!spaced) {
+    return field
+  }
+
+  return (
+    <div className="grid gap-1">
+      {field}
+      <p className="text-xs text-destructive" data-slot="key-space-warning" role="alert">
+        {t.settings.credentials.keyHasSpace}
+      </p>
     </div>
   )
 }

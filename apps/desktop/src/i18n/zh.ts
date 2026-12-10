@@ -1341,6 +1341,7 @@ export const zhOverrides = {
     },
     credentials: {
       pasteKey: '粘贴密钥',
+      keyHasSpace: '密钥中不含空格，但这里有空格，说明复制时带上了别的内容。请只复制密钥（使用网站的复制按钮）后重新粘贴。',
       pasteLabelKey: label => `粘贴 ${label} 密钥`,
       optional: '可选',
       enterValueFirst: '请先输入一个值。',

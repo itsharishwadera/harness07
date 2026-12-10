@@ -1640,6 +1640,7 @@ export const frOverrides = {
     },
     credentials: {
       pasteKey: 'Coller la clé',
+      keyHasSpace: 'Une clé ne contient pas d\'espace, celle-ci en a un : quelque chose a été copié avec. Copiez seulement la clé (avec le bouton de copie du site) et collez-la à nouveau.',
       pasteLabelKey: label => `Coller la clé ${label}`,
       optional: 'Facultatif',
       enterValueFirst: "Saisissez d'abord une valeur.",

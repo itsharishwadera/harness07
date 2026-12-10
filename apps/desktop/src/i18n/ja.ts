@@ -1010,6 +1010,7 @@ export const jaOverrides = {
     },
     credentials: {
       pasteKey: 'キーを貼り付け',
+      keyHasSpace: 'キーにスペースは含まれませんが、この値には含まれています。キー以外のものも一緒にコピーされています。サイトのコピーボタンでキーだけをコピーして、もう一度貼り付けてください。',
       pasteLabelKey: label => `${label} キーを貼り付け`,
       optional: '省略可能',
       enterValueFirst: '最初に値を入力してください。',

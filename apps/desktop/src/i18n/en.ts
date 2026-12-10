@@ -1297,6 +1297,7 @@ export const en: Translations = {
     },
     credentials: {
       pasteKey: 'Paste key',
+      keyHasSpace: 'A key has no spaces, and this one does, so something was copied with it. Copy only the key (use the site\'s copy button) and paste it again.',
       pasteLabelKey: label => `Paste ${label} key`,
       optional: 'Optional',
       enterValueFirst: 'Enter a value first.',

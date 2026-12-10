@@ -882,6 +882,7 @@ export const zhHantSettings = {
     },
     credentials: {
       pasteKey: '貼上金鑰',
+      keyHasSpace: '金鑰中不含空格，但這裡有空格，表示複製時帶到了其他內容。請只複製金鑰（使用網站的複製按鈕）後重新貼上。',
       pasteLabelKey: label => `貼上 ${label} 金鑰`,
       optional: '選填',
       enterValueFirst: '請先輸入一個值。',

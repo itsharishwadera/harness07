@@ -1635,6 +1635,7 @@ export const esOverrides = {
     },
     credentials: {
       pasteKey: 'Pegar clave',
+      keyHasSpace: 'Una clave no tiene espacios y esta sí, así que se copió algo junto con ella. Copia solo la clave (con el botón de copiar del sitio) y pégala de nuevo.',
       pasteLabelKey: label => `Pegar clave de ${label}`,
       optional: 'Opcional',
       enterValueFirst: 'Introduce primero un valor.',

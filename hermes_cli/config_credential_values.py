@@ -223,6 +223,28 @@ def refuse_redacted_config_sets(sets: Mapping[str, Any], read_old: Callable[[], 
     refuse_redacted_config_credentials(doc, read_old)
 
 
+# Names whose values are single opaque tokens. Broader credential names can hold a path, PEM text or
+# a password, where a space is real.
+_SPACELESS_CREDENTIAL_RE = re.compile(r"(?:_API_KEY|_TOKEN)$")
+
+
+def clean_spaceless_credential(key: str, value: str) -> str:
+    """An API key or token with the spaces around it trimmed; ``ValueError`` when one is inside.
+
+    A key never contains whitespace. One inside means something was copied along with it, such as the
+    creation time a provider's key list shows beside the key; saving it would only get every request
+    refused as unauthorized. The message never repeats any of the value."""
+    if not _SPACELESS_CREDENTIAL_RE.search(key.upper()):
+        return value
+    trimmed = value.strip()
+    if any(ch.isspace() for ch in trimmed):
+        raise ValueError(
+            f"Refusing to save {key.upper()}: an API key never contains a space, and this value does, so "
+            "something was copied along with the key. Copy only the key (the provider's copy button) "
+            "and paste it again.")
+    return trimmed
+
+
 def _check_non_ascii_credential(key: str, value: str) -> str:
     """Strip non-ASCII characters from a credential (HTTP header values must be ASCII) and warn.
     Lookalike glyphs typically come from copy-pasting out of a PDF or rich-text editor."""

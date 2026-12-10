@@ -1086,6 +1086,7 @@ export interface Translations extends NoticeTranslations {
     }
     credentials: {
       pasteKey: string
+      keyHasSpace: string
       pasteLabelKey: (label: string) => string
       optional: string
       enterValueFirst: string
